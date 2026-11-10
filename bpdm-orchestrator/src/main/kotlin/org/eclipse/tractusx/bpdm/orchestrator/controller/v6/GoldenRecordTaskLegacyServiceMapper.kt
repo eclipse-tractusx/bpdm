@@ -31,10 +31,10 @@ import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundExceptio
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toTaskErrorType
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toV6
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.repository.GoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchBusinessPartnerData
-import org.eclipse.tractusx.bpdm.orchestrator.service.GoldenRecordTaskStateMachine
+import org.eclipse.tractusx.bpdm.orchestrator.service.operation.GoldenRecordTaskOperationService
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.AlternativeAddressV6Dto
@@ -72,7 +72,7 @@ import java.util.*
 
 @Service
 class GoldenRecordTaskLegacyServiceMapper(
-    private val goldenRecordTaskStateMachine: GoldenRecordTaskStateMachine,
+    private val goldenRecordTaskOperationService: GoldenRecordTaskOperationService,
     private val taskConfigProperties: TaskConfigProperties,
     private val taskRepository: GoldenRecordTaskRepository,
     private val stateMachineConfigProperties: StateMachineConfigProperties
@@ -517,7 +517,7 @@ class GoldenRecordTaskLegacyServiceMapper(
         val foundTasks = taskRepository.findByStepAndStepState(reservationRequest.step.toTaskStep(), GoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(reservationRequest.amount))
             .content.toSet()
             .also { taskRepository.fetchBusinessPartnerData(it) }
-        val reservedTasks = foundTasks.map { goldenRecordTaskStateMachine.doReserve(it) }
+        val reservedTasks = foundTasks.map { goldenRecordTaskOperationService.reserve(it) }
         val pendingTimeout = reservedTasks.minOfOrNull { calculateTaskPendingTimeout(it) } ?: now
 
         logger.debug { "Reserved ${reservedTasks.size} golden record tasks for step ${reservationRequest.step}: ${reservedTasks.toLogIdentifiers()}" }
@@ -548,11 +548,11 @@ class GoldenRecordTaskLegacyServiceMapper(
             .filterNot { (task, _) -> task.processingState.resultState == GoldenRecordTaskDb.ResultState.Aborted }
             .mapNotNull { (task, resultEntry) ->
                 val step = resultRequest.step.toTaskStep()
-                val errors = resultEntry.errors.map { it.toTaskErrorDto() }
+                val errors = resultEntry.errors.map { it.toTaskErrorRaw() }
                 val resultBusinessPartner = resultEntry.businessPartner
 
                 when{
-                    errors.isNotEmpty() -> goldenRecordTaskStateMachine.doResolveTaskToError(task, step, errors)
+                    errors.isNotEmpty() -> goldenRecordTaskOperationService.resolveToError(task, step, errors)
                     else ->  resolveTaskStepToSuccess(task, step, resultBusinessPartner)
                 }
             }
@@ -703,11 +703,8 @@ class GoldenRecordTaskLegacyServiceMapper(
             org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType.BpnRequestIdentifier -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.BpnRequestIdentifier
         }
 
-    private fun TaskErrorV6Dto.toTaskErrorDto() =
-        org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskErrorV7Dto(
-            type = type.toTaskErrorType().toV7(),
-            description = description
-        )
+    private fun TaskErrorV6Dto.toTaskErrorRaw() =
+        TaskErrorRaw(type = type.toTaskErrorType(), description = description)
 }
 
 private fun Collection<GoldenRecordTaskDb>.toLogIdentifiers() =

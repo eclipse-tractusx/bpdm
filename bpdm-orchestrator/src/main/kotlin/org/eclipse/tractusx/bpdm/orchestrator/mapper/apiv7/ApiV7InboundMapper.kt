@@ -52,6 +52,12 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.SiteGold
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toBpnReferenceType
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toNamePartType
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toRelationType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toRelationTaskErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsErrorV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskErrorV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.SiteRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.SiteScriptVariantRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.StreetRaw
@@ -124,6 +130,12 @@ class ApiV7InboundMapper {
                 reasonCode = reasonCode
             )
         }
+
+    fun toTaskErrorRaw(error: TaskErrorV7Dto) =
+        TaskErrorRaw(type = error.type.toTaskErrorType(), description = error.description)
+
+    fun toRelationTaskErrorRaw(error: TaskRelationsErrorV7Dto) =
+        RelationTaskErrorRaw(type = error.type.toRelationTaskErrorType(), description = error.description)
 
     fun toBusinessPartnerRaw(businessPartner: BusinessPartnerDto) =
         BusinessPartnerRaw(

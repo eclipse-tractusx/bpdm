@@ -36,6 +36,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateS
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
+import org.eclipse.tractusx.bpdm.orchestrator.service.operation.GoldenRecordTaskOperationService
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Request
@@ -51,10 +53,11 @@ import java.util.*
 
 @Service
 class GoldenRecordTaskService(
-    private val goldenRecordTaskStateMachine: GoldenRecordTaskStateMachine,
+    private val goldenRecordTaskOperationService: GoldenRecordTaskOperationService,
     private val taskConfigProperties: TaskConfigProperties,
     private val responseMapper: ResponseMapper,
-    private val taskRepository: GoldenRecordTaskRepository
+    private val taskRepository: GoldenRecordTaskRepository,
+    private val apiV7InboundMapper: ApiV7InboundMapper
 ) {
 
     private val logger = KotlinLogging.logger { }
@@ -91,7 +94,7 @@ class GoldenRecordTaskService(
         val foundTasks = taskRepository.findByStepAndStepState(reservationRequest.step.toTaskStep(),GoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(reservationRequest.amount))
             .content.toSet()
             .also { taskRepository.fetchBusinessPartnerData(it) }
-        val reservedTasks = foundTasks.map { goldenRecordTaskStateMachine.doReserve(it) }
+        val reservedTasks = foundTasks.map { goldenRecordTaskOperationService.reserve(it) }
         val pendingTimeout = reservedTasks.minOfOrNull { calculateTaskPendingTimeout(it) } ?: now
 
         logger.debug { "Reserved ${reservedTasks.size} golden record tasks for step ${reservationRequest.step}: ${reservedTasks.toLogIdentifiers()}" }
@@ -125,8 +128,8 @@ class GoldenRecordTaskService(
                 val resultBusinessPartner = resultEntry.businessPartner
 
                 when{
-                    errors.isNotEmpty() -> goldenRecordTaskStateMachine.doResolveTaskToError(task, step, errors)
-                    else ->  goldenRecordTaskStateMachine.resolveTaskStepToSuccess(task, step, resultBusinessPartner)
+                    errors.isNotEmpty() -> goldenRecordTaskOperationService.resolveToError(task, step, errors.map(apiV7InboundMapper::toTaskErrorRaw))
+                    else ->  goldenRecordTaskOperationService.resolveToSuccess(task, step, apiV7InboundMapper.toBusinessPartnerRaw(resultBusinessPartner))
                 }
             }
 
@@ -154,7 +157,7 @@ class GoldenRecordTaskService(
         return batchProcessTasks(pageSize,
             fetchPage = { pageable -> taskRepository.findByProcessingStatePendingTimeoutBefore(DbTimestamp.now(), pageable) },
             processTask = { task ->
-                goldenRecordTaskStateMachine.doResolveTaskToTimeout(task)
+                goldenRecordTaskOperationService.timeOut(task)
                 timedOutTasks.add(task)
             }
         ).also {

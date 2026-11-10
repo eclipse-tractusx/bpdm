@@ -22,14 +22,15 @@ package org.eclipse.tractusx.bpdm.orchestrator.service.operation
 import mu.KotlinLogging
 import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.GoldenRecordTaskResolveParsed
-import org.eclipse.tractusx.bpdm.orchestrator.service.GoldenRecordTaskStateMachine
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.util.toLogIdentifiers
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class GoldenRecordTaskResolveOperation(
-    private val goldenRecordTaskStateMachine: GoldenRecordTaskStateMachine
+    private val goldenRecordTaskOperationService: GoldenRecordTaskOperationService,
+    private val apiV7InboundMapper: ApiV7InboundMapper
 ) {
 
     private val logger = KotlinLogging.logger { }
@@ -39,11 +40,10 @@ class GoldenRecordTaskResolveOperation(
         val resolvedTasks = parsedList.mapNotNull { parsed ->
             val step = parsed.step
             val errors = parsed.resultEntry.errors
-            val resultBusinessPartner = parsed.resultEntry.businessPartner
 
             when {
-                errors.isNotEmpty() -> goldenRecordTaskStateMachine.doResolveTaskToError(parsed.task, step, errors)
-                else -> goldenRecordTaskStateMachine.resolveTaskStepToSuccess(parsed.task, step, resultBusinessPartner)
+                errors.isNotEmpty() -> goldenRecordTaskOperationService.resolveToError(parsed.task, step, errors.map(apiV7InboundMapper::toTaskErrorRaw))
+                else -> goldenRecordTaskOperationService.resolveToSuccess(parsed.task, step, apiV7InboundMapper.toBusinessPartnerRaw(parsed.resultEntry.businessPartner))
             }
         }
 

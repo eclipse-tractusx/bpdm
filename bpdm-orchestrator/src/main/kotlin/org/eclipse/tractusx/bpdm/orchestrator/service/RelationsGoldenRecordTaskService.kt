@@ -23,6 +23,7 @@ import mu.KotlinLogging
 import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.service.operation.RelationTaskOperationService
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
@@ -52,7 +53,7 @@ import java.util.*
 
 @Service
 class RelationsGoldenRecordTaskService(
-    private val relationsGoldenRecordTaskStateMachine: RelationsGoldenRecordTaskStateMachine,
+    private val relationTaskOperationService: RelationTaskOperationService,
     private val taskConfigProperties: TaskConfigProperties,
     private val relationsResponseMapper: RelationsResponseMapper,
     private val relationsTaskRepository: RelationsGoldenRecordTaskRepository,
@@ -70,7 +71,7 @@ class RelationsGoldenRecordTaskService(
         abortOutdatedTasks(gateRecords.toSet())
 
         val createdTasks = createRequest.requests.zip(gateRecords)
-            .map { (request, record) -> relationsGoldenRecordTaskStateMachine.initTask(createRequest.mode.toTaskMode(),apiV7InboundMapper.toBusinessPartnerRelationsRaw(request.businessPartnerRelations), record) }
+            .map { (request, record) -> relationTaskOperationService.create(createRequest.mode.toTaskMode(),apiV7InboundMapper.toBusinessPartnerRelationsRaw(request.businessPartnerRelations), record) }
 
         if (createdTasks.isNotEmpty())
             logger.info { "Created ${createdTasks.size} relation golden record tasks in mode ${createRequest.mode}: ${createdTasks.toLogIdentifiers()}" }
@@ -112,7 +113,7 @@ class RelationsGoldenRecordTaskService(
         val foundTasks = relationsTaskRepository.findByStepAndStepState(reservationRequest.step.toTaskStep(),RelationsGoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(reservationRequest.amount))
             .content.toSet()
             .also { relationsTaskRepository.fetchRelationsData(it) }
-        val reservedTasks = foundTasks.map { relationsGoldenRecordTaskStateMachine.doReserve(it) }
+        val reservedTasks = foundTasks.map { relationTaskOperationService.reserve(it) }
         val pendingTimeout = reservedTasks.minOfOrNull { calculateTaskPendingTimeout(it) } ?: now
 
         logger.debug { "Reserved ${reservedTasks.size} relation golden record tasks for step ${reservationRequest.step}: ${reservedTasks.toLogIdentifiers()}" }
@@ -154,7 +155,7 @@ class RelationsGoldenRecordTaskService(
 
     private fun abortOutdatedTasks(records: Set<SharingMemberRecordDb>){
         val abortedTasks = relationsTaskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, RelationsGoldenRecordTaskDb.ResultState.Pending)
-            .map { task -> relationsGoldenRecordTaskStateMachine.doAbortTask(task) }
+            .map { task -> relationTaskOperationService.abort(task) }
 
         if (abortedTasks.isNotEmpty())
             logger.info { "Aborted ${abortedTasks.size} outdated relation golden record tasks: ${abortedTasks.toLogIdentifiers()}" }

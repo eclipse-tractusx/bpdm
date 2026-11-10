@@ -24,6 +24,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.*
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.*
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.springframework.stereotype.Component
 
 /**
@@ -85,6 +87,12 @@ class RawToDbMapper {
                 reasonCode = reasonCode
             )
         }
+
+    fun toTaskError(error: TaskErrorRaw) =
+        TaskErrorDb(type = error.type, description = error.description)
+
+    fun toRelationTaskError(error: RelationTaskErrorRaw) =
+        RelationsTaskErrorDb(type = error.type, description = error.description)
 
     private fun toAdditionalSites(businessPartner: BusinessPartnerRaw) =
         businessPartner.additionalSites

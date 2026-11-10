@@ -23,7 +23,6 @@ import mu.KotlinLogging
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.GoldenRecordTaskReserveParsed
-import org.eclipse.tractusx.bpdm.orchestrator.service.GoldenRecordTaskStateMachine
 import org.eclipse.tractusx.bpdm.orchestrator.service.ResponseMapper
 import org.eclipse.tractusx.bpdm.orchestrator.util.toLogIdentifiers
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationEntryV7Dto
@@ -34,7 +33,7 @@ import java.time.Instant
 
 @Service
 class GoldenRecordTaskReserveOperation(
-    private val goldenRecordTaskStateMachine: GoldenRecordTaskStateMachine,
+    private val goldenRecordTaskOperationService: GoldenRecordTaskOperationService,
     private val taskConfigProperties: TaskConfigProperties,
     private val responseMapper: ResponseMapper
 ) {
@@ -43,7 +42,7 @@ class GoldenRecordTaskReserveOperation(
 
     @Transactional
     fun execute(parsed: GoldenRecordTaskReserveParsed): TaskStepReservationV7Response {
-        val reservedTasks = parsed.foundTasks.map { goldenRecordTaskStateMachine.doReserve(it) }
+        val reservedTasks = parsed.foundTasks.map { goldenRecordTaskOperationService.reserve(it) }
         val now = Instant.now()
         val pendingTimeout = reservedTasks.minOfOrNull { calculateTaskPendingTimeout(it) } ?: now
 

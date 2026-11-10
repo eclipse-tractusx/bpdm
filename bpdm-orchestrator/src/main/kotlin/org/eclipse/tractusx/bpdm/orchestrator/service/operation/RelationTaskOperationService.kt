@@ -1,0 +1,212 @@
+/*******************************************************************************
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
+ *
+ * See the NOTICE file(s) distributed with this work for additional
+ * information regarding copyright ownership.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ * License for the specific language governing permissions and limitations
+ * under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ ******************************************************************************/
+
+package org.eclipse.tractusx.bpdm.orchestrator.service.operation
+
+import mu.KotlinLogging
+import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
+import org.eclipse.tractusx.bpdm.common.model.toTimestamp
+import org.eclipse.tractusx.bpdm.common.util.replace
+import org.eclipse.tractusx.bpdm.orchestrator.config.StateMachineConfigProperties
+import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
+import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
+import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
+import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsTaskErrorDb
+import org.eclipse.tractusx.bpdm.orchestrator.exception.RelationsIllegalStateException
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
+import org.springframework.stereotype.Service
+import java.time.Instant
+
+/**
+ * Writes relation tasks and moves them through the steps their mode defines.
+ */
+@Service
+class RelationTaskOperationService(
+    private val taskConfigProperties: TaskConfigProperties,
+    private val taskRepository: RelationsGoldenRecordTaskRepository,
+    private val rawToDbMapper: RawToDbMapper,
+    private val stateMachineConfigProperties: StateMachineConfigProperties
+) {
+
+    private val logger = KotlinLogging.logger { }
+
+    /**
+     * Persists a new task for the business partner relations of the record, queued for the first step of the mode.
+     */
+    fun create(mode: TaskMode, businessPartnerRelations: BusinessPartnerRelationsRaw, record: SharingMemberRecordDb): RelationsGoldenRecordTaskDb {
+        logger.debug { "Creating relation task in mode $mode for business partner relations $businessPartnerRelations" }
+
+        val initProcessingState = RelationsGoldenRecordTaskDb.ProcessingState(
+            mode = mode,
+            resultState = RelationsGoldenRecordTaskDb.ResultState.Pending,
+            step = getInitialStep(mode),
+            errors = mutableListOf(),
+            stepState = RelationsGoldenRecordTaskDb.StepState.Queued,
+            pendingTimeout = Instant.now().plus(taskConfigProperties.taskPendingTimeout).toTimestamp(),
+            retentionTimeout = null
+        )
+
+        val initialTask = DbTimestamp.now().let { nowTime ->
+            RelationsGoldenRecordTaskDb(
+                gateRecord = record,
+                processingState = initProcessingState,
+                businessPartnerRelations = rawToDbMapper.toBusinessPartnerRelations(businessPartnerRelations),
+                createdAt = nowTime,
+                updatedAt = nowTime
+            )
+        }
+
+        return taskRepository.save(initialTask)
+    }
+
+    /**
+     * Reserves the queued task for its current step.
+     */
+    fun reserve(task: RelationsGoldenRecordTaskDb): RelationsGoldenRecordTaskDb {
+        val state = task.processingState
+
+        if (state.resultState != RelationsGoldenRecordTaskDb.ResultState.Pending || state.stepState != RelationsGoldenRecordTaskDb.StepState.Queued) {
+            throw RelationsIllegalStateException(task.uuid, state)
+        }
+
+        task.processingState.stepState = RelationsGoldenRecordTaskDb.StepState.Reserved
+        task.updatedAt = DbTimestamp(Instant.now())
+
+        return taskRepository.save(task)
+    }
+
+    /**
+     * Resolves the given step of the task as successful, moving the task to its next step or to overall success, and
+     * answers with null where the step was already resolved and the result is therefore ignored.
+     */
+    fun resolveToSuccess(task: RelationsGoldenRecordTaskDb, step: TaskStep, resultBusinessPartnerRelations: BusinessPartnerRelationsRaw): RelationsGoldenRecordTaskDb? {
+        val state = task.processingState
+
+        if (!isResolvableForStep(state, step)) {
+            return ignoreAlreadyResolvedStep(task, step)
+        }
+
+        val nextStep = getNextStep(state.mode, state.step)
+
+        if (nextStep != null) {
+            task.processingState.toStep(nextStep)
+        } else {
+            task.processingState.toSuccess()
+        }
+
+        task.updateBusinessPartnerRelations(rawToDbMapper.toBusinessPartnerRelations(resultBusinessPartnerRelations))
+        task.updatedAt = DbTimestamp(Instant.now())
+
+        return taskRepository.save(task)
+    }
+
+    /**
+     * Resolves the given step of the task as failed and answers with null where the step was already resolved and the
+     * errors are therefore ignored.
+     */
+    fun resolveToError(task: RelationsGoldenRecordTaskDb, step: TaskStep, errors: List<RelationTaskErrorRaw>): RelationsGoldenRecordTaskDb? {
+        val state = task.processingState
+
+        if (!isResolvableForStep(state, step)) {
+            return ignoreAlreadyResolvedStep(task, step)
+        }
+
+        task.processingState.toError(errors.map { rawToDbMapper.toRelationTaskError(it) })
+        task.updatedAt = DbTimestamp(Instant.now())
+
+        return taskRepository.save(task)
+    }
+
+    /**
+     * Aborts the pending task.
+     */
+    fun abort(task: RelationsGoldenRecordTaskDb): RelationsGoldenRecordTaskDb {
+        if (task.processingState.resultState != RelationsGoldenRecordTaskDb.ResultState.Pending)
+            throw RelationsIllegalStateException(task.uuid, task.processingState)
+
+        task.processingState.toAborted()
+        task.updatedAt = DbTimestamp(Instant.now())
+
+        return taskRepository.save(task)
+    }
+
+    private fun ignoreAlreadyResolvedStep(task: RelationsGoldenRecordTaskDb, step: TaskStep): RelationsGoldenRecordTaskDb? {
+        if (!hasAlreadyResolvedStep(task.processingState, step))
+            throw RelationsIllegalStateException(task.uuid, task.processingState)
+
+        logger.debug { "Task ${task.uuid} has already been processed for step $step. Result is ignored" }
+        return null
+    }
+
+    private fun RelationsGoldenRecordTaskDb.ProcessingState.toStep(nextStep: TaskStep) {
+        step = nextStep
+        stepState = RelationsGoldenRecordTaskDb.StepState.Queued
+    }
+
+    private fun RelationsGoldenRecordTaskDb.ProcessingState.toSuccess() {
+        resultState = RelationsGoldenRecordTaskDb.ResultState.Success
+        stepState = RelationsGoldenRecordTaskDb.StepState.Success
+        pendingTimeout = null
+        retentionTimeout = Instant.now().plus(taskConfigProperties.taskRetentionTimeout).toTimestamp()
+    }
+
+    private fun RelationsGoldenRecordTaskDb.ProcessingState.toError(newErrors: List<RelationsTaskErrorDb>) {
+        resultState = RelationsGoldenRecordTaskDb.ResultState.Error
+        stepState = RelationsGoldenRecordTaskDb.StepState.Error
+        errors.replace(newErrors)
+        pendingTimeout = null
+        retentionTimeout = Instant.now().plus(taskConfigProperties.taskRetentionTimeout).toTimestamp()
+    }
+
+    private fun RelationsGoldenRecordTaskDb.ProcessingState.toAborted() {
+        resultState = RelationsGoldenRecordTaskDb.ResultState.Aborted
+        stepState = RelationsGoldenRecordTaskDb.StepState.Aborted
+        pendingTimeout = null
+        retentionTimeout = Instant.now().plus(taskConfigProperties.taskRetentionTimeout).toTimestamp()
+    }
+
+    private fun getInitialStep(mode: TaskMode): TaskStep =
+        stateMachineConfigProperties.modeSteps[mode]!!.first()
+
+    private fun getNextStep(mode: TaskMode, currentStep: TaskStep): TaskStep? =
+        stateMachineConfigProperties.modeSteps[mode]!!
+            .dropWhile { it != currentStep }
+            .drop(1)
+            .firstOrNull()
+
+    private fun hasAlreadyResolvedStep(state: RelationsGoldenRecordTaskDb.ProcessingState, step: TaskStep): Boolean {
+        if (state.step == step) return state.stepState != RelationsGoldenRecordTaskDb.StepState.Reserved && state.stepState != RelationsGoldenRecordTaskDb.StepState.Queued
+        return isStepBefore(step, state.step, state.mode)
+    }
+
+    private fun isStepBefore(stepBefore: TaskStep, stepAfter: TaskStep, mode: TaskMode): Boolean {
+        val modeSteps = stateMachineConfigProperties.modeSteps[mode]!!
+        return modeSteps.contains(stepBefore) && modeSteps.indexOf(stepBefore) <= modeSteps.indexOf(stepAfter)
+    }
+
+    private fun isResolvableForStep(state: RelationsGoldenRecordTaskDb.ProcessingState, step: TaskStep): Boolean =
+        state.resultState == RelationsGoldenRecordTaskDb.ResultState.Pending
+                && state.stepState == RelationsGoldenRecordTaskDb.StepState.Reserved
+                && state.step == step
+}

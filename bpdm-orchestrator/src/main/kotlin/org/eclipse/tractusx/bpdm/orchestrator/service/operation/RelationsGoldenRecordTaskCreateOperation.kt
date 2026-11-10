@@ -26,7 +26,6 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.RelationsGoldenRecordTaskCreateParsed
 import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.repository.SharingMemberRecordRepository
-import org.eclipse.tractusx.bpdm.orchestrator.service.RelationsGoldenRecordTaskStateMachine
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -36,7 +35,7 @@ import java.util.UUID
 class RelationsGoldenRecordTaskCreateOperation(
     private val sharingMemberRecordRepository: SharingMemberRecordRepository,
     private val taskRepository: RelationsGoldenRecordTaskRepository,
-    private val relationsGoldenRecordTaskStateMachine: RelationsGoldenRecordTaskStateMachine
+    private val relationTaskOperationService: RelationTaskOperationService
 ) {
 
     private val logger = KotlinLogging.logger { }
@@ -50,7 +49,7 @@ class RelationsGoldenRecordTaskCreateOperation(
         abortOutdatedTasks(gateRecords.toSet())
 
         val createdTasks = parsedList.zip(gateRecords)
-            .map { (parsed, gateRecord) -> relationsGoldenRecordTaskStateMachine.initTask(mode, parsed.businessPartnerRelations, gateRecord) }
+            .map { (parsed, gateRecord) -> relationTaskOperationService.create(mode, parsed.businessPartnerRelations, gateRecord) }
 
         if (createdTasks.isNotEmpty())
             logger.info { "Created ${createdTasks.size} relations golden record tasks in mode $mode: ${createdTasks.toLogIdentifiers()}" }
@@ -65,7 +64,7 @@ class RelationsGoldenRecordTaskCreateOperation(
 
     private fun abortOutdatedTasks(records: Set<SharingMemberRecordDb>) {
         val abortedTasks = taskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, RelationsGoldenRecordTaskDb.ResultState.Pending)
-            .map { task -> relationsGoldenRecordTaskStateMachine.doAbortTask(task) }
+            .map { task -> relationTaskOperationService.abort(task) }
 
         if (abortedTasks.isNotEmpty())
             logger.info { "Aborted ${abortedTasks.size} outdated relations golden record tasks: ${abortedTasks.toLogIdentifiers()}" }
