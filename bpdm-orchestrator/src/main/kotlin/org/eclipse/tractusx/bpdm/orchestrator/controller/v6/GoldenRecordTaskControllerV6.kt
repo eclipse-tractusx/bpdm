@@ -27,7 +27,9 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTask
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskResolveResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskCreateApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskReserveApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskStateSearchResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskResolveApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskStateSearchApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.OrchestratorGoldenRecordTaskV6Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Response
@@ -49,6 +51,7 @@ class GoldenRecordTaskControllerV6(
     val goldenRecordTaskCreateApplicationService: GoldenRecordTaskCreateApplicationService,
     val goldenRecordTaskReserveApplicationService: GoldenRecordTaskReserveApplicationService,
     val goldenRecordTaskResolveApplicationService: GoldenRecordTaskResolveApplicationService,
+    val goldenRecordTaskStateSearchApplicationService: GoldenRecordTaskStateSearchApplicationService,
     val apiV6InboundMapper: ApiV6InboundMapper,
     val apiV6TaskMapper: ApiV6TaskMapper
 ): OrchestratorGoldenRecordTaskV6Api {
@@ -75,9 +78,11 @@ class GoldenRecordTaskControllerV6(
     }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
-    override fun searchTaskStates(stateRequest: TaskStateV6Request): TaskStateV6Response {
-        return goldenRecordTaskLegacyServiceMapper.searchTaskStates(stateRequest)
-    }
+    override fun searchTaskStates(stateRequest: TaskStateV6Request): TaskStateV6Response =
+        when (val result = goldenRecordTaskStateSearchApplicationService.search(apiV6InboundMapper.toTaskStateSearchRaw(stateRequest))) {
+            is GoldenRecordTaskStateSearchResult.Found -> TaskStateV6Response(tasks = result.tasks.map(apiV6TaskMapper::toClientState))
+            is GoldenRecordTaskStateSearchResult.Rejected -> throw apiV6TaskMapper.toStateSearchException(result.errors)
+        }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
     override fun searchTaskResultStates(stateRequest: TaskResultStateSearchV6Request): TaskResultStateSearchV6Response {

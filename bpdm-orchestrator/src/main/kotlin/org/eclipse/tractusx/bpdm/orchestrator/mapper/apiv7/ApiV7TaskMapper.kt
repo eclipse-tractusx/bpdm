@@ -59,6 +59,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskResolveError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskStateSearchError
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
@@ -169,6 +170,14 @@ class ApiV7TaskMapper {
                 BpdmTaskNotFoundException(errors.filterIsInstance<GoldenRecordTaskResolveError.TaskNotFound>().first().taskId)
         }
     }
+
+    /**
+     * Translates the rejection of a task state search into the exception the v7 API answers with.
+     */
+    fun toStateSearchException(errors: List<GoldenRecordTaskStateSearchError>): RuntimeException =
+        when (val error = errors.first()) {
+            is GoldenRecordTaskStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
+        }
 
     private fun toProcessingState(processingState: TaskProcessingStateRecord) =
         with(processingState) {

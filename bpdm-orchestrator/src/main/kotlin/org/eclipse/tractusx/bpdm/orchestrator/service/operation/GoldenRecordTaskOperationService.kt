@@ -34,6 +34,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskReserveParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskResolveBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskStateSearchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskStepResultParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
@@ -124,6 +125,18 @@ class GoldenRecordTaskOperationService(
             logger.debug { "Reserved ${reservedTasks.size} golden record tasks for step ${request.step}: ${reservedTasks.toLogIdentifiers()}" }
 
         return reservedTasks
+    }
+
+    /**
+     * Returns the requested tasks that belong to the record they are requested with, omitting unknown tasks.
+     */
+    fun searchStates(criteria: GoldenRecordTaskStateSearchParsed): List<GoldenRecordTaskDb> {
+        logger.debug { "Search for the states of ${criteria.entries.size} golden record tasks" }
+        val recordIdsByTaskId = criteria.entries.associate { it.taskId to it.recordId }
+
+        return taskRepository.findByUuidIn(recordIdsByTaskId.keys)
+            .also { taskRepository.fetchBusinessPartnerData(it) }
+            .filter { task -> recordIdsByTaskId[task.uuid] == task.gateRecord.privateId.toString() }
     }
 
     /**
