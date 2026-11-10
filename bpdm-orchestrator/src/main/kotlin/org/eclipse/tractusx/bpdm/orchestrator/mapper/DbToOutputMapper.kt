@@ -90,6 +90,12 @@ class DbToOutputMapper(
         )
 
     /**
+     * Translates the task into its result state.
+     */
+    fun toResultState(task: GoldenRecordTaskDb): ResultState =
+        toResultState(task.processingState.resultState)
+
+    /**
      * Translates the reserved tasks into a reservation that times out when the earliest of their pending periods ends,
      * or immediately if no task was reserved.
      */

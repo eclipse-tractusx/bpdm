@@ -55,8 +55,6 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.Stree
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskClientStateV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskErrorV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskProcessingStateV6Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskResultStateSearchV6Request
-import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskResultStateSearchV6Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStateV6Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStateV6Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepReservationEntryV6Dto
@@ -658,19 +656,6 @@ class GoldenRecordTaskLegacyServiceMapper(
             .filter { task -> requestsByTaskId[task.uuid.toString()]?.recordId == task.gateRecord.privateId.toString() }
             .map { task -> responseToClientState(task, calculateTaskRetentionTimeout(task)) }
             .let { TaskStateV6Response(tasks = it) }
-    }
-
-    fun searchTaskResultStates(stateRequest: TaskResultStateSearchV6Request): TaskResultStateSearchV6Response {
-        val resultStates = stateRequest.taskIds
-            .map { toUUID(it) }
-            .let { uuids -> taskRepository.findByUuidIn(uuids.toSet()).associateBy { it.uuid } }
-            .let { tasksByUuid ->
-                stateRequest.taskIds.map { taskId ->
-                    tasksByUuid[toUUID(taskId)]?.processingState?.resultState?.let(::toResponseResultState)
-                }
-            }
-
-        return TaskResultStateSearchV6Response(resultStates)
     }
 
     private fun org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.toNamePartType() =

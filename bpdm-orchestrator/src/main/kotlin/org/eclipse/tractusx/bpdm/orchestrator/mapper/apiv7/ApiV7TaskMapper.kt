@@ -52,6 +52,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskClientStateV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskErrorV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskProcessingStateV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Response
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskResultStateSearchError
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
@@ -177,6 +179,20 @@ class ApiV7TaskMapper {
     fun toStateSearchException(errors: List<GoldenRecordTaskStateSearchError>): RuntimeException =
         when (val error = errors.first()) {
             is GoldenRecordTaskStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
+        }
+
+    /**
+     * Translates the result states into the v7 response, keeping their order and their absences.
+     */
+    fun toResultStateSearchResponse(resultStates: List<ResultState?>): TaskResultStateSearchV7Response =
+        TaskResultStateSearchV7Response(resultStates.map { it?.let(::toResultState) })
+
+    /**
+     * Translates the rejection of a task result state search into the exception the v7 API answers with.
+     */
+    fun toResultStateSearchException(errors: List<GoldenRecordTaskResultStateSearchError>): RuntimeException =
+        when (val error = errors.first()) {
+            is GoldenRecordTaskResultStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
         }
 
     private fun toProcessingState(processingState: TaskProcessingStateRecord) =

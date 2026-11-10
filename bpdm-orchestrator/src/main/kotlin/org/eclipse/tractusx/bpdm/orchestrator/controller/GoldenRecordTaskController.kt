@@ -20,7 +20,8 @@
 package org.eclipse.tractusx.bpdm.orchestrator.controller
 
 import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.service.GoldenRecordTaskService
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskResultStateSearchResult
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskResultStateSearchApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7TaskMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskCreateResult
@@ -48,14 +49,14 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class GoldenRecordTaskController(
-    val goldenRecordTaskService: GoldenRecordTaskService,
     val goldenRecordTaskCreateApplicationService: GoldenRecordTaskCreateApplicationService,
     val apiV7InboundMapper: ApiV7InboundMapper,
     val apiV7TaskMapper: ApiV7TaskMapper,
     val goldenRecordTaskReserveApplicationService: GoldenRecordTaskReserveApplicationService,
     val goldenRecordTaskResolveApplicationService: GoldenRecordTaskResolveApplicationService,
-    val goldenRecordTaskStateSearchApplicationService: GoldenRecordTaskStateSearchApplicationService
-): OrchestratorGoldenRecordTaskV7Api {
+    val goldenRecordTaskStateSearchApplicationService: GoldenRecordTaskStateSearchApplicationService,
+    val goldenRecordTaskResultStateSearchApplicationService: GoldenRecordTaskResultStateSearchApplicationService
+):OrchestratorGoldenRecordTaskV7Api {
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.CREATE_TASK})")
     override fun createTasks(createRequest: TaskCreateV7Request): TaskCreateV7Response =
@@ -86,8 +87,10 @@ class GoldenRecordTaskController(
         }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
-    override fun searchTaskResultStates(stateRequest: TaskResultStateSearchV7Request): TaskResultStateSearchV7Response {
-        return goldenRecordTaskService.searchTaskResultStates(stateRequest)
-    }
+    override fun searchTaskResultStates(stateRequest: TaskResultStateSearchV7Request): TaskResultStateSearchV7Response =
+        when (val result = goldenRecordTaskResultStateSearchApplicationService.search(apiV7InboundMapper.toTaskResultStateSearchRaw(stateRequest))) {
+            is GoldenRecordTaskResultStateSearchResult.Found -> apiV7TaskMapper.toResultStateSearchResponse(result.resultStates)
+            is GoldenRecordTaskResultStateSearchResult.Rejected -> throw apiV7TaskMapper.toResultStateSearchException(result.errors)
+        }
 
 }

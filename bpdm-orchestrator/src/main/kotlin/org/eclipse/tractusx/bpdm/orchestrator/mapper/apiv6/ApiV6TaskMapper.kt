@@ -41,6 +41,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.StepStateV6
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskClientStateV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskErrorV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskProcessingStateV6Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskResultStateSearchV6Response
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskResultStateSearchError
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepReservationEntryV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepReservationV6Response
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
@@ -165,15 +167,32 @@ class ApiV6TaskMapper {
             is GoldenRecordTaskStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
         }
 
+    /**
+     * Translates the result states into the v6 response, keeping their order and their absences.
+     */
+    fun toResultStateSearchResponse(resultStates: List<ResultState?>): TaskResultStateSearchV6Response =
+        TaskResultStateSearchV6Response(resultStates.map { it?.let(::toResultState) })
+
+    /**
+     * Translates the rejection of a task result state search into the exception the v6 API answers with.
+     */
+    fun toResultStateSearchException(errors: List<GoldenRecordTaskResultStateSearchError>): RuntimeException =
+        when (val error = errors.first()) {
+            is GoldenRecordTaskResultStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
+        }
+
+    private fun toResultState(resultState: ResultState) =
+        when (resultState) {
+            ResultState.Pending -> ResultStateV6.Pending
+            ResultState.Success -> ResultStateV6.Success
+            ResultState.Error -> ResultStateV6.Error
+            ResultState.Aborted -> ResultStateV6.Error
+        }
+
     private fun toProcessingState(processingState: TaskProcessingStateRecord) =
         with(processingState) {
             TaskProcessingStateV6Dto(
-                resultState = when (resultState) {
-                    ResultState.Pending -> ResultStateV6.Pending
-                    ResultState.Success -> ResultStateV6.Success
-                    ResultState.Error -> ResultStateV6.Error
-                    ResultState.Aborted -> ResultStateV6.Error
-                },
+                resultState = toResultState(resultState),
                 step = step.toV6(),
                 stepState = when (stepState) {
                     StepState.Queued -> StepStateV6.Queued

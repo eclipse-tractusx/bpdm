@@ -34,6 +34,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskReserveParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskResolveBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskResultStateSearchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskStateSearchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskStepResultParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
@@ -137,6 +138,16 @@ class GoldenRecordTaskOperationService(
         return taskRepository.findByUuidIn(recordIdsByTaskId.keys)
             .also { taskRepository.fetchBusinessPartnerData(it) }
             .filter { task -> recordIdsByTaskId[task.uuid] == task.gateRecord.privateId.toString() }
+    }
+
+    /**
+     * Returns the task for each requested task id in request order, null where no such task exists.
+     */
+    fun searchResultStates(criteria: GoldenRecordTaskResultStateSearchParsed): List<GoldenRecordTaskDb?> {
+        logger.debug { "Search for the result states of ${criteria.taskIds.size} golden record tasks" }
+        val tasksByUuid = taskRepository.findByUuidIn(criteria.taskIds.toSet()).associateBy { it.uuid }
+
+        return criteria.taskIds.map { tasksByUuid[it] }
     }
 
     /**

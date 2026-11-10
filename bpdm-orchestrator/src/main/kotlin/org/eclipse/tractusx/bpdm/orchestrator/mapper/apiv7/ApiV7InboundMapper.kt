@@ -27,6 +27,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservat
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepResultV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskReserveRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskResolveRaw
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Request
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskResultStateSearchRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskStateSearchEntryRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskStateSearchRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskStepResultRaw
@@ -136,6 +138,9 @@ class ApiV7InboundMapper {
         GoldenRecordTaskStateSearchRaw(
             entries = request.entries.map { GoldenRecordTaskStateSearchEntryRaw(taskId = it.taskId, recordId = it.recordId) }
         )
+
+    fun toTaskResultStateSearchRaw(request: TaskResultStateSearchV7Request): GoldenRecordTaskResultStateSearchRaw =
+        GoldenRecordTaskResultStateSearchRaw(taskIds = request.taskIds)
 
     fun toRequest(entry: TaskCreateRelationsRequestEntryV7Dto): RelationsGoldenRecordTaskCreateRequest =
         RelationsGoldenRecordTaskCreateRequest(

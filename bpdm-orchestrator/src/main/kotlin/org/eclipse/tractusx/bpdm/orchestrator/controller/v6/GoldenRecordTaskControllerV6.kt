@@ -30,6 +30,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTa
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskStateSearchResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskResolveApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskStateSearchApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskResultStateSearchResult
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskResultStateSearchApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.OrchestratorGoldenRecordTaskV6Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Response
@@ -47,11 +49,11 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController("GoldenRecordTaskControllerLegacy")
 class GoldenRecordTaskControllerV6(
-    val goldenRecordTaskLegacyServiceMapper: GoldenRecordTaskLegacyServiceMapper,
     val goldenRecordTaskCreateApplicationService: GoldenRecordTaskCreateApplicationService,
     val goldenRecordTaskReserveApplicationService: GoldenRecordTaskReserveApplicationService,
     val goldenRecordTaskResolveApplicationService: GoldenRecordTaskResolveApplicationService,
     val goldenRecordTaskStateSearchApplicationService: GoldenRecordTaskStateSearchApplicationService,
+    val goldenRecordTaskResultStateSearchApplicationService: GoldenRecordTaskResultStateSearchApplicationService,
     val apiV6InboundMapper: ApiV6InboundMapper,
     val apiV6TaskMapper: ApiV6TaskMapper
 ): OrchestratorGoldenRecordTaskV6Api {
@@ -85,7 +87,9 @@ class GoldenRecordTaskControllerV6(
         }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
-    override fun searchTaskResultStates(stateRequest: TaskResultStateSearchV6Request): TaskResultStateSearchV6Response {
-        return goldenRecordTaskLegacyServiceMapper.searchTaskResultStates(stateRequest)
-    }
+    override fun searchTaskResultStates(stateRequest: TaskResultStateSearchV6Request): TaskResultStateSearchV6Response =
+        when (val result = goldenRecordTaskResultStateSearchApplicationService.search(apiV6InboundMapper.toTaskResultStateSearchRaw(stateRequest))) {
+            is GoldenRecordTaskResultStateSearchResult.Found -> apiV6TaskMapper.toResultStateSearchResponse(result.resultStates)
+            is GoldenRecordTaskResultStateSearchResult.Rejected -> throw apiV6TaskMapper.toResultStateSearchException(result.errors)
+        }
 }

@@ -31,8 +31,6 @@ import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchBusinessPartnerDat
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BusinessPartnerV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Request
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
@@ -61,18 +59,6 @@ class GoldenRecordTaskService(
 ) {
 
     private val logger = KotlinLogging.logger { }
-
-    fun searchTaskResultStates(stateRequest: TaskResultStateSearchV7Request): TaskResultStateSearchV7Response{
-        logger.debug { "Search for ${stateRequest.taskIds.size} task result states" }
-
-        val uuidsToSearch = stateRequest.taskIds.map { toUUID(it) }.toSet()
-        val tasksByUuid  = taskRepository.findByUuidIn(uuidsToSearch).associateBy { it.uuid }
-
-        return TaskResultStateSearchV7Response(uuidsToSearch
-            .map { tasksByUuid[it]?.processingState?.resultState }
-            .map { it?.let { responseMapper.toResultState(it) }
-            })
-    }
 
     fun searchTaskStates(stateRequest: TaskStateV7Request): TaskStateV7Response {
         logger.debug { "Search for the state of golden record task: executing searchTaskStates() with parameters $stateRequest" }
