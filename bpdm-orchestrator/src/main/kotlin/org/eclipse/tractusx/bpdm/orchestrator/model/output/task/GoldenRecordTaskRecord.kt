@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,10 +17,27 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.error
+package org.eclipse.tractusx.bpdm.orchestrator.model.output.task
 
-sealed interface GoldenRecordTaskCreateParseError {
-    data object AdditionalSitesWithoutSite : GoldenRecordTaskCreateParseError
-    data class RecordIdInvalid(val recordId: String) : GoldenRecordTaskCreateParseError
-    data class RecordNotFound(val recordId: String) : GoldenRecordTaskCreateParseError
-}
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
+import java.time.Instant
+import java.util.UUID
+
+data class GoldenRecordTaskRecord(
+    val taskId: UUID,
+    val recordId: UUID,
+    val businessPartner: BusinessPartnerRaw,
+    val processingState: TaskProcessingStateRecord
+)
+
+data class TaskProcessingStateRecord(
+    val resultState: ResultState,
+    val step: TaskStep,
+    val stepState: StepState,
+    val errors: List<TaskErrorRaw>,
+    val createdAt: Instant,
+    val modifiedAt: Instant,
+    val timeout: Instant
+)

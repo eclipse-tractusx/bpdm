@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,12 +17,12 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.parsed
+package org.eclipse.tractusx.bpdm.orchestrator.model.output.task
 
-import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
-import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
-
-data class GoldenRecordTaskCreateParsed(
-    val existingGateRecord: SharingMemberRecordDb?,
-    val businessPartner: BusinessPartnerRaw
-)
+enum class StepState {
+    Queued,
+    Reserved,
+    Success,
+    Error,
+    Aborted
+}

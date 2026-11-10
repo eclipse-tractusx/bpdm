@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.operation
 
 import mu.KotlinLogging
+import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
 import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
 import org.eclipse.tractusx.bpdm.common.model.toTimestamp
 import org.eclipse.tractusx.bpdm.common.util.replace
@@ -30,6 +31,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.TaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmIllegalStateException
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorType
@@ -47,15 +49,38 @@ class GoldenRecordTaskOperationService(
     private val taskConfigProperties: TaskConfigProperties,
     private val taskRepository: GoldenRecordTaskRepository,
     private val rawToDbMapper: RawToDbMapper,
-    private val stateMachineConfigProperties: StateMachineConfigProperties
+    private val stateMachineConfigProperties: StateMachineConfigProperties,
+    private val sharingMemberRecordOperationService: SharingMemberRecordOperationService
 ) {
 
     private val logger = KotlinLogging.logger { }
 
     /**
-     * Persists a new task for the business partner of the record, queued for the first step of the mode.
+     * Persists a task per entry of the batch, queued for the first step of the batch's mode, after aborting the pending
+     * tasks of the same records; an entry naming no record gets a new one.
      */
-    fun create(mode: TaskMode, businessPartner: BusinessPartnerRaw, record: SharingMemberRecordDb): GoldenRecordTaskDb {
+    fun create(batch: GoldenRecordTaskCreateBatchParsed): List<GoldenRecordTaskDb> {
+        val gateRecords = batch.entries.map { it.existingGateRecord ?: sharingMemberRecordOperationService.create(isGoldenRecordCounted = null) }
+        abortOutdatedTasks(gateRecords.toSet())
+
+        val createdTasks = batch.entries.zip(gateRecords)
+            .map { (entry, gateRecord) -> createTask(batch.mode, entry.businessPartner, gateRecord) }
+
+        if (createdTasks.isNotEmpty())
+            logger.info { "Created ${createdTasks.size} golden record tasks in mode ${batch.mode}: ${createdTasks.toLogIdentifiers()}" }
+
+        return createdTasks
+    }
+
+    private fun abortOutdatedTasks(records: Set<SharingMemberRecordDb>) {
+        val abortedTasks = taskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, GoldenRecordTaskDb.ResultState.Pending)
+            .map { task -> abort(task) }
+
+        if (abortedTasks.isNotEmpty())
+            logger.info { "Aborted ${abortedTasks.size} outdated golden record tasks: ${abortedTasks.toLogIdentifiers()}" }
+    }
+
+    private fun createTask(mode: TaskMode, businessPartner: BusinessPartnerRaw, record: SharingMemberRecordDb): GoldenRecordTaskDb {
         logger.debug { "Creating golden record task in mode $mode for business partner $businessPartner" }
 
         val initProcessingState = GoldenRecordTaskDb.ProcessingState(
@@ -227,3 +252,6 @@ class GoldenRecordTaskOperationService(
                 && state.stepState == GoldenRecordTaskDb.StepState.Reserved
                 && state.step == step
 }
+
+private fun Collection<GoldenRecordTaskDb>.toLogIdentifiers() =
+    map { it.uuid.toString() }.joinIdentifiersForLog()

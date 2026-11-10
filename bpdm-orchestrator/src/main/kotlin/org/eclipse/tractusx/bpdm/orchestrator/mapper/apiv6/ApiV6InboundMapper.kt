@@ -27,7 +27,9 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.Business
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessStateRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.ConfidenceCriteriaRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.GeoCoordinateRaw
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskCreateRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskCreateEntryRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskCreateRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.IdentifierRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.LegalEntityRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartRaw
@@ -51,7 +53,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.Physi
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.PostalAddressV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.SiteV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.StreetV6Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateRequestEntryV6Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Request
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskModeV6
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.UncategorizedPropertiesV6Dto
 import org.springframework.stereotype.Component
 
@@ -61,10 +64,15 @@ import org.springframework.stereotype.Component
 @Component
 class ApiV6InboundMapper {
 
-    fun toRequest(entry: TaskCreateRequestEntryV6Dto): GoldenRecordTaskCreateRequest =
-        GoldenRecordTaskCreateRequest(
-            recordId = entry.recordId,
-            businessPartner = toBusinessPartnerRaw(entry.businessPartner)
+    fun toTaskCreateRaw(request: TaskCreateV6Request): GoldenRecordTaskCreateRaw =
+        GoldenRecordTaskCreateRaw(
+            mode = when (request.mode) {
+                TaskModeV6.UpdateFromSharingMember -> TaskMode.UpdateFromSharingMember
+                TaskModeV6.UpdateFromPool -> TaskMode.UpdateFromPool
+            },
+            entries = request.requests.map { entry ->
+                GoldenRecordTaskCreateEntryRaw(recordId = entry.recordId, businessPartner = toBusinessPartnerRaw(entry.businessPartner))
+            }
         )
 
     private fun toBusinessPartnerRaw(businessPartner: BusinessPartnerV6Dto): BusinessPartnerRaw =

@@ -22,11 +22,13 @@ package org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.RelationTypeV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsRequestEntryV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskCreateRequestEntryV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskCreateV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationValidityPeriodRaw
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskCreateRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskCreateEntryRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskCreateRaw
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.RelationsGoldenRecordTaskCreateRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.AddressGoldenRecordRelationRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.AdditionalSiteRaw
@@ -98,10 +100,12 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.Uncat
 @Component
 class ApiV7InboundMapper {
 
-    fun toRequest(entry: TaskCreateRequestEntryV7Dto): GoldenRecordTaskCreateRequest =
-        GoldenRecordTaskCreateRequest(
-            recordId = entry.recordId,
-            businessPartner = toBusinessPartnerRaw(entry.businessPartner)
+    fun toTaskCreateRaw(request: TaskCreateV7Request): GoldenRecordTaskCreateRaw =
+        GoldenRecordTaskCreateRaw(
+            mode = request.mode.toTaskMode(),
+            entries = request.requests.map { entry ->
+                GoldenRecordTaskCreateEntryRaw(recordId = entry.recordId, businessPartner = toBusinessPartnerRaw(entry.businessPartner))
+            }
         )
 
     fun toRequest(entry: TaskCreateRelationsRequestEntryV7Dto): RelationsGoldenRecordTaskCreateRequest =
