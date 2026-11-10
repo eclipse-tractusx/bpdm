@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,8 +17,9 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.error
+package org.eclipse.tractusx.bpdm.orchestrator.model.raw.task
 
-sealed class GoldenRecordTaskReserveParseError {
-    // Currently no specific errors for reserve operation
-}
+data class GoldenRecordTaskReserveRaw(
+    val step: TaskStep,
+    val amount: Int
+)

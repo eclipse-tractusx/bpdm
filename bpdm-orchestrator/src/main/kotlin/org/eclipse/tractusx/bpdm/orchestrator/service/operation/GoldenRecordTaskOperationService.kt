@@ -32,12 +32,15 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.TaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmIllegalStateException
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskCreateBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskReserveParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.repository.GoldenRecordTaskRepository
+import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchBusinessPartnerData
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import java.time.Instant
 
@@ -104,6 +107,21 @@ class GoldenRecordTaskOperationService(
         }
 
         return taskRepository.save(initialTask)
+    }
+
+    /**
+     * Reserves up to the requested amount of tasks queued for the requested step.
+     */
+    fun reserve(request: GoldenRecordTaskReserveParsed): List<GoldenRecordTaskDb> {
+        val queuedTasks = taskRepository.findByStepAndStepState(request.step, GoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(request.amount))
+            .content.toSet()
+            .also { taskRepository.fetchBusinessPartnerData(it) }
+        val reservedTasks = queuedTasks.map { reserve(it) }
+
+        if (reservedTasks.isNotEmpty())
+            logger.debug { "Reserved ${reservedTasks.size} golden record tasks for step ${request.step}: ${reservedTasks.toLogIdentifiers()}" }
+
+        return reservedTasks
     }
 
     /**

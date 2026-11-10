@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -20,35 +20,28 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.parser
 
 import org.eclipse.tractusx.bpdm.common.model.ParseResult
-import org.eclipse.tractusx.bpdm.orchestrator.model.error.GoldenRecordTaskReserveParseError
-import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.GoldenRecordTaskReserveParsed
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskReserveRequest
-import org.eclipse.tractusx.bpdm.orchestrator.repository.GoldenRecordTaskRepository
-import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchBusinessPartnerData
-import org.springframework.data.domain.Pageable
+import org.eclipse.tractusx.bpdm.orchestrator.config.ApiConfigProperties
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskReserveError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskReserveParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskReserveRaw
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 
+/**
+ * Validates a request to reserve golden record tasks.
+ */
 @Service
-@Transactional(readOnly = true)
 class GoldenRecordTaskReserveParser(
-    private val taskRepository: GoldenRecordTaskRepository
+    private val apiConfigProperties: ApiConfigProperties
 ) {
 
-    fun parse(reserveRequest: GoldenRecordTaskReserveRequest): ParseResult<GoldenRecordTaskReserveParsed, GoldenRecordTaskReserveParseError> {
-        val foundTasks = taskRepository.findByStepAndStepState(
-            reserveRequest.step,
-            org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb.StepState.Queued,
-            Pageable.ofSize(reserveRequest.amount)
-        ).content.toSet()
-            .also { taskRepository.fetchBusinessPartnerData(it) }
+    /**
+     * Parses the request, which is rejected if it asks for more tasks than the upsert limit allows.
+     */
+    fun parse(request: GoldenRecordTaskReserveRaw): ParseResult<GoldenRecordTaskReserveParsed, GoldenRecordTaskReserveError> {
+        val limit = apiConfigProperties.upsertLimit
+        if (request.amount > limit)
+            return ParseResult.ofSingleFailure(GoldenRecordTaskReserveError.UpsertLimitExceeded(limit, request.amount))
 
-        return ParseResult.Success(
-            GoldenRecordTaskReserveParsed(
-                step = reserveRequest.step,
-                amount = reserveRequest.amount,
-                foundTasks = foundTasks
-            )
-        )
+        return ParseResult.Success(GoldenRecordTaskReserveParsed(step = request.step, amount = request.amount))
     }
 }

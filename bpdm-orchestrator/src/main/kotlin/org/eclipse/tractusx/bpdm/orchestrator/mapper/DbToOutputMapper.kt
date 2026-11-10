@@ -33,6 +33,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.PostalAddressScriptVariantD
 import org.eclipse.tractusx.bpdm.orchestrator.entity.StreetScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.TaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ReservedGoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.StepState
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.TaskProcessingStateRecord
@@ -65,6 +67,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.Uncatego
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.UncategorizedScriptVariantRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.springframework.stereotype.Component
+import java.time.Instant
 
 /**
  * Translates persisted golden record tasks into Output models, presenting absent optional parts of the business
@@ -84,6 +87,22 @@ class DbToOutputMapper(
             recordId = task.gateRecord.privateId,
             businessPartner = toBusinessPartner(task.businessPartner),
             processingState = toProcessingState(task)
+        )
+
+    /**
+     * Translates the reserved tasks into a reservation that times out when the earliest of their pending periods ends,
+     * or immediately if no task was reserved.
+     */
+    fun toReservationRecord(tasks: List<GoldenRecordTaskDb>): GoldenRecordTaskReservationRecord =
+        GoldenRecordTaskReservationRecord(
+            tasks = tasks.map { task ->
+                ReservedGoldenRecordTaskRecord(
+                    taskId = task.uuid,
+                    recordId = task.gateRecord.publicId,
+                    businessPartner = toBusinessPartner(task.businessPartner)
+                )
+            },
+            timeout = tasks.minOfOrNull { it.createdAt.instant.plus(taskConfigProperties.taskPendingTimeout) } ?: Instant.now()
         )
 
     private fun toProcessingState(task: GoldenRecordTaskDb) =

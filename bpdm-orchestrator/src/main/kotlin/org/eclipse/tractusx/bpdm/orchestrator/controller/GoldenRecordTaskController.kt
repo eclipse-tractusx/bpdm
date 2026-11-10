@@ -26,8 +26,9 @@ import org.eclipse.tractusx.bpdm.orchestrator.service.GoldenRecordTaskService
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7TaskMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskCreateResult
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReserveResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskCreateApplicationService
-import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.GoldenRecordTaskReserveApplicationV7Service
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskReserveApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.GoldenRecordTaskResolveApplicationV7Service
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorGoldenRecordTaskV7Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskCreateV7Request
@@ -51,7 +52,7 @@ class GoldenRecordTaskController(
     val goldenRecordTaskCreateApplicationService: GoldenRecordTaskCreateApplicationService,
     val apiV7InboundMapper: ApiV7InboundMapper,
     val apiV7TaskMapper: ApiV7TaskMapper,
-    val goldenRecordTaskReserveApplicationService: GoldenRecordTaskReserveApplicationV7Service,
+    val goldenRecordTaskReserveApplicationService: GoldenRecordTaskReserveApplicationService,
     val goldenRecordTaskResolveApplicationService: GoldenRecordTaskResolveApplicationV7Service
 ) : OrchestratorGoldenRecordTaskV7Api {
 
@@ -59,16 +60,15 @@ class GoldenRecordTaskController(
     override fun createTasks(createRequest: TaskCreateV7Request): TaskCreateV7Response =
         when (val result = goldenRecordTaskCreateApplicationService.create(apiV7InboundMapper.toTaskCreateRaw(createRequest))) {
             is GoldenRecordTaskCreateResult.Created -> TaskCreateV7Response(createdTasks = result.tasks.map(apiV7TaskMapper::toClientState))
-            is GoldenRecordTaskCreateResult.Rejected -> throw apiV7TaskMapper.toException(result.errors)
+            is GoldenRecordTaskCreateResult.Rejected -> throw apiV7TaskMapper.toCreateException(result.errors)
         }
 
     @PreAuthorize("@stepSecurityService.assertHasReservationAuthority(authentication, #reservationRequest.step)")
-    override fun reserveTasksForStep(reservationRequest: TaskStepReservationV7Request): TaskStepReservationV7Response {
-        if (reservationRequest.amount > apiConfigProperties.upsertLimit)
-            throw BpdmUpsertLimitException(reservationRequest.amount, apiConfigProperties.upsertLimit)
-
-        return goldenRecordTaskReserveApplicationService.reserveTasksForStep(reservationRequest)
-    }
+    override fun reserveTasksForStep(reservationRequest: TaskStepReservationV7Request): TaskStepReservationV7Response =
+        when (val result = goldenRecordTaskReserveApplicationService.reserve(apiV7InboundMapper.toTaskReserveRaw(reservationRequest))) {
+            is GoldenRecordTaskReserveResult.Reserved -> apiV7TaskMapper.toReservationResponse(result.reservation)
+            is GoldenRecordTaskReserveResult.Rejected -> throw apiV7TaskMapper.toReserveException(result.errors)
+        }
 
     @PreAuthorize("@stepSecurityService.assertHasResultAuthority(authentication, #resultRequest.step)")
     @ResponseStatus(HttpStatus.NO_CONTENT)

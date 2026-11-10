@@ -41,15 +41,19 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.StepStateV6
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskClientStateV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskErrorV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskProcessingStateV6Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepReservationEntryV6Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepReservationV6Response
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toV6
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.StepState
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.TaskProcessingStateRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskCreateError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskReserveError
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
@@ -83,9 +87,32 @@ class ApiV6TaskMapper {
         )
 
     /**
+     * Translates the reservation into the response the v6 API answers with.
+     */
+    fun toReservationResponse(reservation: GoldenRecordTaskReservationRecord): TaskStepReservationV6Response =
+        TaskStepReservationV6Response(
+            reservedTasks = reservation.tasks.map { task ->
+                TaskStepReservationEntryV6Dto(
+                    taskId = task.taskId.toString(),
+                    recordId = task.recordId.toString(),
+                    businessPartner = toBusinessPartner(task.businessPartner)
+                )
+            },
+            timeout = reservation.timeout
+        )
+
+    /**
+     * Translates the rejection of a task reservation into the exception the v6 API answers with.
+     */
+    fun toReserveException(errors: List<GoldenRecordTaskReserveError>): RuntimeException =
+        when (val error = errors.first()) {
+            is GoldenRecordTaskReserveError.UpsertLimitExceeded -> BpdmUpsertLimitException(error.amount, error.limit)
+        }
+
+    /**
      * Translates the rejection of a task creation into the exception the v6 API answers with.
      */
-    fun toException(errors: List<GoldenRecordTaskCreateError>): RuntimeException {
+    fun toCreateException(errors: List<GoldenRecordTaskCreateError>): RuntimeException {
         val upsertLimitExceeded = errors.filterIsInstance<GoldenRecordTaskCreateError.UpsertLimitExceeded>().firstOrNull()
         val recordIdInvalid = errors.filterIsInstance<GoldenRecordTaskCreateError.RecordIdInvalid>().firstOrNull()
 

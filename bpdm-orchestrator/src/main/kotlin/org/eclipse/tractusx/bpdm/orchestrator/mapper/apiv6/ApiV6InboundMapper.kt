@@ -55,6 +55,9 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.SiteV
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.StreetV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskModeV6
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepReservationV6Request
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskReserveRaw
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.UncategorizedPropertiesV6Dto
 import org.springframework.stereotype.Component
 
@@ -74,6 +77,9 @@ class ApiV6InboundMapper {
                 GoldenRecordTaskCreateEntryRaw(recordId = entry.recordId, businessPartner = toBusinessPartnerRaw(entry.businessPartner))
             }
         )
+
+    fun toTaskReserveRaw(request: TaskStepReservationV6Request): GoldenRecordTaskReserveRaw =
+        GoldenRecordTaskReserveRaw(step = request.step.toTaskStep(), amount = request.amount)
 
     private fun toBusinessPartnerRaw(businessPartner: BusinessPartnerV6Dto): BusinessPartnerRaw =
         with(businessPartner) {
