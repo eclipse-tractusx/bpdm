@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,14 +17,34 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.parsed
+package org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task
 
 import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepResultEntryV7Dto
 
-data class GoldenRecordTaskResolveParsed(
+/**
+ * No entry belongs to an aborted task.
+ */
+data class GoldenRecordTaskResolveBatchParsed(
     val step: TaskStep,
-    val task: GoldenRecordTaskDb,
-    val resultEntry: TaskStepResultEntryV7Dto
+    val entries: List<GoldenRecordTaskStepResultParsed>
 )
+
+sealed interface GoldenRecordTaskStepResultParsed {
+    val task: GoldenRecordTaskDb
+
+    /**
+     * The business partner states additional sites only together with a site of its own.
+     */
+    data class Succeeded(
+        override val task: GoldenRecordTaskDb,
+        val businessPartner: BusinessPartnerRaw
+    ) : GoldenRecordTaskStepResultParsed
+
+    data class Failed(
+        override val task: GoldenRecordTaskDb,
+        val errors: List<TaskErrorRaw>
+    ) : GoldenRecordTaskStepResultParsed
+}

@@ -20,58 +20,71 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.parser
 
 import org.eclipse.tractusx.bpdm.common.model.ParseResult
+import org.eclipse.tractusx.bpdm.orchestrator.config.ApiConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
-import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
-import org.eclipse.tractusx.bpdm.orchestrator.model.error.GoldenRecordTaskResolveParseError
-import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.GoldenRecordTaskResolveParsed
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskResolveRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskResolveError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskResolveBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskStepResultParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskResolveRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskStepResultRaw
 import org.eclipse.tractusx.bpdm.orchestrator.repository.GoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchBusinessPartnerData
 import org.eclipse.tractusx.bpdm.orchestrator.util.toUuidOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
+/**
+ * Validates a batch of golden record task step results and resolves the tasks they belong to.
+ */
 @Service
 @Transactional(readOnly = true)
 class GoldenRecordTaskResolveParser(
+    private val apiConfigProperties: ApiConfigProperties,
     private val taskRepository: GoldenRecordTaskRepository
 ) {
 
-    fun parse(resolveRequest: GoldenRecordTaskResolveRequest): List<ParseResult<GoldenRecordTaskResolveParsed, GoldenRecordTaskResolveParseError>> {
-        val uuids = resolveRequest.results.map { toUuidOrNull(it.taskId) }
-        val foundTasks = taskRepository.findByUuidIn(uuids.filterNotNull().toSet())
+    /**
+     * Parses the whole batch, leaving out results for aborted tasks; the batch is rejected with the errors of every
+     * entry if any entry is invalid.
+     */
+    fun parse(request: GoldenRecordTaskResolveRaw): ParseResult<GoldenRecordTaskResolveBatchParsed, GoldenRecordTaskResolveError> {
+        val limit = apiConfigProperties.upsertLimit
+        if (request.results.size > limit)
+            return ParseResult.ofSingleFailure(GoldenRecordTaskResolveError.UpsertLimitExceeded(limit, request.results.size))
+
+        val tasksById = findTasks(request.results)
+        val entryResults = request.results
+            .filterNot { tasksById[it.taskId]?.processingState?.resultState == GoldenRecordTaskDb.ResultState.Aborted }
+            .map { parseEntry(it, tasksById[it.taskId]) }
+
+        val errors = entryResults.filterIsInstance<ParseResult.Failure<GoldenRecordTaskResolveError>>().flatMap { it.errors }
+        if (errors.isNotEmpty())
+            return ParseResult.Failure(errors)
+
+        val entries = entryResults.filterIsInstance<ParseResult.Success<GoldenRecordTaskStepResultParsed>>().map { it.parsed }
+        return ParseResult.Success(GoldenRecordTaskResolveBatchParsed(request.step, entries))
+    }
+
+    private fun findTasks(results: List<GoldenRecordTaskStepResultRaw>): Map<String, GoldenRecordTaskDb> =
+        taskRepository.findByUuidIn(results.mapNotNull { toUuidOrNull(it.taskId) }.toSet())
             .also { taskRepository.fetchBusinessPartnerData(it) }
             .associateBy { it.uuid.toString() }
 
-        return resolveRequest.results.zip(uuids).map { (resultEntry, uuid) ->
-            when {
-                uuid == null -> ParseResult.ofSingleFailure(GoldenRecordTaskResolveParseError.TaskNotFound(resultEntry.taskId))
-                else -> {
-                    val task = foundTasks[resultEntry.taskId]
-                    when {
-                        task == null -> ParseResult.ofSingleFailure(GoldenRecordTaskResolveParseError.TaskNotFound(resultEntry.taskId))
-                        task.processingState.resultState == GoldenRecordTaskDb.ResultState.Aborted -> 
-                            ParseResult.ofSingleFailure(GoldenRecordTaskResolveParseError.TaskAborted(resultEntry.taskId))
-                        resultEntry.errors.isEmpty() -> {
-                            try {
-                                assertAdditionalSitesHaveSite(resultEntry.businessPartner)
-                                ParseResult.Success(GoldenRecordTaskResolveParsed(resolveRequest.step, task, resultEntry))
-                            } catch (e: BpdmInvalidBusinessPartnerException) {
-                                ParseResult.ofSingleFailure(GoldenRecordTaskResolveParseError.InvalidBusinessPartner(resultEntry.taskId, e.message ?: "Invalid business partner"))
-                            }
-                        }
-                        else -> ParseResult.Success(GoldenRecordTaskResolveParsed(resolveRequest.step, task, resultEntry))
-                    }
-                }
-            }
-        }
-    }
+    private fun parseEntry(
+        result: GoldenRecordTaskStepResultRaw,
+        task: GoldenRecordTaskDb?
+    ): ParseResult<GoldenRecordTaskStepResultParsed, GoldenRecordTaskResolveError> =
+        when {
+            task == null ->
+                ParseResult.ofSingleFailure(GoldenRecordTaskResolveError.TaskNotFound(result.taskId))
 
-    private fun assertAdditionalSitesHaveSite(businessPartner: org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BusinessPartnerV7Dto) {
-        if (businessPartner.additionalSites.isNotEmpty() && businessPartner.site == null) {
-            throw BpdmInvalidBusinessPartnerException(
-                "additional sites of its address are stated but no site of its own is, which they would be additional to"
-            )
+            result.errors.isNotEmpty() ->
+                ParseResult.Success(GoldenRecordTaskStepResultParsed.Failed(task, result.errors))
+
+            result.businessPartner.additionalSites.isNotEmpty() && result.businessPartner.site == null ->
+                ParseResult.ofSingleFailure(GoldenRecordTaskResolveError.AdditionalSitesWithoutSite(result.taskId))
+
+            else ->
+                ParseResult.Success(GoldenRecordTaskStepResultParsed.Succeeded(task, result.businessPartner))
         }
-    }
 }

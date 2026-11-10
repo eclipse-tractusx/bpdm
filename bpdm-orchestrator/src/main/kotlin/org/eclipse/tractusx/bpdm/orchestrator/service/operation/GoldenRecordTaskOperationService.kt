@@ -33,6 +33,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmIllegalStateExceptio
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskReserveParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskResolveBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTaskStepResultParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorType
@@ -138,6 +140,36 @@ class GoldenRecordTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+    }
+
+    /**
+     * Resolves the batch's step for every task in it, ignoring the results for steps that are already resolved.
+     */
+    fun resolve(batch: GoldenRecordTaskResolveBatchParsed): List<GoldenRecordTaskDb> {
+        val resolvedTasks = batch.entries.mapNotNull { entry ->
+            when (entry) {
+                is GoldenRecordTaskStepResultParsed.Succeeded -> resolveToSuccess(entry.task, batch.step, entry.businessPartner)
+                is GoldenRecordTaskStepResultParsed.Failed -> resolveToError(entry.task, batch.step, entry.errors)
+            }
+        }
+
+        logResolvedTasks(resolvedTasks, batch.step)
+
+        return resolvedTasks
+    }
+
+    private fun logResolvedTasks(resolvedTasks: List<GoldenRecordTaskDb>, step: TaskStep) {
+        val tasksByResultState = resolvedTasks.groupBy { it.processingState.resultState }
+
+        tasksByResultState[GoldenRecordTaskDb.ResultState.Pending]
+            ?.groupBy { it.processingState.step }
+            ?.forEach { (nextStep, tasks) ->
+                logger.info { "Advanced ${tasks.size} golden record tasks from step $step to step $nextStep: ${tasks.toLogIdentifiers()}" }
+            }
+        tasksByResultState[GoldenRecordTaskDb.ResultState.Success]
+            ?.let { tasks -> logger.info { "Completed ${tasks.size} golden record tasks after step $step: ${tasks.toLogIdentifiers()}" } }
+        tasksByResultState[GoldenRecordTaskDb.ResultState.Error]
+            ?.let { tasks -> logger.info { "Failed ${tasks.size} golden record tasks in step $step: ${tasks.toLogIdentifiers()}" } }
     }
 
     /**

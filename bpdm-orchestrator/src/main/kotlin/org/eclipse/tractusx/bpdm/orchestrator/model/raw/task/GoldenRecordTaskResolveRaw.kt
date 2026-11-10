@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,10 +17,17 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.error
+package org.eclipse.tractusx.bpdm.orchestrator.model.raw.task
 
-sealed class GoldenRecordTaskResolveParseError {
-    data class TaskNotFound(val taskId: String) : GoldenRecordTaskResolveParseError()
-    data class TaskAborted(val taskId: String) : GoldenRecordTaskResolveParseError()
-    data class InvalidBusinessPartner(val taskId: String, val message: String) : GoldenRecordTaskResolveParseError()
-}
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
+
+data class GoldenRecordTaskResolveRaw(
+    val step: TaskStep,
+    val results: List<GoldenRecordTaskStepResultRaw>
+)
+
+data class GoldenRecordTaskStepResultRaw(
+    val taskId: String,
+    val businessPartner: BusinessPartnerRaw,
+    val errors: List<TaskErrorRaw>
+)

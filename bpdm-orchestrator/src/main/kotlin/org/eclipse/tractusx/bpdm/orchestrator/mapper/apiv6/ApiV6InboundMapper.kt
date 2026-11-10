@@ -57,7 +57,12 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Requ
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskModeV6
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepReservationV6Request
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepResultV6Request
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toTaskErrorType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskReserveRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskResolveRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskStepResultRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.UncategorizedPropertiesV6Dto
 import org.springframework.stereotype.Component
 
@@ -80,6 +85,18 @@ class ApiV6InboundMapper {
 
     fun toTaskReserveRaw(request: TaskStepReservationV6Request): GoldenRecordTaskReserveRaw =
         GoldenRecordTaskReserveRaw(step = request.step.toTaskStep(), amount = request.amount)
+
+    fun toTaskResolveRaw(request: TaskStepResultV6Request): GoldenRecordTaskResolveRaw =
+        GoldenRecordTaskResolveRaw(
+            step = request.step.toTaskStep(),
+            results = request.results.map { result ->
+                GoldenRecordTaskStepResultRaw(
+                    taskId = result.taskId,
+                    businessPartner = toBusinessPartnerRaw(result.businessPartner),
+                    errors = result.errors.map { TaskErrorRaw(type = it.type.toTaskErrorType(), description = it.description) }
+                )
+            }
+        )
 
     private fun toBusinessPartnerRaw(businessPartner: BusinessPartnerV6Dto): BusinessPartnerRaw =
         with(businessPartner) {

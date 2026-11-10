@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,11 +17,10 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.request
+package org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error
 
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepResultEntryV7Dto
-
-data class GoldenRecordTaskResolveRequest(
-    val step: org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep,
-    val results: List<TaskStepResultEntryV7Dto>
-)
+sealed interface GoldenRecordTaskResolveError {
+    data class UpsertLimitExceeded(val limit: Int, val amount: Int) : GoldenRecordTaskResolveError
+    data class TaskNotFound(val taskId: String) : GoldenRecordTaskResolveError
+    data class AdditionalSitesWithoutSite(val taskId: String) : GoldenRecordTaskResolveError
+}

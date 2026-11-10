@@ -19,15 +19,15 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.controller.v6
 
-import org.eclipse.tractusx.bpdm.common.exception.BpdmUpsertLimitException
-import org.eclipse.tractusx.bpdm.orchestrator.config.ApiConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.ApiV6InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.ApiV6TaskMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskCreateResult
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReserveResult
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskResolveResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskCreateApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskReserveApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskResolveApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.OrchestratorGoldenRecordTaskV6Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Response
@@ -46,9 +46,9 @@ import org.springframework.web.bind.annotation.RestController
 @RestController("GoldenRecordTaskControllerLegacy")
 class GoldenRecordTaskControllerV6(
     val goldenRecordTaskLegacyServiceMapper: GoldenRecordTaskLegacyServiceMapper,
-    val apiConfigProperties: ApiConfigProperties,
     val goldenRecordTaskCreateApplicationService: GoldenRecordTaskCreateApplicationService,
     val goldenRecordTaskReserveApplicationService: GoldenRecordTaskReserveApplicationService,
+    val goldenRecordTaskResolveApplicationService: GoldenRecordTaskResolveApplicationService,
     val apiV6InboundMapper: ApiV6InboundMapper,
     val apiV6TaskMapper: ApiV6TaskMapper
 ): OrchestratorGoldenRecordTaskV6Api {
@@ -70,10 +70,8 @@ class GoldenRecordTaskControllerV6(
     @PreAuthorize("@stepSecurityService.assertHasResultAuthority(authentication, #resultRequest.step)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     override fun resolveStepResults(resultRequest: TaskStepResultV6Request) {
-        if (resultRequest.results.size > apiConfigProperties.upsertLimit)
-            throw BpdmUpsertLimitException(resultRequest.results.size, apiConfigProperties.upsertLimit)
-
-        goldenRecordTaskLegacyServiceMapper.resolveStepResults(resultRequest)
+        val result = goldenRecordTaskResolveApplicationService.resolve(apiV6InboundMapper.toTaskResolveRaw(resultRequest))
+        if (result is GoldenRecordTaskResolveResult.Rejected) throw apiV6TaskMapper.toResolveException(result.errors)
     }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")

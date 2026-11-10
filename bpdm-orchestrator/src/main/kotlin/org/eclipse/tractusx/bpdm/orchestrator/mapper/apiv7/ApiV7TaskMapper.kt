@@ -57,6 +57,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservat
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
+import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskResolveError
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
@@ -82,6 +84,9 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.StreetRa
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.UncategorizedPropertiesRaw
 import org.springframework.stereotype.Component
 import java.util.UUID
+
+private const val ADDITIONAL_SITES_WITHOUT_SITE_MESSAGE =
+    "additional sites of its address are stated but no site of its own is, which they would be additional to"
 
 /**
  * Translates golden record task Output models and rejections into the v7 API.
@@ -135,9 +140,7 @@ class ApiV7TaskMapper {
                 BpdmUpsertLimitException(upsertLimitExceeded.amount, upsertLimitExceeded.limit)
 
             errors.any { it is GoldenRecordTaskCreateError.AdditionalSitesWithoutSite } ->
-                BpdmInvalidBusinessPartnerException(
-                    "additional sites of its address are stated but no site of its own is, which they would be additional to"
-                )
+                BpdmInvalidBusinessPartnerException(ADDITIONAL_SITES_WITHOUT_SITE_MESSAGE)
 
             recordIdInvalid != null ->
                 BpdmRecordIdNotValid(recordIdInvalid.recordId)
@@ -146,6 +149,24 @@ class ApiV7TaskMapper {
                 BpdmRecordNotFoundException(
                     errors.filterIsInstance<GoldenRecordTaskCreateError.RecordNotFound>().map { UUID.fromString(it.recordId) }
                 )
+        }
+    }
+
+    /**
+     * Translates the rejection of a step result resolution into the exception the v7 API answers with.
+     */
+    fun toResolveException(errors: List<GoldenRecordTaskResolveError>): RuntimeException {
+        val upsertLimitExceeded = errors.filterIsInstance<GoldenRecordTaskResolveError.UpsertLimitExceeded>().firstOrNull()
+
+        return when {
+            upsertLimitExceeded != null ->
+                BpdmUpsertLimitException(upsertLimitExceeded.amount, upsertLimitExceeded.limit)
+
+            errors.any { it is GoldenRecordTaskResolveError.AdditionalSitesWithoutSite } ->
+                BpdmInvalidBusinessPartnerException(ADDITIONAL_SITES_WITHOUT_SITE_MESSAGE)
+
+            else ->
+                BpdmTaskNotFoundException(errors.filterIsInstance<GoldenRecordTaskResolveError.TaskNotFound>().first().taskId)
         }
     }
 
