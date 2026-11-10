@@ -63,6 +63,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundExceptio
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskResolveError
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskStateSearchError
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.FinishedTaskEventsV7Response
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.FinishedTaskEventRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
@@ -85,6 +87,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.PostalAd
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.SiteRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.StreetRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.UncategorizedPropertiesRaw
+import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -194,6 +197,24 @@ class ApiV7TaskMapper {
         when (val error = errors.first()) {
             is GoldenRecordTaskResultStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
         }
+
+    /**
+     * Translates the page of finished task events into the response the v7 API answers with.
+     */
+    fun toFinishedTaskEventsResponse(events: Page<FinishedTaskEventRecord>): FinishedTaskEventsV7Response =
+        FinishedTaskEventsV7Response(
+            totalElements = events.totalElements,
+            totalPages = events.totalPages,
+            page = events.number,
+            contentSize = events.content.size,
+            content = events.content.map { event ->
+                FinishedTaskEventsV7Response.Event(
+                    timestamp = event.timestamp,
+                    resultState = toResultState(event.resultState),
+                    taskId = event.taskId.toString()
+                )
+            }
+        )
 
     private fun toProcessingState(processingState: TaskProcessingStateRecord) =
         with(processingState) {

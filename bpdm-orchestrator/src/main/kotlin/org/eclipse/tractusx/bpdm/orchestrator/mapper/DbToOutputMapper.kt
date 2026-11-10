@@ -32,6 +32,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.PostalAddressDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.PostalAddressScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.StreetScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.TaskErrorDb
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.FinishedTaskEventRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ReservedGoldenRecordTaskRecord
@@ -94,6 +95,16 @@ class DbToOutputMapper(
      */
     fun toResultState(task: GoldenRecordTaskDb): ResultState =
         toResultState(task.processingState.resultState)
+
+    /**
+     * Translates the finished task into the event of its finishing, dated at its last modification.
+     */
+    fun toFinishedTaskEventRecord(task: GoldenRecordTaskDb): FinishedTaskEventRecord =
+        FinishedTaskEventRecord(
+            timestamp = task.updatedAt.instant,
+            resultState = toResultState(task.processingState.resultState),
+            taskId = task.uuid
+        )
 
     /**
      * Translates the reserved tasks into a reservation that times out when the earliest of their pending periods ends,

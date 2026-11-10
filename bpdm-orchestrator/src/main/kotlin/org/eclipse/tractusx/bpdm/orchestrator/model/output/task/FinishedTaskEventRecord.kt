@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,23 +17,13 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.service.application.v7
+package org.eclipse.tractusx.bpdm.orchestrator.model.output.task
 
-import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
-import org.eclipse.tractusx.bpdm.orchestrator.service.operation.GoldenRecordTaskEventOperation
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.FinishedTaskEventsV7Response
-import org.springframework.stereotype.Service
 import java.time.Instant
+import java.util.UUID
 
-/**
- * The REST-API boundary for the V7 "get finished task events" operation.
- */
-@Service
-class GoldenRecordTaskEventApplicationV7Service(
-    private val eventOperation: GoldenRecordTaskEventOperation
-) {
-
-    fun getFinishedTaskEvents(timestamp: Instant, paginationRequest: PaginationRequest): FinishedTaskEventsV7Response {
-        return eventOperation.getFinishedTaskEvents(timestamp, paginationRequest)
-    }
-}
+data class FinishedTaskEventRecord(
+    val timestamp: Instant,
+    val resultState: ResultState,
+    val taskId: UUID
+)

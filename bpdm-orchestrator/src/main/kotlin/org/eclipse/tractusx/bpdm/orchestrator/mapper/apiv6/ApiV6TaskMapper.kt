@@ -52,6 +52,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundExceptio
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskResolveError
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.GoldenRecordTaskStateSearchError
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toV6
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.FinishedTaskEventsV6Response
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.FinishedTaskEventRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
@@ -70,6 +72,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.LegalEnt
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.PostalAddressRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.SiteRaw
+import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -180,6 +183,24 @@ class ApiV6TaskMapper {
         when (val error = errors.first()) {
             is GoldenRecordTaskResultStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
         }
+
+    /**
+     * Translates the page of finished task events into the response the v6 API answers with.
+     */
+    fun toFinishedTaskEventsResponse(events: Page<FinishedTaskEventRecord>): FinishedTaskEventsV6Response =
+        FinishedTaskEventsV6Response(
+            totalElements = events.totalElements,
+            totalPages = events.totalPages,
+            page = events.number,
+            contentSize = events.content.size,
+            content = events.content.map { event ->
+                FinishedTaskEventsV6Response.Event(
+                    timestamp = event.timestamp,
+                    resultState = toResultState(event.resultState),
+                    taskId = event.taskId.toString()
+                )
+            }
+        )
 
     private fun toResultState(resultState: ResultState) =
         when (resultState) {
