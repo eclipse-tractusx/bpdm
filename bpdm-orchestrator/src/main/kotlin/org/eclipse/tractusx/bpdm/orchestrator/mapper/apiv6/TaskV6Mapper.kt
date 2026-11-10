@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.mapper.v6
+package org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6
 
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskErrorTypeV6
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepV6

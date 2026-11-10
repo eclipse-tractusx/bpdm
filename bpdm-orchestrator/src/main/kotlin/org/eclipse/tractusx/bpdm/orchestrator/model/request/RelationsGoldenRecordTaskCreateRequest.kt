@@ -19,7 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.model.request
 
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
+
 data class RelationsGoldenRecordTaskCreateRequest(
     val recordId: String?,
-    val businessPartnerRelations: BusinessPartnerRelationsRequest
+    val businessPartnerRelations: BusinessPartnerRelationsRaw
 )

@@ -17,13 +17,13 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.mapper.v6
+package org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6
 
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toV6
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toV6
 import org.springframework.stereotype.Component
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BusinessPartnerV7Dto as BusinessPartnerV7
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskErrorType
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.LegalEntityV7Dto as LegalEntityV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskClientStateV7Dto as TaskClientStateDtoV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.AlternativeAddressV6Dto
@@ -53,7 +53,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.Uncat
  * V6 has no room for (`additionalSites`, ultimate owner, script variants, golden record relations).
  */
 @Component
-class GoldenRecordTaskCreateOutboundMapperV6 {
+class ApiV6TaskMapper {
 
     fun toClientState(clientState: TaskClientStateDtoV7): TaskClientStateV6Dto =
         with(clientState) {

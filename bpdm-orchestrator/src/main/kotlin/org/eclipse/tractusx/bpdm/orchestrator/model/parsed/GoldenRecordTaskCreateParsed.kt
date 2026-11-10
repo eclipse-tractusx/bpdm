@@ -20,9 +20,9 @@
 package org.eclipse.tractusx.bpdm.orchestrator.model.parsed
 
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 
 data class GoldenRecordTaskCreateParsed(
     val existingGateRecord: SharingMemberRecordDb?,
-    val businessPartner: BusinessPartnerRequest
+    val businessPartner: BusinessPartnerRaw
 )

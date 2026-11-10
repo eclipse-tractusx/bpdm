@@ -35,7 +35,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateS
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Request

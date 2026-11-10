@@ -27,7 +27,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.config.StateMachineConfigPropertie
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.*
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmIllegalStateException
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.repository.GoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BusinessPartnerV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
@@ -37,6 +37,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.springframework.stereotype.Service
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import java.time.Instant
 
 @Service
@@ -44,12 +45,13 @@ class GoldenRecordTaskStateMachine(
     private val taskConfigProperties: TaskConfigProperties,
     private val taskRepository: GoldenRecordTaskRepository,
     private val requestMapper: RequestMapper,
+    private val rawToDbMapper: RawToDbMapper,
     private val stateMachineConfigProperties: StateMachineConfigProperties
 ) {
 
     private val logger = KotlinLogging.logger { }
 
-    fun initTask(mode: TaskMode, initBusinessPartner: BusinessPartnerRequest, record: SharingMemberRecordDb): GoldenRecordTaskDb {
+    fun initTask(mode: TaskMode, initBusinessPartner: BusinessPartnerRaw, record: SharingMemberRecordDb): GoldenRecordTaskDb {
         logger.debug { "Executing initProcessingState() with parameters mode: $mode and business partner data: $initBusinessPartner" }
 
         val initialStep = getInitialStep(mode)
@@ -67,7 +69,7 @@ class GoldenRecordTaskStateMachine(
             GoldenRecordTaskDb(
                 gateRecord = record,
                 processingState = initProcessingState,
-                businessPartner = requestMapper.toBusinessPartner(initBusinessPartner),
+                businessPartner = rawToDbMapper.toBusinessPartner(initBusinessPartner),
                 createdAt = nowTime,
                 updatedAt = nowTime
             )

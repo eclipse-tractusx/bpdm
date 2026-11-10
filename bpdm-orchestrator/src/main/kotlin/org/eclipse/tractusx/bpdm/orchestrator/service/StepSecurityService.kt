@@ -19,8 +19,8 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.service
 
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toTaskStep
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.service.operation.StepSecurityOperation
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepV6

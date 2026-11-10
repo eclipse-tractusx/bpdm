@@ -20,8 +20,8 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service
 
 import org.assertj.core.api.Assertions.assertThat
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskMode
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toV7
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.v7.ScheduledTimeoutOrchestratorTestBaseV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskClientStateV7Dto

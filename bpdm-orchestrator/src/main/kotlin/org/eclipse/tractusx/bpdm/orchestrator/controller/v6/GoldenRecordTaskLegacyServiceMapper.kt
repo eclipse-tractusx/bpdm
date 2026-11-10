@@ -28,10 +28,10 @@ import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.*
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmIllegalStateException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toTaskErrorType
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toTaskStep
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toV6
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toV7
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toTaskErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.TaskV6Mapper.toV6
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.repository.GoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchBusinessPartnerData
 import org.eclipse.tractusx.bpdm.orchestrator.service.GoldenRecordTaskStateMachine

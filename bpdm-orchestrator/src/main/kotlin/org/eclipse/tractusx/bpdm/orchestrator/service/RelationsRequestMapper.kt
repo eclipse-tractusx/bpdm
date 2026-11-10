@@ -22,37 +22,14 @@ package org.eclipse.tractusx.bpdm.orchestrator.service
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationValidityPeriod
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsTaskErrorDb
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRelationsRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.RelationTypeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toRelationTaskErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toRelationTaskErrorType
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.RelationTypeV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsErrorV7Dto
 import org.springframework.stereotype.Service
 
 @Service
 class RelationsRequestMapper {
-
-    fun toBusinessPartnerRelations(businessPartnerRelations: BusinessPartnerRelationsRequest) =
-        with(businessPartnerRelations){
-            RelationsGoldenRecordTaskDb.BusinessPartnerRelations(
-                relationType = when (relationType) {
-                    RelationTypeRequest.IsAlternativeHeadquarterFor -> RelationsGoldenRecordTaskDb.RelationType.IsAlternativeHeadquarterFor
-                    RelationTypeRequest.IsManagedBy -> RelationsGoldenRecordTaskDb.RelationType.IsManagedBy
-                    RelationTypeRequest.IsOwnedBy -> RelationsGoldenRecordTaskDb.RelationType.IsOwnedBy
-                    RelationTypeRequest.IsReplacedBy -> RelationsGoldenRecordTaskDb.RelationType.IsReplacedBy
-                },
-                businessPartnerSourceBpn = businessPartnerSourceBpn,
-                businessPartnerTargetBpn = businessPartnerTargetBpn,
-                validityPeriods = businessPartnerRelations.validityPeriods.map {
-                    RelationValidityPeriod(
-                        validFrom = it.validFrom,
-                        validTo = it.validTo
-                    )
-                }.toMutableList(),
-                reasonCode = reasonCode
-            )
-        }
 
     fun toBusinessPartnerRelations(businessPartnerRelations: BusinessPartnerRelationsV7Dto) =
         with(businessPartnerRelations){

@@ -17,20 +17,19 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.mapper
+package org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation
 
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.RelationsGoldenRecordTaskCreateRequest
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsRequestEntryV7Dto
-import org.springframework.stereotype.Component
+import java.time.LocalDate
 
-@Component
-class RelationsGoldenRecordTaskCreateInboundMapper(
-    private val businessPartnerRelationsRequestMapper: BusinessPartnerRelationsRequestMapper
-) {
+data class BusinessPartnerRelationsRaw(
+    val relationType: RelationType,
+    val businessPartnerSourceBpn: String,
+    val businessPartnerTargetBpn: String,
+    val validityPeriods: List<RelationValidityPeriodRaw>,
+    val reasonCode: String?
+)
 
-    fun toRequest(entry: TaskCreateRelationsRequestEntryV7Dto): RelationsGoldenRecordTaskCreateRequest =
-        RelationsGoldenRecordTaskCreateRequest(
-            recordId = entry.recordId,
-            businessPartnerRelations = businessPartnerRelationsRequestMapper.toBusinessPartnerRelationsRequest(entry.businessPartnerRelations)
-        )
-}
+data class RelationValidityPeriodRaw(
+    val validFrom: LocalDate,
+    val validTo: LocalDate?
+)

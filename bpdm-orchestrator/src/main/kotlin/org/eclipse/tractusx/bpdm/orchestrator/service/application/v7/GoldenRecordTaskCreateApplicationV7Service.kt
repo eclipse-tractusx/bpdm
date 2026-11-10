@@ -20,14 +20,14 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.application.v7
 
 import org.eclipse.tractusx.bpdm.common.model.parseAndExecuteAllOrNone
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.GoldenRecordTaskCreateInboundMapperV7
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.error.GoldenRecordTaskCreateParseError
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskCreateRequest
 import org.eclipse.tractusx.bpdm.orchestrator.service.ResponseMapper
@@ -44,7 +44,7 @@ import java.util.UUID
  */
 @Service
 class GoldenRecordTaskCreateApplicationV7Service(
-    private val inboundMapperV7: GoldenRecordTaskCreateInboundMapperV7,
+    private val inboundMapperV7: ApiV7InboundMapper,
     private val parser: GoldenRecordTaskCreateParser,
     private val operation: GoldenRecordTaskCreateOperation,
     private val responseMapper: ResponseMapper,

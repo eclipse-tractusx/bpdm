@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,24 +17,12 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.request
+package org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation
 
-import java.time.LocalDate
-
-data class BusinessPartnerRelationsRequest(
-    val relationType: RelationTypeRequest,
-    val businessPartnerSourceBpn: String,
-    val businessPartnerTargetBpn: String,
-    val validityPeriods: List<RelationValidityPeriodRequest>,
-    val reasonCode: String?
-)
-
-data class RelationValidityPeriodRequest(
-    val validFrom: LocalDate,
-    val validTo: LocalDate?
-)
-
-enum class RelationTypeRequest {
+/**
+ * The kind of relation a relation task asks to establish between two business partners.
+ */
+enum class RelationType {
     IsAlternativeHeadquarterFor,
     IsManagedBy,
     IsOwnedBy,

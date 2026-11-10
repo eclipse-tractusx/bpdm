@@ -17,26 +17,26 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.mapper.v6
+package org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6
 
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.AlternativeAddressRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BpnReferenceRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessStateRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.ConfidenceCriteriaRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.GeoCoordinateRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.AlternativeAddressRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessStateRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.ConfidenceCriteriaRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.GeoCoordinateRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskCreateRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.IdentifierRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.LegalEntityRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.NamePartRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.PhysicalAddressRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.PostalAddressRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.PostalAddressWithScriptVariantsRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.SiteRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.StreetRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.UncategorizedPropertiesRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.IdentifierRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.LegalEntityRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.PhysicalAddressRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.PostalAddressRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.PostalAddressWithScriptVariantsRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.SiteRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.StreetRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.UncategorizedPropertiesRaw
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.AlternativeAddressV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BusinessPartnerV6Dto
@@ -56,30 +56,28 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.Uncat
 import org.springframework.stereotype.Component
 
 /**
- * Translates the fully isolated V6 create-task request entry into the unified [GoldenRecordTaskCreateRequest].
- * V6 now owns its entire DTO graph, so this mapper converts directly to the request model without passing
- * through any V7 DTOs.
+ * Translates the requests of the v6 API into Raw models.
  */
 @Component
-class GoldenRecordTaskCreateInboundMapperV6 {
+class ApiV6InboundMapper {
 
     fun toRequest(entry: TaskCreateRequestEntryV6Dto): GoldenRecordTaskCreateRequest =
         GoldenRecordTaskCreateRequest(
             recordId = entry.recordId,
-            businessPartner = toBusinessPartnerRequest(entry.businessPartner)
+            businessPartner = toBusinessPartnerRaw(entry.businessPartner)
         )
 
-    private fun toBusinessPartnerRequest(businessPartner: BusinessPartnerV6Dto): BusinessPartnerRequest =
+    private fun toBusinessPartnerRaw(businessPartner: BusinessPartnerV6Dto): BusinessPartnerRaw =
         with(businessPartner) {
-            BusinessPartnerRequest(
-                nameParts = nameParts.map(::toNamePartRequest),
+            BusinessPartnerRaw(
+                nameParts = nameParts.map(::toNamePartRaw),
                 owningCompany = owningCompany,
-                uncategorized = toUncategorizedPropertiesRequest(uncategorized),
-                legalEntity = toLegalEntityRequest(legalEntity),
-                site = site?.let(::toSiteRequest),
+                uncategorized = toUncategorizedPropertiesRaw(uncategorized),
+                legalEntity = toLegalEntityRaw(legalEntity),
+                site = site?.let(::toSiteRaw),
                 additionalAddress = additionalAddress?.let {
-                    PostalAddressWithScriptVariantsRequest(
-                        postalProperties = toPostalAddressRequest(it),
+                    PostalAddressWithScriptVariantsRaw(
+                        postalProperties = toPostalAddressRaw(it),
                         scriptVariants = emptyList()
                     )
                 },
@@ -87,29 +85,29 @@ class GoldenRecordTaskCreateInboundMapperV6 {
             )
         }
 
-    private fun toLegalEntityRequest(legalEntity: LegalEntityV6Dto): LegalEntityRequest =
+    private fun toLegalEntityRaw(legalEntity: LegalEntityV6Dto): LegalEntityRaw =
         with(legalEntity) {
-            LegalEntityRequest(
-                bpnReference = toBpnReferenceRequest(bpnReference),
+            LegalEntityRaw(
+                bpnReference = toBpnReferenceRaw(bpnReference),
                 legalName = legalName,
                 legalShortName = legalShortName,
                 legalForm = legalForm,
-                identifiers = identifiers.map(::toIdentifierRequest),
-                states = states.map(::toBusinessStateRequest),
-                confidenceCriteria = toConfidenceCriteriaRequest(confidenceCriteria),
+                identifiers = identifiers.map(::toIdentifierRaw),
+                states = states.map(::toBusinessStateRaw),
+                confidenceCriteria = toConfidenceCriteriaRaw(confidenceCriteria),
                 isParticipantData = isCatenaXMemberData,
                 hasChanged = hasChanged,
                 ownershipUltimate = null,
                 ultimateOwnerBpnl = null,
-                legalAddress = toPostalAddressRequest(legalAddress),
+                legalAddress = toPostalAddressRaw(legalAddress),
                 scriptVariants = emptyList(),
                 goldenRecordRelations = emptyList(),
                 updatedAt = null
             )
         }
 
-    private fun toNamePartRequest(namePart: NamePartV6Dto) =
-        NamePartRequest(
+    private fun toNamePartRaw(namePart: NamePartV6Dto) =
+        NamePartRaw(
             name = namePart.name,
             type = when (namePart.type) {
                 NamePartTypeV6.LegalName -> NamePartType.LegalName
@@ -120,49 +118,49 @@ class GoldenRecordTaskCreateInboundMapperV6 {
             }
         )
 
-    private fun toUncategorizedPropertiesRequest(uncategorized: UncategorizedPropertiesV6Dto) =
-        UncategorizedPropertiesRequest(
+    private fun toUncategorizedPropertiesRaw(uncategorized: UncategorizedPropertiesV6Dto) =
+        UncategorizedPropertiesRaw(
             nameParts = uncategorized.nameParts,
-            identifiers = uncategorized.identifiers.map(::toIdentifierRequest),
-            states = uncategorized.states.map(::toBusinessStateRequest),
+            identifiers = uncategorized.identifiers.map(::toIdentifierRaw),
+            states = uncategorized.states.map(::toBusinessStateRaw),
             address = uncategorized.address?.let {
-                PostalAddressWithScriptVariantsRequest(
-                    postalProperties = toPostalAddressRequest(it),
+                PostalAddressWithScriptVariantsRaw(
+                    postalProperties = toPostalAddressRaw(it),
                     scriptVariants = emptyList()
                 )
             },
             scriptVariants = emptyList()
         )
 
-    private fun toSiteRequest(site: SiteV6Dto) =
-        SiteRequest(
-            bpnReference = toBpnReferenceRequest(site.bpnReference),
+    private fun toSiteRaw(site: SiteV6Dto) =
+        SiteRaw(
+            bpnReference = toBpnReferenceRaw(site.bpnReference),
             siteName = site.siteName,
-            states = site.states.map(::toBusinessStateRequest),
-            confidenceCriteria = toConfidenceCriteriaRequest(site.confidenceCriteria),
+            states = site.states.map(::toBusinessStateRaw),
+            confidenceCriteria = toConfidenceCriteriaRaw(site.confidenceCriteria),
             hasChanged = site.hasChanged,
-            siteMainAddress = site.siteMainAddress?.let(::toPostalAddressRequest),
+            siteMainAddress = site.siteMainAddress?.let(::toPostalAddressRaw),
             scriptVariants = emptyList(),
             goldenRecordRelations = emptyList(),
             updatedAt = null
         )
 
-    private fun toIdentifierRequest(identifier: IdentifierV6Dto) =
-        IdentifierRequest(
+    private fun toIdentifierRaw(identifier: IdentifierV6Dto) =
+        IdentifierRaw(
             value = identifier.value,
             type = identifier.type,
             issuingBody = identifier.issuingBody
         )
 
-    private fun toBusinessStateRequest(state: BusinessStateV6Dto) =
-        BusinessStateRequest(
+    private fun toBusinessStateRaw(state: BusinessStateV6Dto) =
+        BusinessStateRaw(
             validFrom = state.validFrom,
             validTo = state.validTo,
             type = state.type
         )
 
-    private fun toConfidenceCriteriaRequest(confidenceCriteria: ConfidenceCriteriaV6Dto) =
-        ConfidenceCriteriaRequest(
+    private fun toConfidenceCriteriaRaw(confidenceCriteria: ConfidenceCriteriaV6Dto) =
+        ConfidenceCriteriaRaw(
             sharedByOwner = confidenceCriteria.sharedByOwner,
             checkedByExternalDataSource = confidenceCriteria.checkedByExternalDataSource,
             numberOfSharingMembers = confidenceCriteria.numberOfSharingMembers,
@@ -171,8 +169,8 @@ class GoldenRecordTaskCreateInboundMapperV6 {
             confidenceLevel = confidenceCriteria.confidenceLevel
         )
 
-    private fun toBpnReferenceRequest(bpnReference: org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceV6Dto) =
-        BpnReferenceRequest(
+    private fun toBpnReferenceRaw(bpnReference: org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceV6Dto) =
+        BpnReferenceRaw(
             referenceValue = bpnReference.referenceValue,
             desiredBpn = bpnReference.desiredBpn,
             referenceType = bpnReference.referenceType?.let {
@@ -183,23 +181,23 @@ class GoldenRecordTaskCreateInboundMapperV6 {
             }
         )
 
-    private fun toPostalAddressRequest(postalAddress: PostalAddressV6Dto) =
-        PostalAddressRequest(
-            bpnReference = toBpnReferenceRequest(postalAddress.bpnReference),
+    private fun toPostalAddressRaw(postalAddress: PostalAddressV6Dto) =
+        PostalAddressRaw(
+            bpnReference = toBpnReferenceRaw(postalAddress.bpnReference),
             addressName = postalAddress.addressName,
-            identifiers = postalAddress.identifiers.map(::toIdentifierRequest),
-            states = postalAddress.states.map(::toBusinessStateRequest),
-            confidenceCriteria = toConfidenceCriteriaRequest(postalAddress.confidenceCriteria),
-            physicalAddress = toPhysicalAddressRequest(postalAddress.physicalAddress),
-            alternativeAddress = postalAddress.alternativeAddress?.let(::toAlternativeAddressRequest),
+            identifiers = postalAddress.identifiers.map(::toIdentifierRaw),
+            states = postalAddress.states.map(::toBusinessStateRaw),
+            confidenceCriteria = toConfidenceCriteriaRaw(postalAddress.confidenceCriteria),
+            physicalAddress = toPhysicalAddressRaw(postalAddress.physicalAddress),
+            alternativeAddress = postalAddress.alternativeAddress?.let(::toAlternativeAddressRaw),
             hasChanged = postalAddress.hasChanged,
             goldenRecordRelations = emptyList(),
             updatedAt = null
         )
 
-    private fun toPhysicalAddressRequest(physicalAddress: PhysicalAddressV6Dto) =
-        PhysicalAddressRequest(
-            geographicCoordinates = toGeoCoordinateRequest(physicalAddress.geographicCoordinates),
+    private fun toPhysicalAddressRaw(physicalAddress: PhysicalAddressV6Dto) =
+        PhysicalAddressRaw(
+            geographicCoordinates = toGeoCoordinateRaw(physicalAddress.geographicCoordinates),
             country = physicalAddress.country,
             administrativeAreaLevel1 = physicalAddress.administrativeAreaLevel1,
             administrativeAreaLevel2 = physicalAddress.administrativeAreaLevel2,
@@ -207,7 +205,7 @@ class GoldenRecordTaskCreateInboundMapperV6 {
             postalCode = physicalAddress.postalCode,
             city = physicalAddress.city,
             district = physicalAddress.district,
-            street = toStreetRequest(physicalAddress.street),
+            street = toStreetRaw(physicalAddress.street),
             companyPostalCode = physicalAddress.companyPostalCode,
             industrialZone = physicalAddress.industrialZone,
             building = physicalAddress.building,
@@ -216,9 +214,9 @@ class GoldenRecordTaskCreateInboundMapperV6 {
             taxJurisdictionCode = physicalAddress.taxJurisdictionCode
         )
 
-    private fun toAlternativeAddressRequest(alternativeAddress: AlternativeAddressV6Dto) =
-        AlternativeAddressRequest(
-            geographicCoordinates = toGeoCoordinateRequest(alternativeAddress.geographicCoordinates),
+    private fun toAlternativeAddressRaw(alternativeAddress: AlternativeAddressV6Dto) =
+        AlternativeAddressRaw(
+            geographicCoordinates = toGeoCoordinateRaw(alternativeAddress.geographicCoordinates),
             country = alternativeAddress.country,
             administrativeAreaLevel1 = alternativeAddress.administrativeAreaLevel1,
             postalCode = alternativeAddress.postalCode,
@@ -228,15 +226,15 @@ class GoldenRecordTaskCreateInboundMapperV6 {
             deliveryServiceNumber = alternativeAddress.deliveryServiceNumber
         )
 
-    private fun toGeoCoordinateRequest(geoCoordinate: GeoCoordinateV6Dto) =
-        GeoCoordinateRequest(
+    private fun toGeoCoordinateRaw(geoCoordinate: GeoCoordinateV6Dto) =
+        GeoCoordinateRaw(
             longitude = geoCoordinate.longitude,
             latitude = geoCoordinate.latitude,
             altitude = geoCoordinate.altitude
         )
 
-    private fun toStreetRequest(street: StreetV6Dto) =
-        StreetRequest(
+    private fun toStreetRaw(street: StreetV6Dto) =
+        StreetRaw(
             name = street.name,
             houseNumber = street.houseNumber,
             houseNumberSupplement = street.houseNumberSupplement,

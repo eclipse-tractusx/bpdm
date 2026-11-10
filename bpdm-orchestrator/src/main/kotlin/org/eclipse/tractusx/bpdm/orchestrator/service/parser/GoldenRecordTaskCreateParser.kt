@@ -23,7 +23,7 @@ import org.eclipse.tractusx.bpdm.common.model.ParseResult
 import org.eclipse.tractusx.bpdm.common.model.zipParseResults
 import org.eclipse.tractusx.bpdm.orchestrator.model.error.GoldenRecordTaskCreateParseError
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.GoldenRecordTaskCreateParsed
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskCreateRequest
 import org.eclipse.tractusx.bpdm.orchestrator.service.SharingMemberRecordResolutionService
 import org.springframework.stereotype.Service
@@ -48,7 +48,7 @@ class GoldenRecordTaskCreateParser(
         }
     }
 
-    private fun validateBusinessPartner(businessPartner: BusinessPartnerRequest): ParseResult<BusinessPartnerRequest, GoldenRecordTaskCreateParseError> =
+    private fun validateBusinessPartner(businessPartner: BusinessPartnerRaw): ParseResult<BusinessPartnerRaw, GoldenRecordTaskCreateParseError> =
         if (businessPartner.additionalSites.isNotEmpty() && businessPartner.site == null)
             ParseResult.ofSingleFailure(GoldenRecordTaskCreateParseError.AdditionalSitesWithoutSite)
         else

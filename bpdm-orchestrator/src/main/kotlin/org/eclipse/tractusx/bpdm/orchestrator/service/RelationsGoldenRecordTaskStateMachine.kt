@@ -27,12 +27,13 @@ import org.eclipse.tractusx.bpdm.orchestrator.config.StateMachineConfigPropertie
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.*
 import org.eclipse.tractusx.bpdm.orchestrator.exception.RelationsIllegalStateException
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRelationsRequest
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsErrorV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.springframework.stereotype.Service
 import java.time.Instant
 
@@ -41,12 +42,13 @@ class RelationsGoldenRecordTaskStateMachine(
     private val taskConfigProperties: TaskConfigProperties,
     private val relationsTaskRepository: RelationsGoldenRecordTaskRepository,
     private val relationsRequestMapper: RelationsRequestMapper,
+    private val rawToDbMapper: RawToDbMapper,
     private val stateMachineConfigProperties: StateMachineConfigProperties
 ) {
 
     private val logger = KotlinLogging.logger { }
 
-    fun initTask(mode: TaskMode, initBusinessPartnerRelations: BusinessPartnerRelationsRequest, record: SharingMemberRecordDb): RelationsGoldenRecordTaskDb {
+    fun initTask(mode: TaskMode, initBusinessPartnerRelations: BusinessPartnerRelationsRaw, record: SharingMemberRecordDb): RelationsGoldenRecordTaskDb {
         logger.debug { "Executing initProcessingState() with parameters mode: $mode and business partner relations data: $initBusinessPartnerRelations" }
 
         val initialStep = getInitialStep(mode)
@@ -64,7 +66,7 @@ class RelationsGoldenRecordTaskStateMachine(
             RelationsGoldenRecordTaskDb(
                 gateRecord = record,
                 processingState = initProcessingState,
-                businessPartnerRelations = relationsRequestMapper.toBusinessPartnerRelations(initBusinessPartnerRelations),
+                businessPartnerRelations = rawToDbMapper.toBusinessPartnerRelations(initBusinessPartnerRelations),
                 createdAt = nowTime,
                 updatedAt = nowTime
             )

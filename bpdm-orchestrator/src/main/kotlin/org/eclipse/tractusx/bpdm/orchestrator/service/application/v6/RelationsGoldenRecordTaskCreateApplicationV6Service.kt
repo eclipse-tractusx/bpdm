@@ -24,7 +24,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.RelationsGoldenRecordTaskCreateInboundMapper
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.error.RelationsGoldenRecordTaskCreateParseError
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.RelationsGoldenRecordTaskCreateRequest
 import org.eclipse.tractusx.bpdm.orchestrator.service.RelationsResponseMapper
@@ -32,7 +32,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.service.operation.RelationsGoldenR
 import org.eclipse.tractusx.bpdm.orchestrator.service.parser.RelationsGoldenRecordTaskCreateParser
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -43,7 +43,7 @@ import java.util.UUID
  */
 @Service
 class RelationsGoldenRecordTaskCreateApplicationV6Service(
-    private val inboundMapper: RelationsGoldenRecordTaskCreateInboundMapper,
+    private val inboundMapper: ApiV7InboundMapper,
     private val parser: RelationsGoldenRecordTaskCreateParser,
     private val operation: RelationsGoldenRecordTaskCreateOperation,
     private val responseMapper: RelationsResponseMapper,

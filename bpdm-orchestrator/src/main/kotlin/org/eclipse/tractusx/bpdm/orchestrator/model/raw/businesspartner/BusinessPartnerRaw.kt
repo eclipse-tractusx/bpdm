@@ -17,65 +17,63 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.request
+package org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner
 
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
-import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType
-import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.AddressGoldenRecordRelationType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.LegalEntityGoldenRecordRelationType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.SiteGoldenRecordRelationType
 import java.time.Instant
 
-data class BusinessPartnerRequest(
-    val nameParts: List<NamePartRequest>,
+data class BusinessPartnerRaw(
+    val nameParts: List<NamePartRaw>,
     val owningCompany: String?,
-    val uncategorized: UncategorizedPropertiesRequest,
-    val legalEntity: LegalEntityRequest,
-    val site: SiteRequest?,
-    val additionalAddress: PostalAddressWithScriptVariantsRequest?,
-    val additionalSites: List<AdditionalSiteRequest> = emptyList()
+    val uncategorized: UncategorizedPropertiesRaw,
+    val legalEntity: LegalEntityRaw,
+    val site: SiteRaw?,
+    val additionalAddress: PostalAddressWithScriptVariantsRaw?,
+    val additionalSites: List<AdditionalSiteRaw> = emptyList()
 )
 
-data class NamePartRequest(
+data class NamePartRaw(
     val name: String,
     val type: NamePartType
 )
 
-data class IdentifierRequest(
+data class IdentifierRaw(
     val value: String?,
     val type: String?,
     val issuingBody: String?
 )
 
-data class BusinessStateRequest(
+data class BusinessStateRaw(
     val validFrom: Instant?,
     val validTo: Instant?,
     val type: BusinessStateType?
 )
 
-data class BpnReferenceRequest(
+data class BpnReferenceRaw(
     val referenceValue: String?,
     val desiredBpn: String?,
     val referenceType: BpnReferenceType?
 )
 
-data class PostalAddressRequest(
-    val bpnReference: BpnReferenceRequest,
+data class PostalAddressRaw(
+    val bpnReference: BpnReferenceRaw,
     val addressName: String?,
-    val identifiers: List<IdentifierRequest>,
-    val states: List<BusinessStateRequest>,
-    val confidenceCriteria: ConfidenceCriteriaRequest,
-    val physicalAddress: PhysicalAddressRequest,
-    val alternativeAddress: AlternativeAddressRequest?,
+    val identifiers: List<IdentifierRaw>,
+    val states: List<BusinessStateRaw>,
+    val confidenceCriteria: ConfidenceCriteriaRaw,
+    val physicalAddress: PhysicalAddressRaw,
+    val alternativeAddress: AlternativeAddressRaw?,
     val hasChanged: Boolean?,
-    val goldenRecordRelations: List<AddressGoldenRecordRelationRequest> = emptyList(),
+    val goldenRecordRelations: List<AddressGoldenRecordRelationRaw> = emptyList(),
     val updatedAt: Instant? = null
 )
 
-data class PhysicalAddressRequest(
-    val geographicCoordinates: GeoCoordinateRequest,
+data class PhysicalAddressRaw(
+    val geographicCoordinates: GeoCoordinateRaw,
     val country: String?,
     val administrativeAreaLevel1: String?,
     val administrativeAreaLevel2: String?,
@@ -83,7 +81,7 @@ data class PhysicalAddressRequest(
     val postalCode: String?,
     val city: String?,
     val district: String?,
-    val street: StreetRequest,
+    val street: StreetRaw,
     val companyPostalCode: String?,
     val industrialZone: String?,
     val building: String?,
@@ -92,8 +90,8 @@ data class PhysicalAddressRequest(
     val taxJurisdictionCode: String?
 )
 
-data class AlternativeAddressRequest(
-    val geographicCoordinates: GeoCoordinateRequest,
+data class AlternativeAddressRaw(
+    val geographicCoordinates: GeoCoordinateRaw,
     val country: String?,
     val administrativeAreaLevel1: String?,
     val postalCode: String?,
@@ -103,13 +101,13 @@ data class AlternativeAddressRequest(
     val deliveryServiceNumber: String?
 )
 
-data class GeoCoordinateRequest(
+data class GeoCoordinateRaw(
     val longitude: Double?,
     val latitude: Double?,
     val altitude: Double?
 )
 
-data class StreetRequest(
+data class StreetRaw(
     val name: String?,
     val houseNumber: String?,
     val houseNumberSupplement: String?,
@@ -121,7 +119,7 @@ data class StreetRequest(
     val additionalNameSuffix: String?
 )
 
-data class ConfidenceCriteriaRequest(
+data class ConfidenceCriteriaRaw(
     val sharedByOwner: Boolean?,
     val checkedByExternalDataSource: Boolean?,
     val numberOfSharingMembers: Int?,
@@ -130,98 +128,98 @@ data class ConfidenceCriteriaRequest(
     val confidenceLevel: Int?
 )
 
-data class PostalAddressWithScriptVariantsRequest(
-    val postalProperties: PostalAddressRequest,
-    val scriptVariants: List<PostalAddressScriptVariantWithScriptCodeRequest>
+data class PostalAddressWithScriptVariantsRaw(
+    val postalProperties: PostalAddressRaw,
+    val scriptVariants: List<PostalAddressScriptVariantWithScriptCodeRaw>
 )
 
-data class LegalEntityRequest(
-    val bpnReference: BpnReferenceRequest,
+data class LegalEntityRaw(
+    val bpnReference: BpnReferenceRaw,
     val legalName: String?,
     val legalShortName: String?,
     val legalForm: String?,
-    val identifiers: List<IdentifierRequest>,
-    val states: List<BusinessStateRequest>,
-    val confidenceCriteria: ConfidenceCriteriaRequest,
+    val identifiers: List<IdentifierRaw>,
+    val states: List<BusinessStateRaw>,
+    val confidenceCriteria: ConfidenceCriteriaRaw,
     val isParticipantData: Boolean?,
     val hasChanged: Boolean?,
     val ownershipUltimate: Boolean? = null,
     val ultimateOwnerBpnl: String? = null,
-    val legalAddress: PostalAddressRequest,
-    val scriptVariants: List<LegalEntityScriptVariantRequest>,
-    val goldenRecordRelations: List<LegalEntityGoldenRecordRelationRequest> = emptyList(),
+    val legalAddress: PostalAddressRaw,
+    val scriptVariants: List<LegalEntityScriptVariantRaw>,
+    val goldenRecordRelations: List<LegalEntityGoldenRecordRelationRaw> = emptyList(),
     val updatedAt: Instant? = null
 )
 
-data class SiteRequest(
-    val bpnReference: BpnReferenceRequest,
+data class SiteRaw(
+    val bpnReference: BpnReferenceRaw,
     val siteName: String?,
-    val states: List<BusinessStateRequest>,
-    val confidenceCriteria: ConfidenceCriteriaRequest,
+    val states: List<BusinessStateRaw>,
+    val confidenceCriteria: ConfidenceCriteriaRaw,
     val hasChanged: Boolean?,
-    val siteMainAddress: PostalAddressRequest?,
-    val scriptVariants: List<SiteScriptVariantRequest>,
-    val goldenRecordRelations: List<SiteGoldenRecordRelationRequest> = emptyList(),
+    val siteMainAddress: PostalAddressRaw?,
+    val scriptVariants: List<SiteScriptVariantRaw>,
+    val goldenRecordRelations: List<SiteGoldenRecordRelationRaw> = emptyList(),
     val updatedAt: Instant? = null
 )
 
-data class AdditionalSiteRequest(
-    val bpnReference: BpnReferenceRequest,
+data class AdditionalSiteRaw(
+    val bpnReference: BpnReferenceRaw,
     val siteName: String?
 )
 
-data class UncategorizedPropertiesRequest(
+data class UncategorizedPropertiesRaw(
     val nameParts: List<String>,
-    val identifiers: List<IdentifierRequest>,
-    val states: List<BusinessStateRequest>,
-    val address: PostalAddressWithScriptVariantsRequest?,
-    val scriptVariants: List<UncategorizedScriptVariantRequest> = emptyList()
+    val identifiers: List<IdentifierRaw>,
+    val states: List<BusinessStateRaw>,
+    val address: PostalAddressWithScriptVariantsRaw?,
+    val scriptVariants: List<UncategorizedScriptVariantRaw> = emptyList()
 )
 
-data class UncategorizedScriptVariantRequest(
+data class UncategorizedScriptVariantRaw(
     val scriptCode: String,
     val nameParts: List<String>
 )
 
-data class LegalEntityScriptVariantRequest(
+data class LegalEntityScriptVariantRaw(
     val scriptCode: String,
     val legalName: String?,
     val legalShortName: String?,
-    val legalAddress: PostalAddressScriptVariantRequest
+    val legalAddress: PostalAddressScriptVariantRaw
 )
 
-data class SiteScriptVariantRequest(
+data class SiteScriptVariantRaw(
     val scriptCode: String,
     val siteName: String,
-    val mainAddress: PostalAddressScriptVariantRequest
+    val mainAddress: PostalAddressScriptVariantRaw
 )
 
-data class PostalAddressScriptVariantWithScriptCodeRequest(
+data class PostalAddressScriptVariantWithScriptCodeRaw(
     val scriptCode: String,
-    val postalProperties: PostalAddressScriptVariantRequest
+    val postalProperties: PostalAddressScriptVariantRaw
 )
 
-data class PostalAddressScriptVariantRequest(
+data class PostalAddressScriptVariantRaw(
     val addressName: String?,
-    val physicalAddress: PhysicalAddressScriptVariantRequest,
-    val alternativeAddress: AlternativeAddressScriptVariantRequest?
+    val physicalAddress: PhysicalAddressScriptVariantRaw,
+    val alternativeAddress: AlternativeAddressScriptVariantRaw?
 )
 
-data class PhysicalAddressScriptVariantRequest(
+data class PhysicalAddressScriptVariantRaw(
     val city: String?,
     val district: String?,
-    val street: StreetScriptVariantRequest,
+    val street: StreetScriptVariantRaw,
     val industrialZone: String?,
     val building: String?,
     val floor: String?,
     val door: String?
 )
 
-data class AlternativeAddressScriptVariantRequest(
+data class AlternativeAddressScriptVariantRaw(
     val city: String?
 )
 
-data class StreetScriptVariantRequest(
+data class StreetScriptVariantRaw(
     val name: String?,
     val direction: String?,
     val namePrefix: String?,
@@ -230,19 +228,19 @@ data class StreetScriptVariantRequest(
     val additionalNameSuffix: String?
 )
 
-data class LegalEntityGoldenRecordRelationRequest(
+data class LegalEntityGoldenRecordRelationRaw(
     val relationType: LegalEntityGoldenRecordRelationType,
     val sourceBpn: String,
     val targetBpn: String
 )
 
-data class SiteGoldenRecordRelationRequest(
+data class SiteGoldenRecordRelationRaw(
     val relationType: SiteGoldenRecordRelationType,
     val sourceBpn: String,
     val targetBpn: String
 )
 
-data class AddressGoldenRecordRelationRequest(
+data class AddressGoldenRecordRelationRaw(
     val relationType: AddressGoldenRecordRelationType,
     val sourceBpn: String,
     val targetBpn: String
