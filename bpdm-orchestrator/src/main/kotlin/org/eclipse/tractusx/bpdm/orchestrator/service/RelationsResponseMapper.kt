@@ -22,6 +22,7 @@ package org.eclipse.tractusx.bpdm.orchestrator.service
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsTaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.RelationTypeV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.RelationValidityPeriodV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
@@ -65,7 +66,7 @@ class RelationsResponseMapper {
         with(task.processingState) {
             TaskProcessingRelationsStateV7Dto(
                 resultState = toResultState(resultState),
-                step = step,
+                step = step.toV7(),
                 stepState = toStepState(stepState),
                 errors = errors.map { toTaskError(it) },
                 createdAt = task.createdAt.instant,
@@ -101,6 +102,6 @@ class RelationsResponseMapper {
 
     fun toTaskError(taskError: RelationsTaskErrorDb) =
         with(taskError) {
-            TaskRelationsErrorV7Dto(type = type, description = description)
+            TaskRelationsErrorV7Dto(type = type.toV7(), description = description)
         }
 }

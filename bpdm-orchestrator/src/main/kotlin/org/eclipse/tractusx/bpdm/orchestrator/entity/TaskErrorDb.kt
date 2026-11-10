@@ -23,13 +23,13 @@ import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskErrorTypeV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorType
 
 @Embeddable
 data class TaskErrorDb(
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
-    val type: TaskErrorTypeV7,
+    val type: TaskErrorType,
     @Column(name = "description", nullable = false)
     val description: String
 )

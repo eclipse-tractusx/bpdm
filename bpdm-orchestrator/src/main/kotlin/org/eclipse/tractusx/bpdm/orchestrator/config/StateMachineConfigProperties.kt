@@ -19,9 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.config
 
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskModeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 
 data class StateMachineConfigProperties(
-    val modeSteps: Map<TaskModeV7, List<TaskStepV7>>
+    val modeSteps: Map<TaskMode, List<TaskStep>>
 )

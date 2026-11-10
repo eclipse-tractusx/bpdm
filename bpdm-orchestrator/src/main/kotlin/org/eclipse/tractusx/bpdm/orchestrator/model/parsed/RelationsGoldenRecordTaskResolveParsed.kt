@@ -20,11 +20,11 @@
 package org.eclipse.tractusx.bpdm.orchestrator.model.parsed
 
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepResultEntryV7Dto
 
 data class RelationsGoldenRecordTaskResolveParsed(
-    val step: TaskStepV7,
+    val step: TaskStep,
     val task: RelationsGoldenRecordTaskDb,
     val resultEntry: TaskRelationsStepResultEntryV7Dto
 )

@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service
 
 import org.eclipse.tractusx.bpdm.orchestrator.entity.*
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.AdditionalSiteV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.AddressGoldenRecordRelationV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.AlternativeAddressV7Dto
@@ -73,7 +74,7 @@ class ResponseMapper {
         with(task.processingState) {
             TaskProcessingStateV7Dto(
                 resultState = toResultState(resultState),
-                step = step,
+                step = step.toV7(),
                 stepState = toStepState(stepState),
                 errors = errors.map { toTaskError(it) },
                 createdAt = task.createdAt.instant,
@@ -84,7 +85,7 @@ class ResponseMapper {
 
     fun toTaskError(taskError: TaskErrorDb) =
         with(taskError) {
-            TaskErrorV7Dto(type = type, description = description)
+            TaskErrorV7Dto(type = type.toV7(), description = description)
         }
 
 
@@ -159,7 +160,7 @@ class ResponseMapper {
 
 
     fun toCategorizedNameParts(nameParts: List<NamePartDb>) =
-        nameParts.filter { it.type != null }.map { NamePartV7Dto(it.name, it.type!!) }
+        nameParts.filter { it.type != null }.map { NamePartV7Dto(it.name, it.type!!.toV7()) }
 
     fun toUncategorizedNameParts(nameParts: List<NamePartDb>) =
         nameParts.filter { it.type == null }.map { it.name }
@@ -187,7 +188,7 @@ class ResponseMapper {
 
     fun toBpnReference(bpnReference: BpnReferenceDb) =
         with(bpnReference) {
-            BpnReferenceV7Dto(referenceValue = referenceValue, desiredBpn = desiredBpn, referenceType = referenceType)
+            BpnReferenceV7Dto(referenceValue = referenceValue, desiredBpn = desiredBpn, referenceType = referenceType?.toV7())
         }
 
     fun toBpnReference(businessPartner: GoldenRecordTaskDb.BusinessPartner, scope: BpnReferenceDb.Scope) =
@@ -360,16 +361,16 @@ class ResponseMapper {
 
     fun toLegalEntityGoldenRecordRelations(businessPartner: GoldenRecordTaskDb.BusinessPartner) =
         businessPartner.legalEntityGoldenRecordRelations
-            .map { LegalEntityGoldenRecordRelationV7Dto(it.relationType, it.sourceBpn, it.targetBpn) }
+            .map { LegalEntityGoldenRecordRelationV7Dto(it.relationType.toV7(),it.sourceBpn, it.targetBpn) }
 
     fun toSiteGoldenRecordRelations(businessPartner: GoldenRecordTaskDb.BusinessPartner) =
         businessPartner.siteGoldenRecordRelations
-            .map { SiteGoldenRecordRelationV7Dto(it.relationType, it.sourceBpn, it.targetBpn) }
+            .map { SiteGoldenRecordRelationV7Dto(it.relationType.toV7(),it.sourceBpn, it.targetBpn) }
 
     fun toAddressGoldenRecordRelations(businessPartner: GoldenRecordTaskDb.BusinessPartner, scope: AddressGoldenRecordRelationDb.Scope) =
         businessPartner.addressGoldenRecordRelations
             .filter { it.scope == scope }
-            .map { AddressGoldenRecordRelationV7Dto(it.relationType, it.sourceBpn, it.targetBpn) }
+            .map { AddressGoldenRecordRelationV7Dto(it.relationType.toV7(),it.sourceBpn, it.targetBpn) }
 
     fun toSiteScriptVariants(businessPartner: GoldenRecordTaskDb.BusinessPartner): List<SiteScriptVariantV7Dto>{
         val mainAddressVariantsByScriptCode = businessPartner.addressScriptVariants.filter { it.scope == PostalAddressDb.Scope.SiteMainAddress }.associateBy { it.scriptCode }

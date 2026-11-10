@@ -22,6 +22,8 @@ package org.eclipse.tractusx.bpdm.orchestrator.service
 import mu.KotlinLogging
 import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
@@ -68,7 +70,7 @@ class RelationsGoldenRecordTaskService(
         abortOutdatedTasks(gateRecords.toSet())
 
         val createdTasks = createRequest.requests.zip(gateRecords)
-            .map { (request, record) -> relationsGoldenRecordTaskStateMachine.initTask(createRequest.mode, businessPartnerRelationsRequestMapper.toBusinessPartnerRelationsRequest(request.businessPartnerRelations), record) }
+            .map { (request, record) -> relationsGoldenRecordTaskStateMachine.initTask(createRequest.mode.toTaskMode(),businessPartnerRelationsRequestMapper.toBusinessPartnerRelationsRequest(request.businessPartnerRelations), record) }
 
         if (createdTasks.isNotEmpty())
             logger.info { "Created ${createdTasks.size} relation golden record tasks in mode ${createRequest.mode}: ${createdTasks.toLogIdentifiers()}" }
@@ -107,7 +109,7 @@ class RelationsGoldenRecordTaskService(
         logger.debug { "Reservation of next relations golden record tasks: executing reserveTasksForStep() with parameters $reservationRequest" }
         val now = Instant.now()
 
-        val foundTasks = relationsTaskRepository.findByStepAndStepState(reservationRequest.step, RelationsGoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(reservationRequest.amount))
+        val foundTasks = relationsTaskRepository.findByStepAndStepState(reservationRequest.step.toTaskStep(),RelationsGoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(reservationRequest.amount))
             .content.toSet()
             .also { relationsTaskRepository.fetchRelationsData(it) }
         val reservedTasks = foundTasks.map { relationsGoldenRecordTaskStateMachine.doReserve(it) }

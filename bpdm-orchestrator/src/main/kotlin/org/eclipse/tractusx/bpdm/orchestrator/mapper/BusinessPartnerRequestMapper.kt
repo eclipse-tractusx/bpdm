@@ -20,23 +20,19 @@
 package org.eclipse.tractusx.bpdm.orchestrator.mapper
 
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.AddressGoldenRecordRelationRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.AddressGoldenRecordRelationTypeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.AdditionalSiteRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.AlternativeAddressRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.AlternativeAddressScriptVariantRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessStateRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.BpnReferenceRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BpnReferenceTypeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.ConfidenceCriteriaRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.GeoCoordinateRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.IdentifierRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.LegalEntityGoldenRecordRelationRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.LegalEntityGoldenRecordRelationTypeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.LegalEntityRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.LegalEntityScriptVariantRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.NamePartRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.NamePartTypeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.PhysicalAddressRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.PhysicalAddressScriptVariantRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.PostalAddressRequest
@@ -44,7 +40,9 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.request.PostalAddressScriptV
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.PostalAddressScriptVariantWithScriptCodeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.PostalAddressWithScriptVariantsRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.SiteGoldenRecordRelationRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.SiteGoldenRecordRelationTypeRequest
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toBpnReferenceType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toNamePartType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toRelationType
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.SiteRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.SiteScriptVariantRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.StreetRequest
@@ -78,11 +76,6 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.SiteS
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.StreetV7Dto as StreetDto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.StreetScriptVariantV7Dto as StreetScriptVariantDto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.UncategorizedPropertiesV7Dto as UncategorizedPropertiesDto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BpnReferenceTypeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.LegalEntityGoldenRecordRelationTypeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.SiteGoldenRecordRelationTypeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.AddressGoldenRecordRelationTypeV7
 
 @Component
 class BusinessPartnerRequestMapper {
@@ -101,13 +94,7 @@ class BusinessPartnerRequestMapper {
     fun toNamePartRequest(namePart: NamePartDto) =
         NamePartRequest(
             name = namePart.name,
-            type = when (namePart.type) {
-                NamePartTypeV7.LegalName -> NamePartTypeRequest.LegalName
-                NamePartTypeV7.ShortName -> NamePartTypeRequest.ShortName
-                NamePartTypeV7.LegalForm -> NamePartTypeRequest.LegalForm
-                NamePartTypeV7.SiteName -> NamePartTypeRequest.SiteName
-                NamePartTypeV7.AddressName -> NamePartTypeRequest.AddressName
-            }
+            type = namePart.type.toNamePartType()
         )
 
     fun toIdentifierRequest(identifier: IdentifierDto) =
@@ -128,12 +115,7 @@ class BusinessPartnerRequestMapper {
         BpnReferenceRequest(
             referenceValue = bpnReference.referenceValue,
             desiredBpn = bpnReference.desiredBpn,
-            referenceType = bpnReference.referenceType?.let { refType ->
-                when (refType) {
-                    BpnReferenceTypeV7.Bpn -> BpnReferenceTypeRequest.Bpn
-                    BpnReferenceTypeV7.BpnRequestIdentifier -> BpnReferenceTypeRequest.BpnRequestIdentifier
-                }
-            }
+            referenceType = bpnReference.referenceType?.toBpnReferenceType()
         )
 
     fun toPostalAddressRequest(postalAddress: PostalAddressDto) =
@@ -320,30 +302,21 @@ class BusinessPartnerRequestMapper {
 
     fun toLegalEntityGoldenRecordRelationRequest(relation: LegalEntityGoldenRecordRelationDto) =
         LegalEntityGoldenRecordRelationRequest(
-            relationType = when (relation.relationType) {
-                LegalEntityGoldenRecordRelationTypeV7.IsAlternativeHeadquarterFor -> LegalEntityGoldenRecordRelationTypeRequest.IsAlternativeHeadquarterFor
-                LegalEntityGoldenRecordRelationTypeV7.IsManagedBy -> LegalEntityGoldenRecordRelationTypeRequest.IsManagedBy
-                LegalEntityGoldenRecordRelationTypeV7.IsOwnedBy -> LegalEntityGoldenRecordRelationTypeRequest.IsOwnedBy
-                LegalEntityGoldenRecordRelationTypeV7.IsReplacedBy -> LegalEntityGoldenRecordRelationTypeRequest.IsReplacedBy
-            },
+            relationType = relation.relationType.toRelationType(),
             sourceBpn = relation.sourceBpn,
             targetBpn = relation.targetBpn
         )
 
     fun toSiteGoldenRecordRelationRequest(relation: SiteGoldenRecordRelationDto) =
         SiteGoldenRecordRelationRequest(
-            relationType = when (relation.relationType) {
-                SiteGoldenRecordRelationTypeV7.IsReplacedBy -> SiteGoldenRecordRelationTypeRequest.IsReplacedBy
-            },
+            relationType = relation.relationType.toRelationType(),
             sourceBpn = relation.sourceBpn,
             targetBpn = relation.targetBpn
         )
 
     fun toAddressGoldenRecordRelationRequest(relation: AddressGoldenRecordRelationDto) =
         AddressGoldenRecordRelationRequest(
-            relationType = when (relation.relationType) {
-                AddressGoldenRecordRelationTypeV7.IsReplacedBy -> AddressGoldenRecordRelationTypeRequest.IsReplacedBy
-            },
+            relationType = relation.relationType.toRelationType(),
             sourceBpn = relation.sourceBpn,
             targetBpn = relation.targetBpn
         )

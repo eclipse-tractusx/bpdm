@@ -23,8 +23,8 @@ import jakarta.persistence.*
 import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
 import org.eclipse.tractusx.bpdm.common.model.DbTimestampConverter
 import org.eclipse.tractusx.bpdm.common.util.replace
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskModeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.hibernate.annotations.Type
 import java.util.*
 
@@ -106,7 +106,7 @@ class GoldenRecordTaskDb(
     class ProcessingState(
         @Enumerated(EnumType.STRING)
         @Column(name = "task_mode", nullable = false)
-        var mode: TaskModeV7,
+        var mode: TaskMode,
         @Enumerated(EnumType.STRING)
         @Column(name = "task_result_state", nullable = false)
         var resultState: ResultState,
@@ -119,7 +119,7 @@ class GoldenRecordTaskDb(
         val errors: MutableList<TaskErrorDb>,
         @Enumerated(EnumType.STRING)
         @Column(name = "task_step", nullable = false)
-        var step: TaskStepV7,
+        var step: TaskStep,
         @Enumerated(EnumType.STRING)
         @Column(name = "task_step_state", nullable = false)
         var stepState: StepState,

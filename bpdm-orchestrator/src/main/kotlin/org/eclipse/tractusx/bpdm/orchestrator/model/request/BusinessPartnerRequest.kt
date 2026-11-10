@@ -21,6 +21,11 @@ package org.eclipse.tractusx.bpdm.orchestrator.model.request
 
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.AddressGoldenRecordRelationType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.LegalEntityGoldenRecordRelationType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.SiteGoldenRecordRelationType
 import java.time.Instant
 
 data class BusinessPartnerRequest(
@@ -35,7 +40,7 @@ data class BusinessPartnerRequest(
 
 data class NamePartRequest(
     val name: String,
-    val type: NamePartTypeRequest
+    val type: NamePartType
 )
 
 data class IdentifierRequest(
@@ -53,7 +58,7 @@ data class BusinessStateRequest(
 data class BpnReferenceRequest(
     val referenceValue: String?,
     val desiredBpn: String?,
-    val referenceType: BpnReferenceTypeRequest?
+    val referenceType: BpnReferenceType?
 )
 
 data class PostalAddressRequest(
@@ -226,47 +231,19 @@ data class StreetScriptVariantRequest(
 )
 
 data class LegalEntityGoldenRecordRelationRequest(
-    val relationType: LegalEntityGoldenRecordRelationTypeRequest,
+    val relationType: LegalEntityGoldenRecordRelationType,
     val sourceBpn: String,
     val targetBpn: String
 )
 
 data class SiteGoldenRecordRelationRequest(
-    val relationType: SiteGoldenRecordRelationTypeRequest,
+    val relationType: SiteGoldenRecordRelationType,
     val sourceBpn: String,
     val targetBpn: String
 )
 
 data class AddressGoldenRecordRelationRequest(
-    val relationType: AddressGoldenRecordRelationTypeRequest,
+    val relationType: AddressGoldenRecordRelationType,
     val sourceBpn: String,
     val targetBpn: String
 )
-
-enum class NamePartTypeRequest {
-    LegalName,
-    ShortName,
-    LegalForm,
-    SiteName,
-    AddressName
-}
-
-enum class BpnReferenceTypeRequest {
-    Bpn,
-    BpnRequestIdentifier
-}
-
-enum class LegalEntityGoldenRecordRelationTypeRequest {
-    IsAlternativeHeadquarterFor,
-    IsManagedBy,
-    IsOwnedBy,
-    IsReplacedBy
-}
-
-enum class SiteGoldenRecordRelationTypeRequest {
-    IsReplacedBy
-}
-
-enum class AddressGoldenRecordRelationTypeRequest {
-    IsReplacedBy
-}

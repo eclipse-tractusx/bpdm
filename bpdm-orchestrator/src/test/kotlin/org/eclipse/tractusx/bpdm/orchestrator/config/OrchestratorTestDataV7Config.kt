@@ -19,6 +19,7 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.config
 
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.v7.util.OrchestratorAssertRepositoryV7
 import org.eclipse.tractusx.bpdm.orchestrator.v7.util.OrchestratorTestDataClientV7
 import org.eclipse.tractusx.bpdm.test.testdata.orchestrator.*
@@ -59,7 +60,7 @@ class OrchestratorTestDataV7Config {
         return OrchestratorExpectedResultFactoryV7(
             taskConfigProperties.taskPendingTimeout,
             taskConfigProperties.taskRetentionTimeout,
-            stateMachineConfigProperties.modeSteps
+            stateMachineConfigProperties.modeSteps.entries.associate { (mode, steps) -> mode.toV7() to steps.map { it.toV7() } }
         )
     }
 

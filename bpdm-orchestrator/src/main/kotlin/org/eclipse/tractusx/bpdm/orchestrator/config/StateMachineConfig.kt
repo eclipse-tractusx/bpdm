@@ -19,8 +19,8 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.config
 
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskModeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -30,10 +30,10 @@ class StateMachineConfig {
     @Bean
     fun stateMachineConfigProperties(): StateMachineConfigProperties{
         return StateMachineConfigProperties(
-            TaskModeV7.entries.associate { taskMode ->
+            TaskMode.entries.associate { taskMode ->
                 when (taskMode) {
-                    TaskModeV7.UpdateFromSharingMember -> listOf(TaskStepV7.CleanAndSync, TaskStepV7.PoolSync)
-                    TaskModeV7.UpdateFromPool -> listOf(TaskStepV7.Clean)
+                    TaskMode.UpdateFromSharingMember -> listOf(TaskStep.CleanAndSync, TaskStep.PoolSync)
+                    TaskMode.UpdateFromPool -> listOf(TaskStep.Clean)
                 }.let { Pair(taskMode, it) }
             }
         )

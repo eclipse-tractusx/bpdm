@@ -23,25 +23,24 @@ import org.eclipse.tractusx.bpdm.common.model.toTimestamp
 import org.eclipse.tractusx.bpdm.orchestrator.entity.*
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.*
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.AddressGoldenRecordRelationV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.AddressGoldenRecordRelationTypeV7
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toBpnReferenceType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toNamePartType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toRelationType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskErrorType
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.AlternativeAddressV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.AlternativeAddressScriptVariantV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BpnReferenceV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BpnReferenceTypeV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BusinessPartnerV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BusinessStateV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.ConfidenceCriteriaV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.GeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.IdentifierV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.LegalEntityV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.LegalEntityGoldenRecordRelationTypeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.PhysicalAddressV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.PhysicalAddressScriptVariantV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.PostalAddressV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.PostalAddressScriptVariantV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.SiteV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.SiteGoldenRecordRelationTypeV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.StreetV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.StreetScriptVariantV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskErrorV7Dto
@@ -129,7 +128,7 @@ class RequestMapper {
     fun toNameParts(businessPartner: BusinessPartnerRequest) =
         mutableListOf(
             businessPartner.uncategorized.nameParts.map { NamePartDb(it, null) },
-            businessPartner.nameParts.map { NamePartDb(it.name, toNamePartType(it.type)) }
+            businessPartner.nameParts.map { NamePartDb(it.name, it.type) }
         ).flatten().toMutableList()
 
     fun toIdentifier(identifier: IdentifierRequest, scope: IdentifierDb.Scope) =
@@ -217,7 +216,7 @@ class RequestMapper {
             BpnReferenceDb(
                 referenceValue = referenceValue,
                 desiredBpn = desiredBpn,
-                referenceType = referenceType?.let(::toBpnReferenceType)
+                referenceType = referenceType
             )
         }
 
@@ -386,13 +385,13 @@ class RequestMapper {
 
     fun toLegalEntityGoldenRecordRelations(businessPartner: BusinessPartnerRequest): MutableList<LegalEntityGoldenRecordRelationDb> =
         businessPartner.legalEntity.goldenRecordRelations
-            .map { LegalEntityGoldenRecordRelationDb(toLegalEntityGoldenRecordRelationType(it.relationType), it.sourceBpn, it.targetBpn) }
+            .map { LegalEntityGoldenRecordRelationDb(it.relationType, it.sourceBpn, it.targetBpn) }
             .toMutableList()
 
     fun toSiteGoldenRecordRelations(businessPartner: BusinessPartnerRequest): MutableList<SiteGoldenRecordRelationDb> =
         businessPartner.site?.goldenRecordRelations
             .orEmpty()
-            .map { SiteGoldenRecordRelationDb(toSiteGoldenRecordRelationType(it.relationType), it.sourceBpn, it.targetBpn) }
+            .map { SiteGoldenRecordRelationDb(it.relationType, it.sourceBpn, it.targetBpn) }
             .toMutableList()
 
     fun toAddressGoldenRecordRelations(businessPartner: BusinessPartnerRequest): MutableList<AddressGoldenRecordRelationDb> =
@@ -404,7 +403,7 @@ class RequestMapper {
 
     fun toAddressGoldenRecordRelation(relation: AddressGoldenRecordRelationRequest, scope: AddressGoldenRecordRelationDb.Scope) =
         AddressGoldenRecordRelationDb(
-            relationType = toAddressGoldenRecordRelationType(relation.relationType),
+            relationType = relation.relationType,
             sourceBpn = relation.sourceBpn,
             targetBpn = relation.targetBpn,
             scope = scope
@@ -412,13 +411,13 @@ class RequestMapper {
 
     fun toTaskError(error: TaskErrorV7Dto) =
         with(error) {
-            TaskErrorDb(type = type, description = description)
+            TaskErrorDb(type = type.toTaskErrorType(), description = description)
         }
 
     fun toNameParts(businessPartner: BusinessPartnerV7Dto) =
         mutableListOf(
             businessPartner.uncategorized.nameParts.map { NamePartDb(it, null) },
-            businessPartner.nameParts.map { NamePartDb(it.name, it.type) }
+            businessPartner.nameParts.map { NamePartDb(it.name, it.type.toNamePartType()) }
         ).flatten().toMutableList()
 
 
@@ -509,7 +508,7 @@ class RequestMapper {
             BpnReferenceDb(
                 referenceValue = referenceValue,
                 desiredBpn = desiredBpn,
-                referenceType = referenceType
+                referenceType = referenceType?.toBpnReferenceType()
             )
         }
 
@@ -670,13 +669,13 @@ class RequestMapper {
 
     fun toLegalEntityGoldenRecordRelations(businessPartner: BusinessPartnerV7Dto): MutableList<LegalEntityGoldenRecordRelationDb> =
         businessPartner.legalEntity.goldenRecordRelations
-            .map { LegalEntityGoldenRecordRelationDb(it.relationType, it.sourceBpn, it.targetBpn) }
+            .map { LegalEntityGoldenRecordRelationDb(it.relationType.toRelationType(), it.sourceBpn, it.targetBpn) }
             .toMutableList()
 
     fun toSiteGoldenRecordRelations(businessPartner: BusinessPartnerV7Dto): MutableList<SiteGoldenRecordRelationDb> =
         businessPartner.site?.goldenRecordRelations
             .orEmpty()
-            .map { SiteGoldenRecordRelationDb(it.relationType, it.sourceBpn, it.targetBpn) }
+            .map { SiteGoldenRecordRelationDb(it.relationType.toRelationType(), it.sourceBpn, it.targetBpn) }
             .toMutableList()
 
     fun toAddressGoldenRecordRelations(businessPartner: BusinessPartnerV7Dto): MutableList<AddressGoldenRecordRelationDb> =
@@ -688,25 +687,11 @@ class RequestMapper {
 
     fun toAddressGoldenRecordRelation(relation: AddressGoldenRecordRelationV7Dto, scope: AddressGoldenRecordRelationDb.Scope) =
         AddressGoldenRecordRelationDb(
-            relationType = relation.relationType,
+            relationType = relation.relationType.toRelationType(),
             sourceBpn = relation.sourceBpn,
             targetBpn = relation.targetBpn,
             scope = scope
         )
 
-    fun toNamePartType(type: NamePartTypeRequest) =
-        NamePartTypeV7.valueOf(type.name)
-
-    fun toBpnReferenceType(type: BpnReferenceTypeRequest) =
-        BpnReferenceTypeV7.valueOf(type.name)
-
-    fun toLegalEntityGoldenRecordRelationType(type: LegalEntityGoldenRecordRelationTypeRequest) =
-        LegalEntityGoldenRecordRelationTypeV7.valueOf(type.name)
-
-    fun toSiteGoldenRecordRelationType(type: SiteGoldenRecordRelationTypeRequest) =
-        SiteGoldenRecordRelationTypeV7.valueOf(type.name)
-
-    fun toAddressGoldenRecordRelationType(type: AddressGoldenRecordRelationTypeRequest) =
-        AddressGoldenRecordRelationTypeV7.valueOf(type.name)
 
 }

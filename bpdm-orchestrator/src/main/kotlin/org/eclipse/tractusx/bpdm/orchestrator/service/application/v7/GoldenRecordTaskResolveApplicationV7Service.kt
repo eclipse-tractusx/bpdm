@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.application.v7
 
 import org.eclipse.tractusx.bpdm.common.model.ParseResult
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.model.error.GoldenRecordTaskResolveParseError
@@ -43,7 +44,7 @@ class GoldenRecordTaskResolveApplicationV7Service(
     @Transactional
     fun resolveStepResults(resultRequest: TaskStepResultV7Request) {
         val resolveRequest = GoldenRecordTaskResolveRequest(
-            step = resultRequest.step,
+            step = resultRequest.step.toTaskStep(),
             results = resultRequest.results
         )
 

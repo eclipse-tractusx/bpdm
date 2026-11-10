@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service
 
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.service.operation.StepSecurityOperation
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepV6
@@ -34,13 +35,13 @@ class StepSecurityService(
     //Is being used by Pre-Authorize annotations
     @Suppress("unused")
     fun assertHasReservationAuthority(authentication: Authentication, step: TaskStepV7) {
-        securityOperation.assertHasReservationAuthority(authentication, step)
+        securityOperation.assertHasReservationAuthority(authentication, step.toTaskStep())
     }
 
     //Is being used by Pre-Authorize annotations
     @Suppress("unused")
     fun assertHasResultAuthority(authentication: Authentication, step: TaskStepV7) {
-        securityOperation.assertHasResultAuthority(authentication, step)
+        securityOperation.assertHasResultAuthority(authentication, step.toTaskStep())
     }
 
     //Is being used by Pre-Authorize annotations for V6 API

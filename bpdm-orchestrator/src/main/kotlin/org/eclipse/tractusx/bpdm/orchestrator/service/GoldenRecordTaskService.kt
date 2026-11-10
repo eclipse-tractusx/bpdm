@@ -35,7 +35,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateS
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Response
@@ -87,7 +88,7 @@ class GoldenRecordTaskService(
         logger.debug { "Reservation of next golden record tasks: executing reserveTasksForStep() with parameters $reservationRequest" }
         val now = Instant.now()
 
-        val foundTasks = taskRepository.findByStepAndStepState(reservationRequest.step, GoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(reservationRequest.amount))
+        val foundTasks = taskRepository.findByStepAndStepState(reservationRequest.step.toTaskStep(),GoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(reservationRequest.amount))
             .content.toSet()
             .also { taskRepository.fetchBusinessPartnerData(it) }
         val reservedTasks = foundTasks.map { goldenRecordTaskStateMachine.doReserve(it) }
@@ -119,7 +120,7 @@ class GoldenRecordTaskService(
             .map { resultEntry -> Pair(foundTasksByUuid[resultEntry.taskId] ?: throw BpdmTaskNotFoundException(resultEntry.taskId), resultEntry) }
             .filterNot { (task, _) -> task.processingState.resultState == GoldenRecordTaskDb.ResultState.Aborted }
             .mapNotNull { (task, resultEntry) ->
-                val step = resultRequest.step
+                val step = resultRequest.step.toTaskStep()
                 val errors = resultEntry.errors
                 val resultBusinessPartner = resultEntry.businessPartner
 
@@ -129,10 +130,10 @@ class GoldenRecordTaskService(
                 }
             }
 
-        logResolvedTasks(resolvedTasks, resultRequest.step)
+        logResolvedTasks(resolvedTasks, resultRequest.step.toTaskStep())
     }
 
-    private fun logResolvedTasks(resolvedTasks: List<GoldenRecordTaskDb>, step: TaskStepV7) {
+    private fun logResolvedTasks(resolvedTasks: List<GoldenRecordTaskDb>, step: TaskStep) {
         val tasksByResultState = resolvedTasks.groupBy { it.processingState.resultState }
 
         tasksByResultState[GoldenRecordTaskDb.ResultState.Pending]

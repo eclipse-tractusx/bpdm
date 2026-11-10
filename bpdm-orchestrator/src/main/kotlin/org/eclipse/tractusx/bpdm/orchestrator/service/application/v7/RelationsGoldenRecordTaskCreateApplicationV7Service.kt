@@ -32,7 +32,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.service.operation.RelationsGoldenR
 import org.eclipse.tractusx.bpdm.orchestrator.service.parser.RelationsGoldenRecordTaskCreateParser
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskModeV7
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -52,7 +53,7 @@ class RelationsGoldenRecordTaskCreateApplicationV7Service(
     @Transactional
     fun createTasks(createRequest: TaskCreateRelationsV7Request): TaskCreateRelationsV7Response {
         val requests = createRequest.requests.map { inboundMapper.toRequest(it) }
-        val createdTasks = createTasksInternal(createRequest.mode, requests)
+        val createdTasks = createTasksInternal(createRequest.mode.toTaskMode(),requests)
 
         return createdTasks
             .map { task -> responseMapper.toClientState(task, calculateTaskRetentionTimeout(task)) }
@@ -60,7 +61,7 @@ class RelationsGoldenRecordTaskCreateApplicationV7Service(
     }
 
     private fun createTasksInternal(
-        mode: TaskModeV7,
+        mode: TaskMode,
         requests: List<RelationsGoldenRecordTaskCreateRequest>
     ): List<RelationsGoldenRecordTaskDb> =
         parseAndExecuteAllOrNone(

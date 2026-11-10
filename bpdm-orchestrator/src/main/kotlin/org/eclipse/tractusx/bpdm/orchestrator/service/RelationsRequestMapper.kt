@@ -25,6 +25,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsTaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRelationsRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.RelationTypeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toRelationTaskErrorType
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.RelationTypeV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsErrorV7Dto
 import org.springframework.stereotype.Service
@@ -76,6 +77,6 @@ class RelationsRequestMapper {
 
     fun toTaskError(error: TaskRelationsErrorV7Dto) =
         with(error) {
-            RelationsTaskErrorDb(type = type, description = description)
+            RelationsTaskErrorDb(type = type.toRelationTaskErrorType(), description = description)
         }
 }

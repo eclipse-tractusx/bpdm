@@ -23,15 +23,15 @@ import jakarta.persistence.Column
 import jakarta.persistence.Embeddable
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.AddressGoldenRecordRelationTypeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.LegalEntityGoldenRecordRelationTypeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.SiteGoldenRecordRelationTypeV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.AddressGoldenRecordRelationType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.LegalEntityGoldenRecordRelationType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.SiteGoldenRecordRelationType
 
 @Embeddable
 data class LegalEntityGoldenRecordRelationDb(
     @Enumerated(EnumType.STRING)
     @Column(name = "relation_type", nullable = false)
-    val relationType: LegalEntityGoldenRecordRelationTypeV7,
+    val relationType: LegalEntityGoldenRecordRelationType,
 
     @Column(name = "source_bpn", nullable = false)
     val sourceBpn: String,
@@ -44,7 +44,7 @@ data class LegalEntityGoldenRecordRelationDb(
 data class SiteGoldenRecordRelationDb(
     @Enumerated(EnumType.STRING)
     @Column(name = "relation_type", nullable = false)
-    val relationType: SiteGoldenRecordRelationTypeV7,
+    val relationType: SiteGoldenRecordRelationType,
 
     @Column(name = "source_bpn", nullable = false)
     val sourceBpn: String,
@@ -57,7 +57,7 @@ data class SiteGoldenRecordRelationDb(
 data class AddressGoldenRecordRelationDb(
     @Enumerated(EnumType.STRING)
     @Column(name = "relation_type", nullable = false)
-    val relationType: AddressGoldenRecordRelationTypeV7,
+    val relationType: AddressGoldenRecordRelationType,
 
     @Column(name = "source_bpn", nullable = false)
     val sourceBpn: String,

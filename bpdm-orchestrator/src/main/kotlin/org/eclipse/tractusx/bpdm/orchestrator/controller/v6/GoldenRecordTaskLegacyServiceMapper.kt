@@ -31,11 +31,12 @@ import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundExceptio
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toTaskErrorType
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toV6
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.repository.GoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchBusinessPartnerData
 import org.eclipse.tractusx.bpdm.orchestrator.service.GoldenRecordTaskStateMachine
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskModeV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.AlternativeAddressV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceV6Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BusinessPartnerV6Dto
@@ -559,7 +560,7 @@ class GoldenRecordTaskLegacyServiceMapper(
         logResolvedTasks(resolvedTasks, resultRequest.step.toTaskStep())
     }
 
-    private fun logResolvedTasks(resolvedTasks: List<GoldenRecordTaskDb>, step: TaskStepV7) {
+    private fun logResolvedTasks(resolvedTasks: List<GoldenRecordTaskDb>, step: TaskStep) {
         val tasksByResultState = resolvedTasks.groupBy { it.processingState.resultState }
 
         tasksByResultState[GoldenRecordTaskDb.ResultState.Pending]
@@ -579,7 +580,7 @@ class GoldenRecordTaskLegacyServiceMapper(
      */
     fun resolveTaskStepToSuccess(
         task: GoldenRecordTaskDb,
-        step: TaskStepV7,
+        step: TaskStep,
         resultBusinessPartner: BusinessPartnerV6Dto
     ): GoldenRecordTaskDb? {
         logger.debug { "Executing doResolveTaskToSuccess() with parameters $task // $step and $resultBusinessPartner" }
@@ -611,30 +612,30 @@ class GoldenRecordTaskLegacyServiceMapper(
         return taskRepository.save(task)
     }
 
-    private fun isResolvableForStep(state: GoldenRecordTaskDb.ProcessingState, step: TaskStepV7): Boolean{
+    private fun isResolvableForStep(state: GoldenRecordTaskDb.ProcessingState, step: TaskStep): Boolean{
         return state.resultState == GoldenRecordTaskDb.ResultState.Pending
                 && state.stepState == GoldenRecordTaskDb.StepState.Reserved
                 && state.step == step
     }
 
-    private fun hasAlreadyResolvedStep(state: GoldenRecordTaskDb.ProcessingState, step: TaskStepV7): Boolean{
+    private fun hasAlreadyResolvedStep(state: GoldenRecordTaskDb.ProcessingState, step: TaskStep): Boolean{
         if(state.step == step) return state.stepState != GoldenRecordTaskDb.StepState.Reserved
         return isStepBefore(step, state.step, state.mode)
     }
 
-    private fun isStepBefore(stepBefore: TaskStepV7, stepAfter: TaskStepV7, mode: TaskModeV7): Boolean{
+    private fun isStepBefore(stepBefore: TaskStep, stepAfter: TaskStep, mode: TaskMode): Boolean{
         val modeSteps = stateMachineConfigProperties.modeSteps[mode]!!
         return modeSteps.contains(stepBefore) && modeSteps.indexOf(stepBefore) <= modeSteps.indexOf(stepAfter)
     }
 
-    private fun getNextStep(mode: TaskModeV7, currentStep: TaskStepV7): TaskStepV7? {
+    private fun getNextStep(mode: TaskMode, currentStep: TaskStep): TaskStep? {
         return stateMachineConfigProperties.modeSteps[mode]!!
             .dropWhile { it != currentStep }        // drop steps before currentStep
             .drop(1)                             // then drop currentStep
             .firstOrNull()                          // return next step
     }
 
-    private fun GoldenRecordTaskDb.ProcessingState.toStep(nextStep: TaskStepV7) {
+    private fun GoldenRecordTaskDb.ProcessingState.toStep(nextStep: TaskStep) {
         step = nextStep
         stepState = GoldenRecordTaskDb.StepState.Queued
     }
@@ -674,37 +675,37 @@ class GoldenRecordTaskLegacyServiceMapper(
 
     private fun org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.toNamePartType() =
         when (this) {
-            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.LegalName -> org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.LegalName
-            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.ShortName -> org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.ShortName
-            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.LegalForm -> org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.LegalForm
-            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.SiteName -> org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.SiteName
-            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.AddressName -> org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.AddressName
+            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.LegalName -> org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.LegalName
+            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.ShortName -> org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.ShortName
+            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.LegalForm -> org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.LegalForm
+            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.SiteName -> org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.SiteName
+            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.AddressName -> org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.AddressName
         }
 
-    private fun org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.toResponseNamePartType() =
+    private fun org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.toResponseNamePartType() =
         when (this) {
-            org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.LegalName -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.LegalName
-            org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.ShortName -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.ShortName
-            org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.LegalForm -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.LegalForm
-            org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.SiteName -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.SiteName
-            org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.NamePartTypeV7.AddressName -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.AddressName
+            org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.LegalName -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.LegalName
+            org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.ShortName -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.ShortName
+            org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.LegalForm -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.LegalForm
+            org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.SiteName -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.SiteName
+            org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType.AddressName -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.NamePartTypeV6.AddressName
         }
 
     private fun org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.toBpnReferenceType() =
         when (this) {
-            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.Bpn -> org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BpnReferenceTypeV7.Bpn
-            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.BpnRequestIdentifier -> org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BpnReferenceTypeV7.BpnRequestIdentifier
+            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.Bpn -> org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType.Bpn
+            org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.BpnRequestIdentifier -> org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType.BpnRequestIdentifier
         }
 
-    private fun org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BpnReferenceTypeV7.toResponseBpnReferenceType() =
+    private fun org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType.toResponseBpnReferenceType() =
         when (this) {
-            org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BpnReferenceTypeV7.Bpn -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.Bpn
-            org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BpnReferenceTypeV7.BpnRequestIdentifier -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.BpnRequestIdentifier
+            org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType.Bpn -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.Bpn
+            org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType.BpnRequestIdentifier -> org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BpnReferenceTypeV6.BpnRequestIdentifier
         }
 
     private fun TaskErrorV6Dto.toTaskErrorDto() =
         org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskErrorV7Dto(
-            type = type.toTaskErrorType(),
+            type = type.toTaskErrorType().toV7(),
             description = description
         )
 }

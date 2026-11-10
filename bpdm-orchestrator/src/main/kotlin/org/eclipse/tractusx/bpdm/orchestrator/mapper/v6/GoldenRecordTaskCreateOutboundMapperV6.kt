@@ -22,6 +22,8 @@ package org.eclipse.tractusx.bpdm.orchestrator.mapper.v6
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.v6.TaskV6Mapper.toV6
 import org.springframework.stereotype.Component
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BusinessPartnerV7Dto as BusinessPartnerV7
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.LegalEntityV7Dto as LegalEntityV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskClientStateV7Dto as TaskClientStateDtoV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.AlternativeAddressV6Dto
@@ -123,7 +125,7 @@ class GoldenRecordTaskCreateOutboundMapperV6 {
                 org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7.Success -> ResultStateV6.Success
                 org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7.Error -> ResultStateV6.Error
             },
-            step = processingState.step.toV6(),
+            step = processingState.step.toTaskStep().toV6(),
             stepState = when (processingState.stepState) {
                 org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7.Queued -> StepStateV6.Queued
                 org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7.Reserved -> StepStateV6.Reserved
@@ -132,7 +134,7 @@ class GoldenRecordTaskCreateOutboundMapperV6 {
             },
             errors = processingState.errors.map {
                 TaskErrorV6Dto(
-                    type = it.type.toV6(),
+                    type = it.type.toTaskErrorType().toV6(),
                     description = it.description
                 )
             },

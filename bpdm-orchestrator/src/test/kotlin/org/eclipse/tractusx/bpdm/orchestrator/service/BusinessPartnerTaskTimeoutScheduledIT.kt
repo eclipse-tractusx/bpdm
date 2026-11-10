@@ -20,6 +20,8 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service
 
 import org.assertj.core.api.Assertions.assertThat
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.v7.ScheduledTimeoutOrchestratorTestBaseV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskClientStateV7Dto
@@ -86,7 +88,7 @@ class BusinessPartnerTaskTimeoutScheduledIT: ScheduledTimeoutOrchestratorTestBas
         val taskId =  createdTask.taskId
 
 
-        val allSteps = stateMachineConfigProperties.modeSteps[taskMode]!!
+        val allSteps = stepsOf(taskMode)
         allSteps.forEach { step ->
             reserveTasks(step).reservedTasks.single()
             // resolve with success
@@ -120,7 +122,7 @@ class BusinessPartnerTaskTimeoutScheduledIT: ScheduledTimeoutOrchestratorTestBas
         // create single task
         val createdTask = testDataClient.createBusinessPartnerTask("$testName 1", taskMode)
         val createdTasks = listOf(createdTask)
-        val firstStep = stateMachineConfigProperties.modeSteps[taskMode]!!.first()
+        val firstStep = stepsOf(taskMode).first()
 
         // reserve task
         val reservedTask = reserveTasks(firstStep).reservedTasks.single()
@@ -153,6 +155,9 @@ class BusinessPartnerTaskTimeoutScheduledIT: ScheduledTimeoutOrchestratorTestBas
     }
 
 
+
+    private fun stepsOf(taskMode: TaskModeV7) =
+        stateMachineConfigProperties.modeSteps[taskMode.toTaskMode()]!!.map { it.toV7() }
 
     private fun reserveTasks(step: TaskStepV7, amount: Int = 3) =
         orchestratorClient.goldenRecordTasks.reserveTasksForStep(

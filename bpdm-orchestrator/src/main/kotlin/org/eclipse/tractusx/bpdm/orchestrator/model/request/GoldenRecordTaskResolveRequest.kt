@@ -22,6 +22,6 @@ package org.eclipse.tractusx.bpdm.orchestrator.model.request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepResultEntryV7Dto
 
 data class GoldenRecordTaskResolveRequest(
-    val step: org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7,
+    val step: org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep,
     val results: List<TaskStepResultEntryV7Dto>
 )

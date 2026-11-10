@@ -20,10 +20,10 @@
 package org.eclipse.tractusx.bpdm.orchestrator.model.parsed
 
 import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 
 data class GoldenRecordTaskReserveParsed(
-    val step: TaskStepV7,
+    val step: TaskStep,
     val amount: Int,
     val foundTasks: Set<GoldenRecordTaskDb>
 )

@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.application.v6
 
 import org.eclipse.tractusx.bpdm.common.model.ParseResult
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskReserveRequest
 import org.eclipse.tractusx.bpdm.orchestrator.service.operation.GoldenRecordTaskReserveOperation
 import org.eclipse.tractusx.bpdm.orchestrator.service.parser.GoldenRecordTaskReserveParser
@@ -39,7 +40,7 @@ class GoldenRecordTaskReserveApplicationV6Service(
 
     @Transactional
     fun reserveTasksForStep(reservationRequest: TaskStepReservationV7Request): TaskStepReservationV7Response {
-        val unifiedRequest = GoldenRecordTaskReserveRequest(reservationRequest.step, reservationRequest.amount)
+        val unifiedRequest = GoldenRecordTaskReserveRequest(reservationRequest.step.toTaskStep(),reservationRequest.amount)
         val parseResult = parser.parse(unifiedRequest)
         
         return when (parseResult) {

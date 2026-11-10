@@ -19,9 +19,10 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.mapper.v6
 
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BpnReferenceType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.NamePartType
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.AlternativeAddressRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.BpnReferenceRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.BpnReferenceTypeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessPartnerRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.BusinessStateRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.ConfidenceCriteriaRequest
@@ -30,7 +31,6 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.request.GoldenRecordTaskCrea
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.IdentifierRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.LegalEntityRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.NamePartRequest
-import org.eclipse.tractusx.bpdm.orchestrator.model.request.NamePartTypeRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.PhysicalAddressRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.PostalAddressRequest
 import org.eclipse.tractusx.bpdm.orchestrator.model.request.PostalAddressWithScriptVariantsRequest
@@ -112,11 +112,11 @@ class GoldenRecordTaskCreateInboundMapperV6 {
         NamePartRequest(
             name = namePart.name,
             type = when (namePart.type) {
-                NamePartTypeV6.LegalName -> NamePartTypeRequest.LegalName
-                NamePartTypeV6.ShortName -> NamePartTypeRequest.ShortName
-                NamePartTypeV6.LegalForm -> NamePartTypeRequest.LegalForm
-                NamePartTypeV6.SiteName -> NamePartTypeRequest.SiteName
-                NamePartTypeV6.AddressName -> NamePartTypeRequest.AddressName
+                NamePartTypeV6.LegalName -> NamePartType.LegalName
+                NamePartTypeV6.ShortName -> NamePartType.ShortName
+                NamePartTypeV6.LegalForm -> NamePartType.LegalForm
+                NamePartTypeV6.SiteName -> NamePartType.SiteName
+                NamePartTypeV6.AddressName -> NamePartType.AddressName
             }
         )
 
@@ -177,8 +177,8 @@ class GoldenRecordTaskCreateInboundMapperV6 {
             desiredBpn = bpnReference.desiredBpn,
             referenceType = bpnReference.referenceType?.let {
                 when (it) {
-                    BpnReferenceTypeV6.Bpn -> BpnReferenceTypeRequest.Bpn
-                    BpnReferenceTypeV6.BpnRequestIdentifier -> BpnReferenceTypeRequest.BpnRequestIdentifier
+                    BpnReferenceTypeV6.Bpn -> BpnReferenceType.Bpn
+                    BpnReferenceTypeV6.BpnRequestIdentifier -> BpnReferenceType.BpnRequestIdentifier
                 }
             }
         )

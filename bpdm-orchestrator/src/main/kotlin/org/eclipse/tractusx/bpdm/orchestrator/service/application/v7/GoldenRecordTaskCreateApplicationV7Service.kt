@@ -20,6 +20,8 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.application.v7
 
 import org.eclipse.tractusx.bpdm.common.model.parseAndExecuteAllOrNone
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.v7.TaskV7Mapper.toTaskMode
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
@@ -52,7 +54,7 @@ class GoldenRecordTaskCreateApplicationV7Service(
     @Transactional
     fun createTasks(createRequest: TaskCreateV7Request): TaskCreateV7Response {
         val requests = createRequest.requests.map { inboundMapperV7.toRequest(it) }
-        val createdTasks = createTasksInternal(createRequest.mode, requests, newGateRecordIsGoldenRecordCounted = null)
+        val createdTasks = createTasksInternal(createRequest.mode.toTaskMode(),requests, newGateRecordIsGoldenRecordCounted = null)
 
         return createdTasks
             .map { task -> responseMapper.toClientState(task, calculateTaskRetentionTimeout(task)) }
@@ -60,7 +62,7 @@ class GoldenRecordTaskCreateApplicationV7Service(
     }
 
     private fun createTasksInternal(
-        mode: org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskModeV7,
+        mode: TaskMode,
         requests: List<GoldenRecordTaskCreateRequest>,
         newGateRecordIsGoldenRecordCounted: Boolean?
     ): List<GoldenRecordTaskDb> =
