@@ -145,6 +145,16 @@ class DbToOutputMapper {
         )
 
     /**
+     * Translates the finished relation task into the event of its finishing, dated at its last modification.
+     */
+    fun toFinishedTaskEventRecord(task: RelationsGoldenRecordTaskDb): FinishedTaskEventRecord =
+        FinishedTaskEventRecord(
+            timestamp = task.updatedAt.instant,
+            resultState = toResultState(task.processingState.resultState),
+            taskId = task.uuid
+        )
+
+    /**
      * Translates the reserved tasks into a reservation timing out at the given time.
      */
     fun toReservationRecord(tasks: List<GoldenRecordTaskDb>, timeout: Instant): GoldenRecordTaskReservationRecord =

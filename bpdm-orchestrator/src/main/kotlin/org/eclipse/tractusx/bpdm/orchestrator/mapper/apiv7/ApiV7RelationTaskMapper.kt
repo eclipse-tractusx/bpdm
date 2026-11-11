@@ -44,11 +44,14 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateS
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStateV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationV7Response
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.FinishedTaskEventsV7Response
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.FinishedTaskEventRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.StepState
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskCreateError
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationType
+import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -137,6 +140,24 @@ class ApiV7RelationTaskMapper {
         when (val error = errors.first()) {
             is RelationTaskResultStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
         }
+
+    /**
+     * Translates the page of finished relation task events into the response the v7 API answers with.
+     */
+    fun toFinishedTaskEventsResponse(events: Page<FinishedTaskEventRecord>): FinishedTaskEventsV7Response =
+        FinishedTaskEventsV7Response(
+            totalElements = events.totalElements,
+            totalPages = events.totalPages,
+            page = events.number,
+            contentSize = events.content.size,
+            content = events.content.map { event ->
+                FinishedTaskEventsV7Response.Event(
+                    timestamp = event.timestamp,
+                    resultState = toResultState(event.resultState),
+                    taskId = event.taskId.toString()
+                )
+            }
+        )
 
     /**
      * Translates the rejection of a relation task creation into the exception the v7 API answers with.

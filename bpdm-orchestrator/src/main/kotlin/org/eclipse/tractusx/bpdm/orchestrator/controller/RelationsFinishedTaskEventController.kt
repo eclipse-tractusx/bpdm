@@ -20,21 +20,25 @@
 package org.eclipse.tractusx.bpdm.orchestrator.controller
 
 import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
-import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.RelationsGoldenRecordTaskEventApplicationV7Service
+import org.eclipse.tractusx.bpdm.common.service.toPageRequest
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorRelationsFinishedTaskEventV7Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.FinishedTaskEventsV7Response
+import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7RelationTaskMapper
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskFinishedEventSearchApplicationService
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RestController
 import java.time.Instant
 
 @RestController
 class RelationsFinishedTaskEventController(
-    private val relationsTaskEventApplicationService: RelationsGoldenRecordTaskEventApplicationV7Service
+    private val relationTaskFinishedEventSearchApplicationService: RelationTaskFinishedEventSearchApplicationService,
+    private val apiV7RelationTaskMapper: ApiV7RelationTaskMapper
 ) : OrchestratorRelationsFinishedTaskEventV7Api {
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
-    override fun getRelationsEvents(timestamp: Instant, paginationRequest: PaginationRequest): FinishedTaskEventsV7Response {
-        return relationsTaskEventApplicationService.getRelationsFinishedTaskEvents(timestamp, paginationRequest)
-    }
+    override fun getRelationsEvents(timestamp: Instant, paginationRequest: PaginationRequest): FinishedTaskEventsV7Response =
+        apiV7RelationTaskMapper.toFinishedTaskEventsResponse(
+            relationTaskFinishedEventSearchApplicationService.search(timestamp, paginationRequest.toPageRequest())
+        )
 }

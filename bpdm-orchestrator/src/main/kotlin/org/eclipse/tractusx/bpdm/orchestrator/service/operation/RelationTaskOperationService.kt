@@ -43,7 +43,10 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchRelationsData
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.time.Instant
 
@@ -60,6 +63,8 @@ class RelationTaskOperationService(
 ) {
 
     private val logger = KotlinLogging.logger { }
+
+    private val finishedResultStates = setOf(RelationsGoldenRecordTaskDb.ResultState.Success, RelationsGoldenRecordTaskDb.ResultState.Error)
 
     /**
      * Persists a task per entry of the batch, queued for the first step of the batch's mode, after aborting the pending
@@ -138,6 +143,17 @@ class RelationTaskOperationService(
         val tasksByUuid = taskRepository.findByUuidIn(criteria.taskIds.toSet()).associateBy { it.uuid }
 
         return criteria.taskIds.map { tasksByUuid[it] }
+    }
+
+    /**
+     * Returns the requested page of relation tasks that finished successfully or with an error after the given time, in
+     * the order they finished.
+     */
+    fun searchFinished(finishedAfter: Instant, pageable: Pageable): Page<RelationsGoldenRecordTaskDb> {
+        logger.debug { "Search for relation tasks finished after $finishedAfter, page ${pageable.pageNumber} of size ${pageable.pageSize}" }
+        val pageInFinishingOrder = PageRequest.of(pageable.pageNumber, pageable.pageSize, Sort.Direction.ASC, "updatedAt")
+
+        return taskRepository.findByProcessingStateResultStateInAndUpdatedAtAfter(finishedResultStates, finishedAfter.toTimestamp(), pageInFinishingOrder)
     }
 
     /**
