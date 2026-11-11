@@ -30,6 +30,6 @@ data class RelationTaskReservationRecord(
 
 data class ReservedRelationTaskRecord(
     val taskId: UUID,
-    val recordId: UUID,
+    val publicRecordId: UUID,
     val businessPartnerRelations: BusinessPartnerRelationsRaw
 )

@@ -27,14 +27,14 @@ import org.eclipse.tractusx.bpdm.common.util.replace
 import org.eclipse.tractusx.bpdm.orchestrator.config.StateMachineConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
-import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
-import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskResultStateSearchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsTaskErrorDb
+import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.RelationsIllegalStateException
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskReserveParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskResolveBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskResultStateSearchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskStateSearchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskStepResultParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
@@ -78,7 +78,7 @@ class RelationTaskOperationService(
             .map { (entry, gateRecord) -> createTask(batch.mode, entry.businessPartnerRelations, gateRecord) }
 
         if (createdTasks.isNotEmpty())
-            logger.info { "Created ${createdTasks.size} relations golden record tasks in mode ${batch.mode}: ${createdTasks.toLogIdentifiers()}" }
+            logger.info { "Created ${createdTasks.size} relation golden record tasks in mode ${batch.mode}: ${createdTasks.toLogIdentifiers()}" }
 
         return createdTasks
     }
@@ -88,7 +88,7 @@ class RelationTaskOperationService(
             .map { task -> abort(task) }
 
         if (abortedTasks.isNotEmpty())
-            logger.info { "Aborted ${abortedTasks.size} outdated relations golden record tasks: ${abortedTasks.toLogIdentifiers()}" }
+            logger.info { "Aborted ${abortedTasks.size} outdated relation golden record tasks: ${abortedTasks.toLogIdentifiers()}" }
     }
 
     private fun createTask(mode: TaskMode, businessPartnerRelations: BusinessPartnerRelationsRaw, record: SharingMemberRecordDb): RelationsGoldenRecordTaskDb {
@@ -132,7 +132,7 @@ class RelationTaskOperationService(
 
         return taskRepository.findByUuidIn(recordIdsByTaskId.keys)
             .also { taskRepository.fetchRelationsData(it) }
-            .filter { task -> recordIdsByTaskId[task.uuid] == task.gateRecord.privateId.toString() }
+            .filter { task -> recordIdsByTaskId[task.uuid] == task.gateRecord.privateId }
     }
 
     /**

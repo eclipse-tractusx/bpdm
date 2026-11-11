@@ -26,8 +26,13 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.RelationVali
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskClientRelationsStateV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskProcessingRelationsStateV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsErrorV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStateV7Response
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationEntryV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationV7Response
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.FinishedTaskEventsV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
@@ -36,19 +41,14 @@ import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskProcessingStateRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskReservationRecord
-import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskReserveError
-import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskResolveError
-import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskStateSearchError
-import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskResultStateSearchError
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStateV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationEntryV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.FinishedTaskEventsV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.FinishedTaskEventRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.StepState
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskCreateError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskReserveError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskResolveError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskResultStateSearchError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskStateSearchError
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationType
 import org.springframework.data.domain.Page
@@ -69,7 +69,7 @@ class ApiV7RelationTaskMapper {
     fun toClientState(task: RelationTaskRecord): TaskClientRelationsStateV7Dto =
         TaskClientRelationsStateV7Dto(
             taskId = task.taskId.toString(),
-            recordId = task.recordId.toString(),
+            recordId = task.privateRecordId.toString(),
             businessPartnerRelationsResult = toBusinessPartnerRelations(task.businessPartnerRelations),
             processingState = toProcessingState(task.processingState)
         )
@@ -82,7 +82,7 @@ class ApiV7RelationTaskMapper {
             reservedTasks = reservation.tasks.map { task ->
                 TaskRelationsStepReservationEntryV7Dto(
                     taskId = task.taskId.toString(),
-                    recordId = task.recordId.toString(),
+                    recordId = task.publicRecordId.toString(),
                     businessPartnerRelations = toBusinessPartnerRelations(task.businessPartnerRelations)
                 )
             },

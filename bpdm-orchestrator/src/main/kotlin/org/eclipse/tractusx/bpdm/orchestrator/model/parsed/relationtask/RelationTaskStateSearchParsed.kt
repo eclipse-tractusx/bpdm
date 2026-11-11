@@ -25,7 +25,10 @@ data class RelationTaskStateSearchParsed(
     val entries: List<RelationTaskStateSearchEntryParsed>
 )
 
+/**
+ * A record id that is not a UUID is null and matches no task.
+ */
 data class RelationTaskStateSearchEntryParsed(
     val taskId: UUID,
-    val recordId: String
+    val recordId: UUID?
 )

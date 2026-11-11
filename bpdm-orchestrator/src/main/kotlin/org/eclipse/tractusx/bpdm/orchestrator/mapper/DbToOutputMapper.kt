@@ -102,7 +102,7 @@ class DbToOutputMapper {
     fun toRecord(task: RelationsGoldenRecordTaskDb, timeout: Instant): RelationTaskRecord =
         RelationTaskRecord(
             taskId = task.uuid,
-            recordId = task.gateRecord.privateId,
+            privateRecordId = task.gateRecord.privateId,
             businessPartnerRelations = toBusinessPartnerRelations(task.businessPartnerRelations),
             processingState = toProcessingState(task, timeout)
         )
@@ -115,7 +115,7 @@ class DbToOutputMapper {
             tasks = tasks.map { task ->
                 ReservedRelationTaskRecord(
                     taskId = task.uuid,
-                    recordId = task.gateRecord.publicId,
+                    publicRecordId = task.gateRecord.publicId,
                     businessPartnerRelations = toBusinessPartnerRelations(task.businessPartnerRelations)
                 )
             },

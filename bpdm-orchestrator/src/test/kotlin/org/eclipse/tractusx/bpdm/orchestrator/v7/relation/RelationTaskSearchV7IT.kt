@@ -52,6 +52,26 @@ class RelationTaskSearchV7IT: UnscheduledOrchestratorTestBaseV7() {
     }
 
     /**
+     * GIVEN created relation task
+     * WHEN user searches for task with upper-case task and record id
+     * THEN user finds task
+     */
+    @Test
+    fun `search created relation task by upper-case ids`(){
+        //GIVEN
+        val createdTask = testDataClient.createRelationTask(testName)
+
+        //WHEN
+        val searchRequest = TaskStateV7Request(listOf(TaskStateV7Request.Entry(createdTask.taskId.uppercase(), createdTask.recordId.uppercase())))
+        val searchResponse = orchestratorClient.relationsGoldenRecordTasks.searchTaskStates(searchRequest)
+
+        //THEN
+        val expectedResponse = TaskRelationsStateV7Response(listOf(createdTask))
+
+        assertRepo.assertRelationTaskStateResponseEqual(searchResponse, expectedResponse)
+    }
+
+    /**
      * GIVEN relation task has been reserved
      * WHEN user searches for task
      * THEN user finds task

@@ -34,10 +34,12 @@ import org.springframework.stereotype.Service
 class RelationTaskStateSearchParser {
 
     /**
-     * Parses every task id as a UUID, failing with every task id that is not one.
+     * Parses every task and record id as a UUID, failing with every task id that is not one.
      */
     fun parse(request: RelationTaskStateSearchRaw): ParseResult<RelationTaskStateSearchParsed, RelationTaskStateSearchError> {
-        val entries = request.entries.map { entry -> toUuidOrNull(entry.taskId)?.let { RelationTaskStateSearchEntryParsed(it, entry.recordId) } }
+        val entries = request.entries.map { entry ->
+            toUuidOrNull(entry.taskId)?.let { taskId -> RelationTaskStateSearchEntryParsed(taskId, toUuidOrNull(entry.recordId)) }
+        }
 
         val errors = request.entries.zip(entries)
             .filter { (_, parsed) -> parsed == null }

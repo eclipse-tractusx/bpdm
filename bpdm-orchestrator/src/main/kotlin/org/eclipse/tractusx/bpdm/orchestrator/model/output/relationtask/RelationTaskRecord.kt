@@ -29,7 +29,7 @@ import java.util.UUID
 
 data class RelationTaskRecord(
     val taskId: UUID,
-    val recordId: UUID,
+    val privateRecordId: UUID,
     val businessPartnerRelations: BusinessPartnerRelationsRaw,
     val processingState: RelationTaskProcessingStateRecord
 )

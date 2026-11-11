@@ -90,6 +90,27 @@ class RelationTaskResultSearchV7IT: UnscheduledOrchestratorTestBaseV7() {
     }
 
     /**
+     * GIVEN pending relation task and failed relation task
+     * WHEN user searches for the pending task ID twice around the failed task ID
+     * THEN user sees one result state per requested task ID in request order
+     */
+    @Test
+    fun `search duplicate relation task ids`(){
+        //GIVEN
+        val pendingTask = testDataClient.createRelationTask("$testName 1")
+        val failedTask = testDataClient.createRelationTask("$testName 2")
+        testDataClient.failRelationTask(failedTask)
+
+        //WHEN
+        val searchRequest = TaskResultStateSearchV7Request(listOf(pendingTask.taskId, failedTask.taskId, pendingTask.taskId))
+        val searchResult = orchestratorClient.relationsGoldenRecordTasks.searchTaskResultStates(searchRequest)
+
+        //THEN
+        val expectedResult = TaskResultStateSearchV7Response(listOf(ResultStateV7.Pending, ResultStateV7.Error, ResultStateV7.Pending))
+        assertRepo.assertTaskResultStateSearchResponseEqual(searchResult, expectedResult)
+    }
+
+    /**
      * GIVEN relation tasks
      * WHEN user searches for non-existing task ID
      * THEN user sees 400 BAD REQUEST error
