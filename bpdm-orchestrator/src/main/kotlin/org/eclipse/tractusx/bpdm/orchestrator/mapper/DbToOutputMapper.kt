@@ -129,6 +129,12 @@ class DbToOutputMapper {
         toResultState(task.processingState.resultState)
 
     /**
+     * Translates the relation task into its result state.
+     */
+    fun toResultState(task: RelationsGoldenRecordTaskDb): ResultState =
+        toResultState(task.processingState.resultState)
+
+    /**
      * Translates the finished task into the event of its finishing, dated at its last modification.
      */
     fun toFinishedTaskEventRecord(task: GoldenRecordTaskDb): FinishedTaskEventRecord =

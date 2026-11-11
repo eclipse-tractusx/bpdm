@@ -20,7 +20,6 @@
 package org.eclipse.tractusx.bpdm.orchestrator.controller
 
 import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.service.RelationsGoldenRecordTaskService
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7RelationTaskMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskCreateResult
@@ -31,6 +30,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.Relation
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskResolveApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskStateSearchResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskStateSearchApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskResultStateSearchResult
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskResultStateSearchApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorRelationsGoldenRecordTaskV7Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Response
@@ -48,13 +49,13 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class RelationsGoldenRecordTaskController(
-    val relationsGoldenRecordTaskService: RelationsGoldenRecordTaskService,
     val relationTaskCreateApplicationService: RelationTaskCreateApplicationService,
     val relationTaskReserveApplicationService: RelationTaskReserveApplicationService,
     val apiV7InboundMapper: ApiV7InboundMapper,
     val apiV7RelationTaskMapper: ApiV7RelationTaskMapper,
     val relationTaskResolveApplicationService: RelationTaskResolveApplicationService,
-    val relationTaskStateSearchApplicationService: RelationTaskStateSearchApplicationService
+    val relationTaskStateSearchApplicationService: RelationTaskStateSearchApplicationService,
+    val relationTaskResultStateSearchApplicationService: RelationTaskResultStateSearchApplicationService
 ) : OrchestratorRelationsGoldenRecordTaskV7Api{
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.CREATE_TASK})")
@@ -72,9 +73,11 @@ class RelationsGoldenRecordTaskController(
         }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
-    override fun searchTaskResultStates(stateRequest: TaskResultStateSearchV7Request): TaskResultStateSearchV7Response {
-        return relationsGoldenRecordTaskService.searchTaskResultStates(stateRequest)
-    }
+    override fun searchTaskResultStates(stateRequest: TaskResultStateSearchV7Request): TaskResultStateSearchV7Response =
+        when (val result = relationTaskResultStateSearchApplicationService.search(apiV7InboundMapper.toRelationTaskResultStateSearchRaw(stateRequest))) {
+            is RelationTaskResultStateSearchResult.Found -> apiV7RelationTaskMapper.toResultStateSearchResponse(result.resultStates)
+            is RelationTaskResultStateSearchResult.Rejected -> throw apiV7RelationTaskMapper.toResultStateSearchException(result.errors)
+        }
 
     @PreAuthorize("@stepSecurityService.assertHasReservationAuthority(authentication, #reservationRequest.step)")
     override fun reserveTasksForStep(reservationRequest: TaskStepReservationV7Request): TaskRelationsStepReservationV7Response =

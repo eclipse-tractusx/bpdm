@@ -28,6 +28,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.config.StateMachineConfigPropertie
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskResultStateSearchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsTaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.RelationsIllegalStateException
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
@@ -127,6 +128,16 @@ class RelationTaskOperationService(
         return taskRepository.findByUuidIn(recordIdsByTaskId.keys)
             .also { taskRepository.fetchRelationsData(it) }
             .filter { task -> recordIdsByTaskId[task.uuid] == task.gateRecord.privateId.toString() }
+    }
+
+    /**
+     * Returns the task for each requested task id in request order, null where no such task exists.
+     */
+    fun searchResultStates(criteria: RelationTaskResultStateSearchParsed): List<RelationsGoldenRecordTaskDb?> {
+        logger.debug { "Search for the result states of ${criteria.taskIds.size} relation tasks" }
+        val tasksByUuid = taskRepository.findByUuidIn(criteria.taskIds.toSet()).associateBy { it.uuid }
+
+        return criteria.taskIds.map { tasksByUuid[it] }
     }
 
     /**
