@@ -23,7 +23,10 @@ import org.eclipse.tractusx.bpdm.common.exception.BpdmUpsertLimitException
 import org.eclipse.tractusx.bpdm.orchestrator.config.ApiConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.service.RelationsGoldenRecordTaskService
-import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.RelationsGoldenRecordTaskCreateApplicationV7Service
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7RelationTaskMapper
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskCreateResult
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskCreateApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.RelationsGoldenRecordTaskResolveApplicationV7Service
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorRelationsGoldenRecordTaskV7Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
@@ -44,17 +47,18 @@ import org.springframework.web.bind.annotation.RestController
 class RelationsGoldenRecordTaskController(
     val apiConfigProperties: ApiConfigProperties,
     val relationsGoldenRecordTaskService: RelationsGoldenRecordTaskService,
-    val relationsGoldenRecordTaskCreateApplicationService: RelationsGoldenRecordTaskCreateApplicationV7Service,
+    val relationTaskCreateApplicationService: RelationTaskCreateApplicationService,
+    val apiV7InboundMapper: ApiV7InboundMapper,
+    val apiV7RelationTaskMapper: ApiV7RelationTaskMapper,
     val relationsGoldenRecordTaskResolveApplicationService: RelationsGoldenRecordTaskResolveApplicationV7Service
 ) : OrchestratorRelationsGoldenRecordTaskV7Api{
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.CREATE_TASK})")
-    override fun createTasks(createRequest: TaskCreateRelationsV7Request): TaskCreateRelationsV7Response {
-        if (createRequest.requests.size > apiConfigProperties.upsertLimit)
-            throw BpdmUpsertLimitException(createRequest.requests.size, apiConfigProperties.upsertLimit)
-
-        return relationsGoldenRecordTaskCreateApplicationService.createTasks(createRequest)
-    }
+    override fun createTasks(createRequest: TaskCreateRelationsV7Request): TaskCreateRelationsV7Response =
+        when (val result = relationTaskCreateApplicationService.create(apiV7InboundMapper.toRelationTaskCreateRaw(createRequest))) {
+            is RelationTaskCreateResult.Created -> TaskCreateRelationsV7Response(createdTasks = result.tasks.map(apiV7RelationTaskMapper::toClientState))
+            is RelationTaskCreateResult.Rejected -> throw apiV7RelationTaskMapper.toCreateException(result.errors)
+        }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
     override fun searchTaskStates(stateRequest: TaskStateV7Request): TaskRelationsStateV7Response {

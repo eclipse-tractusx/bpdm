@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,12 +17,21 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.parsed
+package org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask
 
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 
-data class RelationsGoldenRecordTaskCreateParsed(
+/**
+ * The batch stays within the upsert limit.
+ */
+data class RelationTaskCreateBatchParsed(
+    val mode: TaskMode,
+    val entries: List<RelationTaskCreateParsed>
+)
+
+data class RelationTaskCreateParsed(
     val existingGateRecord: SharingMemberRecordDb?,
     val businessPartnerRelations: BusinessPartnerRelationsRaw
 )

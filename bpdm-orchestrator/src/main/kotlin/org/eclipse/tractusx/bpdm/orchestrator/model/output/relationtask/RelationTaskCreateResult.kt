@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,9 +17,14 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.error
+package org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask
 
-sealed class RelationsGoldenRecordTaskCreateParseError {
-    data class RecordIdInvalid(val recordId: String) : RelationsGoldenRecordTaskCreateParseError()
-    data class RecordNotFound(val recordId: String) : RelationsGoldenRecordTaskCreateParseError()
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskCreateError
+
+/**
+ * Result of a relation task creation: either the created tasks or every reason the batch was rejected.
+ */
+sealed interface RelationTaskCreateResult {
+    data class Created(val tasks: List<RelationTaskRecord>) : RelationTaskCreateResult
+    data class Rejected(val errors: List<RelationTaskCreateError>) : RelationTaskCreateResult
 }

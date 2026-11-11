@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,11 +17,10 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.request
+package org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error
 
-import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
-
-data class RelationsGoldenRecordTaskCreateRequest(
-    val recordId: String?,
-    val businessPartnerRelations: BusinessPartnerRelationsRaw
-)
+sealed interface RelationTaskCreateError {
+    data class UpsertLimitExceeded(val limit: Int, val amount: Int) : RelationTaskCreateError
+    data class RecordIdInvalid(val recordId: String) : RelationTaskCreateError
+    data class RecordNotFound(val recordId: String) : RelationTaskCreateError
+}

@@ -29,8 +29,11 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.IdentifierDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.PhysicalAddressScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.PostalAddressDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.PostalAddressScriptVariantDb
+import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.StreetScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.TaskErrorDb
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskProcessingStateRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.FinishedTaskEventRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
@@ -65,13 +68,17 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.StreetRa
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.StreetScriptVariantRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.UncategorizedPropertiesRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.UncategorizedScriptVariantRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationValidityPeriodRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.springframework.stereotype.Component
 import java.time.Instant
 
 /**
- * Translates persisted golden record tasks into Output models, presenting absent optional parts of the business
- * partner as empty.
+ * Translates persisted golden record and relation tasks into Output models, presenting absent optional parts of the
+ * business partner as empty.
  */
 @Component
 class DbToOutputMapper {
@@ -84,6 +91,17 @@ class DbToOutputMapper {
             taskId = task.uuid,
             recordId = task.gateRecord.privateId,
             businessPartner = toBusinessPartner(task.businessPartner),
+            processingState = toProcessingState(task, timeout)
+        )
+
+    /**
+     * Translates the relation task into its client view, timing out at the given time.
+     */
+    fun toRecord(task: RelationsGoldenRecordTaskDb, timeout: Instant): RelationTaskRecord =
+        RelationTaskRecord(
+            taskId = task.uuid,
+            recordId = task.gateRecord.privateId,
+            businessPartnerRelations = toBusinessPartnerRelations(task.businessPartnerRelations),
             processingState = toProcessingState(task, timeout)
         )
 
@@ -129,6 +147,55 @@ class DbToOutputMapper {
                 modifiedAt = task.updatedAt.instant,
                 timeout = timeout
             )
+        }
+
+    private fun toProcessingState(task: RelationsGoldenRecordTaskDb, timeout: Instant) =
+        with(task.processingState) {
+            RelationTaskProcessingStateRecord(
+                resultState = toResultState(resultState),
+                step = step,
+                stepState = toStepState(stepState),
+                errors = errors.map { RelationTaskErrorRaw(type = it.type, description = it.description) },
+                createdAt = task.createdAt.instant,
+                modifiedAt = task.updatedAt.instant,
+                timeout = timeout
+            )
+        }
+
+    private fun toBusinessPartnerRelations(businessPartnerRelations: RelationsGoldenRecordTaskDb.BusinessPartnerRelations) =
+        with(businessPartnerRelations) {
+            BusinessPartnerRelationsRaw(
+                relationType = toRelationType(relationType),
+                businessPartnerSourceBpn = businessPartnerSourceBpn,
+                businessPartnerTargetBpn = businessPartnerTargetBpn,
+                validityPeriods = validityPeriods.map { RelationValidityPeriodRaw(validFrom = it.validFrom, validTo = it.validTo) },
+                reasonCode = reasonCode
+            )
+        }
+
+    private fun toRelationType(relationType: RelationsGoldenRecordTaskDb.RelationType) =
+        when (relationType) {
+            RelationsGoldenRecordTaskDb.RelationType.IsAlternativeHeadquarterFor -> RelationType.IsAlternativeHeadquarterFor
+            RelationsGoldenRecordTaskDb.RelationType.IsManagedBy -> RelationType.IsManagedBy
+            RelationsGoldenRecordTaskDb.RelationType.IsOwnedBy -> RelationType.IsOwnedBy
+            RelationsGoldenRecordTaskDb.RelationType.IsReplacedBy -> RelationType.IsReplacedBy
+        }
+
+    private fun toResultState(resultState: RelationsGoldenRecordTaskDb.ResultState) =
+        when (resultState) {
+            RelationsGoldenRecordTaskDb.ResultState.Pending -> ResultState.Pending
+            RelationsGoldenRecordTaskDb.ResultState.Success -> ResultState.Success
+            RelationsGoldenRecordTaskDb.ResultState.Error -> ResultState.Error
+            RelationsGoldenRecordTaskDb.ResultState.Aborted -> ResultState.Aborted
+        }
+
+    private fun toStepState(stepState: RelationsGoldenRecordTaskDb.StepState) =
+        when (stepState) {
+            RelationsGoldenRecordTaskDb.StepState.Queued -> StepState.Queued
+            RelationsGoldenRecordTaskDb.StepState.Reserved -> StepState.Reserved
+            RelationsGoldenRecordTaskDb.StepState.Success -> StepState.Success
+            RelationsGoldenRecordTaskDb.StepState.Error -> StepState.Error
+            RelationsGoldenRecordTaskDb.StepState.Aborted -> StepState.Aborted
         }
 
     private fun toResultState(resultState: GoldenRecordTaskDb.ResultState) =

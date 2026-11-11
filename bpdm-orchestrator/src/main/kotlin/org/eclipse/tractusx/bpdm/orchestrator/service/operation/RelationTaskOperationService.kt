@@ -22,6 +22,7 @@ package org.eclipse.tractusx.bpdm.orchestrator.service.operation
 import mu.KotlinLogging
 import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
 import org.eclipse.tractusx.bpdm.common.model.toTimestamp
+import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
 import org.eclipse.tractusx.bpdm.common.util.replace
 import org.eclipse.tractusx.bpdm.orchestrator.config.StateMachineConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
@@ -30,6 +31,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsTaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.RelationsIllegalStateException
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
@@ -46,15 +48,38 @@ class RelationTaskOperationService(
     private val taskConfigProperties: TaskConfigProperties,
     private val taskRepository: RelationsGoldenRecordTaskRepository,
     private val rawToDbMapper: RawToDbMapper,
-    private val stateMachineConfigProperties: StateMachineConfigProperties
+    private val stateMachineConfigProperties: StateMachineConfigProperties,
+    private val sharingMemberRecordOperationService: SharingMemberRecordOperationService
 ) {
 
     private val logger = KotlinLogging.logger { }
 
     /**
-     * Persists a new task for the business partner relations of the record, queued for the first step of the mode.
+     * Persists a task per entry of the batch, queued for the first step of the batch's mode, after aborting the pending
+     * tasks of the same records; an entry naming no record gets a new one.
      */
-    fun create(mode: TaskMode, businessPartnerRelations: BusinessPartnerRelationsRaw, record: SharingMemberRecordDb): RelationsGoldenRecordTaskDb {
+    fun create(batch: RelationTaskCreateBatchParsed): List<RelationsGoldenRecordTaskDb> {
+        val gateRecords = batch.entries.map { it.existingGateRecord ?: sharingMemberRecordOperationService.create(isGoldenRecordCounted = true) }
+        abortOutdatedTasks(gateRecords.toSet())
+
+        val createdTasks = batch.entries.zip(gateRecords)
+            .map { (entry, gateRecord) -> createTask(batch.mode, entry.businessPartnerRelations, gateRecord) }
+
+        if (createdTasks.isNotEmpty())
+            logger.info { "Created ${createdTasks.size} relations golden record tasks in mode ${batch.mode}: ${createdTasks.toLogIdentifiers()}" }
+
+        return createdTasks
+    }
+
+    private fun abortOutdatedTasks(records: Set<SharingMemberRecordDb>) {
+        val abortedTasks = taskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, RelationsGoldenRecordTaskDb.ResultState.Pending)
+            .map { task -> abort(task) }
+
+        if (abortedTasks.isNotEmpty())
+            logger.info { "Aborted ${abortedTasks.size} outdated relations golden record tasks: ${abortedTasks.toLogIdentifiers()}" }
+    }
+
+    private fun createTask(mode: TaskMode, businessPartnerRelations: BusinessPartnerRelationsRaw, record: SharingMemberRecordDb): RelationsGoldenRecordTaskDb {
         logger.debug { "Creating relation task in mode $mode for business partner relations $businessPartnerRelations" }
 
         val initProcessingState = RelationsGoldenRecordTaskDb.ProcessingState(
@@ -79,6 +104,12 @@ class RelationTaskOperationService(
 
         return taskRepository.save(initialTask)
     }
+
+    /**
+     * Returns the end of the task's retention period counted from its creation.
+     */
+    fun retentionEndFromCreation(task: RelationsGoldenRecordTaskDb): Instant =
+        task.createdAt.instant.plus(taskConfigProperties.taskRetentionTimeout)
 
     /**
      * Reserves the queued task for its current step.
@@ -209,4 +240,7 @@ class RelationTaskOperationService(
         state.resultState == RelationsGoldenRecordTaskDb.ResultState.Pending
                 && state.stepState == RelationsGoldenRecordTaskDb.StepState.Reserved
                 && state.step == step
+
+    private fun Collection<RelationsGoldenRecordTaskDb>.toLogIdentifiers() =
+        map { it.uuid.toString() }.joinIdentifiersForLog()
 }

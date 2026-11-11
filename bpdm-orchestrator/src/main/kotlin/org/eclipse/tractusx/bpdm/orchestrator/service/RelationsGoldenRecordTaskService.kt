@@ -22,22 +22,14 @@ package org.eclipse.tractusx.bpdm.orchestrator.service
 import mu.KotlinLogging
 import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.service.operation.RelationTaskOperationService
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
-import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
-import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
-import org.eclipse.tractusx.bpdm.orchestrator.repository.SharingMemberRecordRepository
 import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchRelationsData
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsRequestEntryV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStateV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationV7Response
@@ -56,30 +48,10 @@ class RelationsGoldenRecordTaskService(
     private val relationTaskOperationService: RelationTaskOperationService,
     private val taskConfigProperties: TaskConfigProperties,
     private val relationsResponseMapper: RelationsResponseMapper,
-    private val relationsTaskRepository: RelationsGoldenRecordTaskRepository,
-    private val sharingMemberRecordRepository: SharingMemberRecordRepository,
-    private val apiV7InboundMapper: ApiV7InboundMapper
+    private val relationsTaskRepository: RelationsGoldenRecordTaskRepository
 ) {
 
     private val logger = KotlinLogging.logger { }
-
-    @Transactional
-    fun createTasks(createRequest: TaskCreateRelationsV7Request): TaskCreateRelationsV7Response {
-        logger.debug { "Creation of new relations golden record tasks: executing createTasks() with parameters $createRequest" }
-
-        val gateRecords = getOrCreateGateRecords(createRequest.requests)
-        abortOutdatedTasks(gateRecords.toSet())
-
-        val createdTasks = createRequest.requests.zip(gateRecords)
-            .map { (request, record) -> relationTaskOperationService.create(createRequest.mode.toTaskMode(),apiV7InboundMapper.toBusinessPartnerRelationsRaw(request.businessPartnerRelations), record) }
-
-        if (createdTasks.isNotEmpty())
-            logger.info { "Created ${createdTasks.size} relation golden record tasks in mode ${createRequest.mode}: ${createdTasks.toLogIdentifiers()}" }
-
-        return createdTasks
-            .map { task -> relationsResponseMapper.toClientState(task, calculateTaskRetentionTimeout(task)) }
-            .let { TaskCreateRelationsV7Response(createdTasks = it) }
-    }
 
     fun searchTaskStates(stateRequest: TaskStateV7Request): TaskRelationsStateV7Response {
         logger.debug { "Search for the state of relations golden record task: executing searchTaskStates() with parameters $stateRequest" }
@@ -129,37 +101,12 @@ class RelationsGoldenRecordTaskService(
             .let { reservations -> TaskRelationsStepReservationV7Response(reservations, pendingTimeout) }
     }
 
-    private fun getOrCreateGateRecords(requests: List<TaskCreateRelationsRequestEntryV7Dto>): List<SharingMemberRecordDb> {
-        val privateIds = requests.map { request -> request.recordId?.let { toUUID(it) } }
-        val notNullPrivateIds = privateIds.filterNotNull()
-
-        val foundRecords = sharingMemberRecordRepository.findByPrivateIdIn(notNullPrivateIds.toSet())
-        val foundRecordsByPrivateId = foundRecords.associateBy { it.privateId }
-        val requestedNotFoundRecords = notNullPrivateIds.minus(foundRecordsByPrivateId.keys)
-
-        if (requestedNotFoundRecords.isNotEmpty())
-            throw BpdmRecordNotFoundException(requestedNotFoundRecords)
-
-        return privateIds.map { privateId ->
-            val gateRecord = privateId?.let { foundRecordsByPrivateId[it] } ?: SharingMemberRecordDb(publicId = UUID.randomUUID(), privateId = UUID.randomUUID(), isGoldenRecordCounted = true)
-            sharingMemberRecordRepository.save(gateRecord)
-        }
-    }
-
     private fun toUUID(uuidString: String) =
         try {
             UUID.fromString(uuidString)
         } catch (e: IllegalArgumentException) {
             throw BpdmTaskNotFoundException(uuidString)
         }
-
-    private fun abortOutdatedTasks(records: Set<SharingMemberRecordDb>){
-        val abortedTasks = relationsTaskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, RelationsGoldenRecordTaskDb.ResultState.Pending)
-            .map { task -> relationTaskOperationService.abort(task) }
-
-        if (abortedTasks.isNotEmpty())
-            logger.info { "Aborted ${abortedTasks.size} outdated relation golden record tasks: ${abortedTasks.toLogIdentifiers()}" }
-    }
 
     private fun calculateTaskRetentionTimeout(task: RelationsGoldenRecordTaskDb) =
         task.createdAt.instant.plus(taskConfigProperties.taskRetentionTimeout)
