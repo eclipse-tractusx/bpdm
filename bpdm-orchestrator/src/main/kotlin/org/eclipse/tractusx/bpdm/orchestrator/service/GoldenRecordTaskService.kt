@@ -22,7 +22,6 @@ package org.eclipse.tractusx.bpdm.orchestrator.service
 import mu.KotlinLogging
 import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
-import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
 import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
@@ -41,8 +40,6 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservat
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepResultV7Request
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -136,61 +133,6 @@ class GoldenRecordTaskService(
             ?.let { tasks -> logger.info { "Failed ${tasks.size} golden record tasks in step $step: ${tasks.toLogIdentifiers()}" } }
     }
 
-    @Transactional
-    fun processPendingTimeouts(pageSize: Int): PaginationInfo {
-        val timedOutTasks = mutableListOf<GoldenRecordTaskDb>()
-
-        return batchProcessTasks(pageSize,
-            fetchPage = { pageable -> taskRepository.findByProcessingStatePendingTimeoutBefore(DbTimestamp.now(), pageable) },
-            processTask = { task ->
-                goldenRecordTaskOperationService.timeOut(task)
-                timedOutTasks.add(task)
-            }
-        ).also {
-            if (timedOutTasks.isNotEmpty())
-                logger.info { "Timed out ${timedOutTasks.size} golden record tasks: ${timedOutTasks.toLogIdentifiers()}" }
-        }
-    }
-
-    @Transactional
-    fun processRetentionTimeouts(pageSize: Int): PaginationInfo {
-        val deletedTasks = mutableListOf<GoldenRecordTaskDb>()
-
-        return batchProcessTasks(pageSize,
-            fetchPage = { pageable -> taskRepository.findByProcessingStateRetentionTimeoutBefore(DbTimestamp.now(), pageable) },
-            processTask = { task ->
-                taskRepository.delete(task)
-                deletedTasks.add(task)
-            }
-        ).also {
-            if (deletedTasks.isNotEmpty())
-                logger.info { "Deleted ${deletedTasks.size} golden record tasks after their retention timeout: ${deletedTasks.toLogIdentifiers()}" }
-        }
-    }
-
-    private fun batchProcessTasks(
-        pageSize: Int,
-        fetchPage: (Pageable) -> Page<GoldenRecordTaskDb>,
-        processTask: (GoldenRecordTaskDb) -> Unit
-    ): PaginationInfo {
-        val pageable: Pageable = PageRequest.of(0, pageSize)
-        val page = fetchPage(pageable)
-        var hasProcessedTasks = false
-        var processedTaskCount = 0
-
-        page.forEach { task ->
-            try {
-                processTask(task)
-                hasProcessedTasks = true
-                processedTaskCount++ // Increment on successful processing
-            } catch (err: RuntimeException) {
-                logger.error(err) { "Error processing timeout for task ${task.uuid}" }
-            }
-        }
-
-        return PaginationInfo(hasProcessedTasks, page.hasNext(), processedTaskCount)
-    }
-
     private fun calculateTaskPendingTimeout(task: GoldenRecordTaskDb) =
         task.createdAt.instant.plus(taskConfigProperties.taskPendingTimeout)
 
@@ -216,11 +158,3 @@ class GoldenRecordTaskService(
 
 private fun Collection<GoldenRecordTaskDb>.toLogIdentifiers() =
     map { it.uuid.toString() }.joinIdentifiersForLog()
-
-data class PaginationInfo(
-    val hasProcessedTasks: Boolean,
-    val hasNextPage: Boolean,
-    val processedTaskCount: Int
-) {
-    fun countProcessedTasks(): Int = processedTaskCount
-}

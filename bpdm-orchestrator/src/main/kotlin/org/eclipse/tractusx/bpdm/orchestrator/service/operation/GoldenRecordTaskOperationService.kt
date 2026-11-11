@@ -261,9 +261,50 @@ class GoldenRecordTaskOperationService(
     }
 
     /**
-     * Fails the pending task because its pending timeout has passed.
+     * Returns the first page of tasks whose pending timeout has passed.
      */
-    fun timeOut(task: GoldenRecordTaskDb): GoldenRecordTaskDb {
+    fun findPendingTimeoutPassed(pageSize: Int): Page<GoldenRecordTaskDb> =
+        taskRepository.findByProcessingStatePendingTimeoutBefore(DbTimestamp.now(), PageRequest.of(0, pageSize))
+
+    /**
+     * Fails each of the pending tasks because its pending timeout has passed, leaving out the tasks that cannot be failed.
+     */
+    fun timeOut(tasks: Collection<GoldenRecordTaskDb>): List<GoldenRecordTaskDb> {
+        val timedOutTasks = tasks.mapNotNull { task -> processTimeoutOrNull(task) { timeOut(it) } }
+
+        if (timedOutTasks.isNotEmpty())
+            logger.info { "Timed out ${timedOutTasks.size} golden record tasks: ${timedOutTasks.toLogIdentifiers()}" }
+
+        return timedOutTasks
+    }
+
+    /**
+     * Returns the first page of tasks whose retention timeout has passed.
+     */
+    fun findRetentionTimeoutPassed(pageSize: Int): Page<GoldenRecordTaskDb> =
+        taskRepository.findByProcessingStateRetentionTimeoutBefore(DbTimestamp.now(), PageRequest.of(0, pageSize))
+
+    /**
+     * Deletes the tasks because their retention timeout has passed, leaving out the tasks that cannot be deleted.
+     */
+    fun delete(tasks: Collection<GoldenRecordTaskDb>): List<GoldenRecordTaskDb> {
+        val deletedTasks = tasks.mapNotNull { task -> processTimeoutOrNull(task) { taskRepository.delete(it); it } }
+
+        if (deletedTasks.isNotEmpty())
+            logger.info { "Deleted ${deletedTasks.size} golden record tasks after their retention timeout: ${deletedTasks.toLogIdentifiers()}" }
+
+        return deletedTasks
+    }
+
+    private fun processTimeoutOrNull(task: GoldenRecordTaskDb, process: (GoldenRecordTaskDb) -> GoldenRecordTaskDb): GoldenRecordTaskDb? =
+        try {
+            process(task)
+        } catch (err: RuntimeException) {
+            logger.error(err) { "Error processing timeout for task ${task.uuid}" }
+            null
+        }
+
+    private fun timeOut(task: GoldenRecordTaskDb): GoldenRecordTaskDb {
         val state = task.processingState
 
         if (state.resultState != GoldenRecordTaskDb.ResultState.Pending) {
