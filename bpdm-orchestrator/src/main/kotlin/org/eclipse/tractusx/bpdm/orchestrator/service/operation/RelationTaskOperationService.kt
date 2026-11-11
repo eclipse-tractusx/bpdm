@@ -34,6 +34,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskReserveParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskResolveBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskStateSearchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskStepResultParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
@@ -115,6 +116,18 @@ class RelationTaskOperationService(
      */
     fun retentionEndFromCreation(task: RelationsGoldenRecordTaskDb): Instant =
         task.createdAt.instant.plus(taskConfigProperties.taskRetentionTimeout)
+
+    /**
+     * Returns the requested tasks that belong to the record they are requested with.
+     */
+    fun searchStates(criteria: RelationTaskStateSearchParsed): List<RelationsGoldenRecordTaskDb> {
+        logger.debug { "Search for the states of ${criteria.entries.size} relation tasks" }
+        val recordIdsByTaskId = criteria.entries.associate { it.taskId to it.recordId }
+
+        return taskRepository.findByUuidIn(recordIdsByTaskId.keys)
+            .also { taskRepository.fetchRelationsData(it) }
+            .filter { task -> recordIdsByTaskId[task.uuid] == task.gateRecord.privateId.toString() }
+    }
 
     /**
      * Reserves up to the requested amount of tasks queued for the requested step.

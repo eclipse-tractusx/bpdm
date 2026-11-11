@@ -20,38 +20,20 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service
 
 import mu.KotlinLogging
-import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
-import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchRelationsData
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStateV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Request
 import org.springframework.stereotype.Service
 import java.util.*
 
 @Service
 class RelationsGoldenRecordTaskService(
-    private val taskConfigProperties: TaskConfigProperties,
     private val relationsResponseMapper: RelationsResponseMapper,
     private val relationsTaskRepository: RelationsGoldenRecordTaskRepository
 ) {
 
     private val logger = KotlinLogging.logger { }
-
-    fun searchTaskStates(stateRequest: TaskStateV7Request): TaskRelationsStateV7Response {
-        logger.debug { "Search for the state of relations golden record task: executing searchTaskStates() with parameters $stateRequest" }
-        val requestsByTaskId = stateRequest.entries.associateBy { it.taskId }
-
-        return stateRequest.entries.map { toUUID(it.taskId) }
-            .let { uuids -> relationsTaskRepository.findByUuidIn(uuids.toSet()) }
-            .also { tasks -> relationsTaskRepository.fetchRelationsData(tasks) }
-            .filter { task -> requestsByTaskId[task.uuid.toString()]?.recordId == task.gateRecord.privateId.toString() }
-            .map { task -> relationsResponseMapper.toClientState(task, calculateTaskRetentionTimeout(task)) }
-            .let { TaskRelationsStateV7Response(tasks = it) }
-    }
 
     fun searchTaskResultStates(stateRequest: TaskResultStateSearchV7Request): TaskResultStateSearchV7Response{
         logger.debug { "Search for ${stateRequest.taskIds.size} task result states" }
@@ -71,8 +53,4 @@ class RelationsGoldenRecordTaskService(
         } catch (e: IllegalArgumentException) {
             throw BpdmTaskNotFoundException(uuidString)
         }
-
-    private fun calculateTaskRetentionTimeout(task: RelationsGoldenRecordTaskDb) =
-        task.createdAt.instant.plus(taskConfigProperties.taskRetentionTimeout)
-
 }

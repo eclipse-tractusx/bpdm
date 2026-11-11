@@ -38,6 +38,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.Relation
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskReservationRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskReserveError
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskResolveError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskStateSearchError
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStateV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
@@ -103,6 +105,20 @@ class ApiV7RelationTaskMapper {
 
             is RelationTaskResolveError.TaskNotFound ->
                 BpdmTaskNotFoundException(error.taskId)
+        }
+
+    /**
+     * Translates the relation tasks found by a state search into the response the v7 API answers with.
+     */
+    fun toStateSearchResponse(tasks: List<RelationTaskRecord>): TaskRelationsStateV7Response =
+        TaskRelationsStateV7Response(tasks = tasks.map(::toClientState))
+
+    /**
+     * Translates the rejection of a relation task state search into the exception the v7 API answers with.
+     */
+    fun toStateSearchException(errors: List<RelationTaskStateSearchError>): RuntimeException =
+        when (val error = errors.first()) {
+            is RelationTaskStateSearchError.TaskIdMalformed -> BpdmTaskNotFoundException(error.taskId)
         }
 
     /**

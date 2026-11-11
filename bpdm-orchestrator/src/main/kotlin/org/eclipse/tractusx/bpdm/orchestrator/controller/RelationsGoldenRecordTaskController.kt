@@ -29,6 +29,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskRe
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskReserveResult
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskResolveResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskResolveApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskStateSearchResult
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskStateSearchApplicationService
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorRelationsGoldenRecordTaskV7Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Response
@@ -51,7 +53,8 @@ class RelationsGoldenRecordTaskController(
     val relationTaskReserveApplicationService: RelationTaskReserveApplicationService,
     val apiV7InboundMapper: ApiV7InboundMapper,
     val apiV7RelationTaskMapper: ApiV7RelationTaskMapper,
-    val relationTaskResolveApplicationService: RelationTaskResolveApplicationService
+    val relationTaskResolveApplicationService: RelationTaskResolveApplicationService,
+    val relationTaskStateSearchApplicationService: RelationTaskStateSearchApplicationService
 ) : OrchestratorRelationsGoldenRecordTaskV7Api{
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.CREATE_TASK})")
@@ -62,9 +65,11 @@ class RelationsGoldenRecordTaskController(
         }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
-    override fun searchTaskStates(stateRequest: TaskStateV7Request): TaskRelationsStateV7Response {
-        return relationsGoldenRecordTaskService.searchTaskStates(stateRequest)
-    }
+    override fun searchTaskStates(stateRequest: TaskStateV7Request): TaskRelationsStateV7Response =
+        when (val result = relationTaskStateSearchApplicationService.search(apiV7InboundMapper.toRelationTaskStateSearchRaw(stateRequest))) {
+            is RelationTaskStateSearchResult.Found -> apiV7RelationTaskMapper.toStateSearchResponse(result.tasks)
+            is RelationTaskStateSearchResult.Rejected -> throw apiV7RelationTaskMapper.toStateSearchException(result.errors)
+        }
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
     override fun searchTaskResultStates(stateRequest: TaskResultStateSearchV7Request): TaskResultStateSearchV7Response {
