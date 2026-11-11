@@ -119,6 +119,12 @@ class GoldenRecordTaskOperationService(
     }
 
     /**
+     * Returns the end of the task's retention period counted from its creation.
+     */
+    fun retentionEndFromCreation(task: GoldenRecordTaskDb): Instant =
+        task.createdAt.instant.plus(taskConfigProperties.taskRetentionTimeout)
+
+    /**
      * Reserves up to the requested amount of tasks queued for the requested step.
      */
     fun reserve(request: GoldenRecordTaskReserveParsed): List<GoldenRecordTaskDb> {

@@ -48,7 +48,7 @@ class GoldenRecordTaskStateSearchApplicationService(
         when (val parseResult = goldenRecordTaskStateSearchParser.parse(request)) {
             is ParseResult.Failure -> GoldenRecordTaskStateSearchResult.Rejected(parseResult.errors)
             is ParseResult.Success -> GoldenRecordTaskStateSearchResult.Found(
-                goldenRecordTaskOperationService.searchStates(parseResult.parsed).map(dbToOutputMapper::toRecord)
+                goldenRecordTaskOperationService.searchStates(parseResult.parsed).map { task -> dbToOutputMapper.toRecord(task, goldenRecordTaskOperationService.retentionEndFromCreation(task)) }
             )
         }
 }

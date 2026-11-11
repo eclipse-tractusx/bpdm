@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.application
 
 import org.eclipse.tractusx.bpdm.common.model.ParseResult
+import org.eclipse.tractusx.bpdm.orchestrator.entity.GoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.DbToOutputMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReserveResult
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskReserveRaw
@@ -27,6 +28,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.service.operation.GoldenRecordTask
 import org.eclipse.tractusx.bpdm.orchestrator.service.parser.GoldenRecordTaskReserveParser
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 
 /**
  * Reserves queued golden record tasks for the service processing a step.
@@ -46,8 +48,12 @@ class GoldenRecordTaskReserveApplicationService(
     fun reserve(request: GoldenRecordTaskReserveRaw): GoldenRecordTaskReserveResult =
         when (val parseResult = goldenRecordTaskReserveParser.parse(request)) {
             is ParseResult.Failure -> GoldenRecordTaskReserveResult.Rejected(parseResult.errors)
-            is ParseResult.Success -> GoldenRecordTaskReserveResult.Reserved(
-                dbToOutputMapper.toReservationRecord(goldenRecordTaskOperationService.reserve(parseResult.parsed))
-            )
+            is ParseResult.Success -> {
+                val reservedTasks = goldenRecordTaskOperationService.reserve(parseResult.parsed)
+                GoldenRecordTaskReserveResult.Reserved(dbToOutputMapper.toReservationRecord(reservedTasks, earliestPendingTimeout(reservedTasks)))
+            }
         }
+
+    private fun earliestPendingTimeout(reservedTasks: List<GoldenRecordTaskDb>): Instant =
+        reservedTasks.mapNotNull { it.processingState.pendingTimeout?.instant }.minOrNull() ?: Instant.now()
 }

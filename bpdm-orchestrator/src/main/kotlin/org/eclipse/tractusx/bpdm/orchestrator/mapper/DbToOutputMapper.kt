@@ -19,7 +19,6 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.mapper
 
-import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.entity.AddressGoldenRecordRelationDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.AlternativeAddressScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.BpnReferenceDb
@@ -75,19 +74,17 @@ import java.time.Instant
  * partner as empty.
  */
 @Component
-class DbToOutputMapper(
-    private val taskConfigProperties: TaskConfigProperties
-) {
+class DbToOutputMapper {
 
     /**
-     * Translates the task into its client view, timing out at the end of its retention period.
+     * Translates the task into its client view, timing out at the given time.
      */
-    fun toRecord(task: GoldenRecordTaskDb): GoldenRecordTaskRecord =
+    fun toRecord(task: GoldenRecordTaskDb, timeout: Instant): GoldenRecordTaskRecord =
         GoldenRecordTaskRecord(
             taskId = task.uuid,
             recordId = task.gateRecord.privateId,
             businessPartner = toBusinessPartner(task.businessPartner),
-            processingState = toProcessingState(task)
+            processingState = toProcessingState(task, timeout)
         )
 
     /**
@@ -107,10 +104,9 @@ class DbToOutputMapper(
         )
 
     /**
-     * Translates the reserved tasks into a reservation that times out when the earliest of their pending periods ends,
-     * or immediately if no task was reserved.
+     * Translates the reserved tasks into a reservation timing out at the given time.
      */
-    fun toReservationRecord(tasks: List<GoldenRecordTaskDb>): GoldenRecordTaskReservationRecord =
+    fun toReservationRecord(tasks: List<GoldenRecordTaskDb>, timeout: Instant): GoldenRecordTaskReservationRecord =
         GoldenRecordTaskReservationRecord(
             tasks = tasks.map { task ->
                 ReservedGoldenRecordTaskRecord(
@@ -119,10 +115,10 @@ class DbToOutputMapper(
                     businessPartner = toBusinessPartner(task.businessPartner)
                 )
             },
-            timeout = tasks.minOfOrNull { it.createdAt.instant.plus(taskConfigProperties.taskPendingTimeout) } ?: Instant.now()
+            timeout = timeout
         )
 
-    private fun toProcessingState(task: GoldenRecordTaskDb) =
+    private fun toProcessingState(task: GoldenRecordTaskDb, timeout: Instant) =
         with(task.processingState) {
             TaskProcessingStateRecord(
                 resultState = toResultState(resultState),
@@ -131,7 +127,7 @@ class DbToOutputMapper(
                 errors = errors.map(::toTaskError),
                 createdAt = task.createdAt.instant,
                 modifiedAt = task.updatedAt.instant,
-                timeout = task.createdAt.instant.plus(taskConfigProperties.taskRetentionTimeout)
+                timeout = timeout
             )
         }
 

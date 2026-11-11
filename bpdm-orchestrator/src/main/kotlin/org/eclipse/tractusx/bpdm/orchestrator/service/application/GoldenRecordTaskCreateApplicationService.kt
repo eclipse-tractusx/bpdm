@@ -46,7 +46,7 @@ class GoldenRecordTaskCreateApplicationService(
         when (val parseResult = goldenRecordTaskCreateParser.parse(request)) {
             is ParseResult.Failure -> GoldenRecordTaskCreateResult.Rejected(parseResult.errors)
             is ParseResult.Success -> GoldenRecordTaskCreateResult.Created(
-                goldenRecordTaskOperationService.create(parseResult.parsed).map(dbToOutputMapper::toRecord)
+                goldenRecordTaskOperationService.create(parseResult.parsed).map { task -> dbToOutputMapper.toRecord(task, goldenRecordTaskOperationService.retentionEndFromCreation(task)) }
             )
         }
 }
