@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.service
+package org.eclipse.tractusx.bpdm.orchestrator.service.parser
 
 import org.eclipse.tractusx.bpdm.common.model.ParseResult
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
@@ -26,12 +26,19 @@ import org.eclipse.tractusx.bpdm.orchestrator.util.toUuidOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
+/**
+ * Resolves the private sharing member record ids that task entries name to their records.
+ */
 @Service
 @Transactional(readOnly = true)
-class SharingMemberRecordResolutionService(
+class SharingMemberRecordReferenceParser(
     private val sharingMemberRecordRepository: SharingMemberRecordRepository
 ) {
 
+    /**
+     * Resolves each record id in order to its record, null where the entry names none, and rejects ids that are not
+     * UUIDs or name no record with the caller's errors.
+     */
     fun <E> resolveGateRecords(
         recordIds: List<String?>,
         createRecordIdInvalidError: (String) -> E,

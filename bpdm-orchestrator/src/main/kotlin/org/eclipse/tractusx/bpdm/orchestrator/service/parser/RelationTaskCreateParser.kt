@@ -27,7 +27,6 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskCre
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskCreateParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskCreateRaw
-import org.eclipse.tractusx.bpdm.orchestrator.service.SharingMemberRecordResolutionService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -38,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional(readOnly = true)
 class RelationTaskCreateParser(
     private val apiConfigProperties: ApiConfigProperties,
-    private val sharingMemberRecordResolutionService: SharingMemberRecordResolutionService
+    private val sharingMemberRecordReferenceParser: SharingMemberRecordReferenceParser
 ) {
 
     /**
@@ -49,7 +48,7 @@ class RelationTaskCreateParser(
         if (request.entries.size > limit)
             return ParseResult.ofSingleFailure(RelationTaskCreateError.UpsertLimitExceeded(limit, request.entries.size))
 
-        val gateRecordResults = sharingMemberRecordResolutionService.resolveGateRecords(
+        val gateRecordResults = sharingMemberRecordReferenceParser.resolveGateRecords(
             request.entries.map { it.recordId },
             { RelationTaskCreateError.RecordIdInvalid(it) },
             { RelationTaskCreateError.RecordNotFound(it) }

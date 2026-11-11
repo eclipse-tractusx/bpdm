@@ -28,7 +28,6 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTask
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskCreateEntryRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskCreateRaw
-import org.eclipse.tractusx.bpdm.orchestrator.service.SharingMemberRecordResolutionService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -39,7 +38,7 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional(readOnly = true)
 class GoldenRecordTaskCreateParser(
     private val apiConfigProperties: ApiConfigProperties,
-    private val sharingMemberRecordResolutionService: SharingMemberRecordResolutionService
+    private val sharingMemberRecordReferenceParser: SharingMemberRecordReferenceParser
 ) {
 
     /**
@@ -61,7 +60,7 @@ class GoldenRecordTaskCreateParser(
 
     private fun parseEntries(entries: List<GoldenRecordTaskCreateEntryRaw>): List<ParseResult<GoldenRecordTaskCreateParsed, GoldenRecordTaskCreateError>> {
         val businessPartnerResults = entries.map { validateBusinessPartner(it.businessPartner) }
-        val gateRecordResults = sharingMemberRecordResolutionService.resolveGateRecords(
+        val gateRecordResults = sharingMemberRecordReferenceParser.resolveGateRecords(
             entries.map { it.recordId },
             { GoldenRecordTaskCreateError.RecordIdInvalid(it) },
             { GoldenRecordTaskCreateError.RecordNotFound(it) }
