@@ -19,20 +19,13 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.service
 
-import org.eclipse.tractusx.bpdm.common.dto.PageDto
-import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
 import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
-import org.eclipse.tractusx.bpdm.common.model.toTimestamp
-import org.eclipse.tractusx.bpdm.common.service.toPageDto
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.repository.SharingMemberRecordRepository
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordQueryV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordUpdateV7Request
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.util.*
 
@@ -40,19 +33,6 @@ import java.util.*
 class SharingMemberRecordService(
     private val sharingMemberRecordRepository: SharingMemberRecordRepository
 ) {
-
-    /**
-     * Returns the sharing member records updated after the requested timestamp, oldest update first.
-     *
-     * The ascending order is what makes the result usable as a timestamp cursor: a consumer resuming after the last
-     * entry of a page only avoids skipping records when no unread record precedes it.
-     */
-    fun queryRecords(request: SharingMemberRecordQueryV7Request, paginationRequest: PaginationRequest): PageDto<SharingMemberRecordV7Dto>{
-        val pageable = PageRequest.of(paginationRequest.page, paginationRequest.size, Sort.Direction.ASC, "updatedAt")
-        val recordPage = sharingMemberRecordRepository.findByUpdatedAtAfter(request.timestampAfter.toTimestamp(), pageable)
-
-        return recordPage.toPageDto { toPublicDto(it) }
-    }
 
     fun updateRecord(request: SharingMemberRecordUpdateV7Request): SharingMemberRecordV7Dto{
         val uuid = toUUID(request.recordId)
@@ -79,10 +59,6 @@ class SharingMemberRecordService(
 
     private fun toPrivateDto(entity: SharingMemberRecordDb): SharingMemberRecordV7Dto {
         return toDto(entity, entity.privateId.toString())
-    }
-
-    private fun toPublicDto(entity: SharingMemberRecordDb): SharingMemberRecordV7Dto{
-        return toDto(entity, entity.publicId.toString())
     }
 
     private fun toDto(entity: SharingMemberRecordDb, recordId: String): SharingMemberRecordV7Dto{

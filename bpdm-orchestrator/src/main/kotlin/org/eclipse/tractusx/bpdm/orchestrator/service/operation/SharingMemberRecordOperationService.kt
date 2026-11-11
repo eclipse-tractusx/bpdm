@@ -19,9 +19,16 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.service.operation
 
+import mu.KotlinLogging
+import org.eclipse.tractusx.bpdm.common.model.toTimestamp
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.repository.SharingMemberRecordRepository
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -32,6 +39,8 @@ class SharingMemberRecordOperationService(
     private val sharingMemberRecordRepository: SharingMemberRecordRepository
 ) {
 
+    private val logger = KotlinLogging.logger { }
+
     /**
      * Persists a new sharing member record with fresh public and private ids.
      */
@@ -39,4 +48,17 @@ class SharingMemberRecordOperationService(
         sharingMemberRecordRepository.save(
             SharingMemberRecordDb(publicId = UUID.randomUUID(), privateId = UUID.randomUUID(), isGoldenRecordCounted = isGoldenRecordCounted)
         )
+
+    /**
+     * Returns the requested page of sharing member records updated after the given time, oldest update first.
+     *
+     * The ascending order is what makes the result usable as a timestamp cursor: a consumer resuming after the last
+     * entry of a page only avoids skipping records when no unread record precedes it.
+     */
+    fun searchUpdated(updatedAfter: Instant, pageable: Pageable): Page<SharingMemberRecordDb> {
+        logger.debug { "Search for sharing member records updated after $updatedAfter, page ${pageable.pageNumber} of size ${pageable.pageSize}" }
+        val pageInUpdateOrder = PageRequest.of(pageable.pageNumber, pageable.pageSize, Sort.Direction.ASC, "updatedAt")
+
+        return sharingMemberRecordRepository.findByUpdatedAtAfter(updatedAfter.toTimestamp(), pageInUpdateOrder)
+    }
 }

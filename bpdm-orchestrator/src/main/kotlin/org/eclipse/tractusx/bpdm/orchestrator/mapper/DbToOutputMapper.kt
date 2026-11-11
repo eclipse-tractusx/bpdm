@@ -30,12 +30,14 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.PhysicalAddressScriptVarian
 import org.eclipse.tractusx.bpdm.orchestrator.entity.PostalAddressDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.PostalAddressScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
+import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.StreetScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.TaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskProcessingStateRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskReservationRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.ReservedRelationTaskRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.sharingmemberrecord.SharingMemberRecordRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.FinishedTaskEventRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
@@ -152,6 +154,17 @@ class DbToOutputMapper {
             timestamp = task.updatedAt.instant,
             resultState = toResultState(task.processingState.resultState),
             taskId = task.uuid
+        )
+
+    /**
+     * Translates the sharing member record into its view identified by the public id.
+     */
+    fun toRecord(record: SharingMemberRecordDb): SharingMemberRecordRecord =
+        SharingMemberRecordRecord(
+            publicRecordId = record.publicId,
+            isGoldenRecordCounted = record.isGoldenRecordCounted,
+            createdAt = record.createdAt.instant,
+            updatedAt = record.updatedAt.instant
         )
 
     /**

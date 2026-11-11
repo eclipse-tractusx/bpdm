@@ -21,19 +21,24 @@ package org.eclipse.tractusx.bpdm.orchestrator.controller
 
 import org.eclipse.tractusx.bpdm.common.dto.PageDto
 import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
-import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.SharingMemberRecordApplicationV7Service
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordV7Dto
+import org.eclipse.tractusx.bpdm.common.service.toPageRequest
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorSharingMemberRecordV7Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordQueryV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordUpdateV7Request
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7SharingMemberRecordMapper
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.SharingMemberRecordSearchApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.SharingMemberRecordApplicationV7Service
 
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class SharingMemberRecordController(
-    private val sharingMemberRecordApplicationService: SharingMemberRecordApplicationV7Service
+    private val sharingMemberRecordApplicationService: SharingMemberRecordApplicationV7Service,
+    private val sharingMemberRecordSearchApplicationService: SharingMemberRecordSearchApplicationService,
+    private val apiV7SharingMemberRecordMapper: ApiV7SharingMemberRecordMapper
 ): OrchestratorSharingMemberRecordV7Api{
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.CREATE_TASK})")
@@ -45,7 +50,8 @@ class SharingMemberRecordController(
     override fun queryRecords(
         request: SharingMemberRecordQueryV7Request,
         paginationRequest: PaginationRequest
-    ): PageDto<SharingMemberRecordV7Dto> {
-        return sharingMemberRecordApplicationService.queryRecords(request, paginationRequest)
-    }
+    ): PageDto<SharingMemberRecordV7Dto> =
+        apiV7SharingMemberRecordMapper.toSearchResponse(
+            sharingMemberRecordSearchApplicationService.search(request.timestampAfter, paginationRequest.toPageRequest())
+        )
 }
