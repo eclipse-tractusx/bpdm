@@ -20,9 +20,10 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.operation
 
 import mu.KotlinLogging
+import org.eclipse.tractusx.bpdm.common.logging.PersistedChangeLogger
+import org.eclipse.tractusx.bpdm.common.logging.PersistedChangeType
 import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
 import org.eclipse.tractusx.bpdm.common.model.toTimestamp
-import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
 import org.eclipse.tractusx.bpdm.common.util.replace
 import org.eclipse.tractusx.bpdm.orchestrator.config.StateMachineConfigProperties
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
@@ -39,6 +40,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.Relation
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskStepResultParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskChangeRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskChangeAspect
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
@@ -59,7 +62,8 @@ class RelationTaskOperationService(
     private val taskRepository: RelationsGoldenRecordTaskRepository,
     private val rawToDbMapper: RawToDbMapper,
     private val stateMachineConfigProperties: StateMachineConfigProperties,
-    private val sharingMemberRecordOperationService: SharingMemberRecordOperationService
+    private val sharingMemberRecordOperationService: SharingMemberRecordOperationService,
+    private val changeLogger: PersistedChangeLogger
 ) {
 
     private val logger = KotlinLogging.logger { }
@@ -77,23 +81,15 @@ class RelationTaskOperationService(
         val createdTasks = batch.entries.zip(gateRecords)
             .map { (entry, gateRecord) -> createTask(batch.mode, entry.businessPartnerRelations, gateRecord) }
 
-        if (createdTasks.isNotEmpty())
-            logger.info { "Created ${createdTasks.size} relation golden record tasks in mode ${batch.mode}: ${createdTasks.toLogIdentifiers()}" }
-
         return createdTasks
     }
 
     private fun abortOutdatedTasks(records: Set<SharingMemberRecordDb>) {
-        val abortedTasks = taskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, RelationsGoldenRecordTaskDb.ResultState.Pending)
+        taskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, RelationsGoldenRecordTaskDb.ResultState.Pending)
             .map { task -> abort(task) }
-
-        if (abortedTasks.isNotEmpty())
-            logger.info { "Aborted ${abortedTasks.size} outdated relation golden record tasks: ${abortedTasks.toLogIdentifiers()}" }
     }
 
     private fun createTask(mode: TaskMode, businessPartnerRelations: BusinessPartnerRelationsRaw, record: SharingMemberRecordDb): RelationsGoldenRecordTaskDb {
-        logger.debug { "Creating relation task in mode $mode for business partner relations $businessPartnerRelations" }
-
         val initProcessingState = RelationsGoldenRecordTaskDb.ProcessingState(
             mode = mode,
             resultState = RelationsGoldenRecordTaskDb.ResultState.Pending,
@@ -115,6 +111,7 @@ class RelationTaskOperationService(
         }
 
         return taskRepository.save(initialTask)
+            .also { logChange(it, PersistedChangeType.Created, TaskChangeAspect.Queued(it.processingState.step)) }
     }
 
     /**
@@ -163,11 +160,7 @@ class RelationTaskOperationService(
         val queuedTasks = taskRepository.findByStepAndStepState(request.step, RelationsGoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(request.amount))
             .content.toSet()
             .also { taskRepository.fetchRelationsData(it) }
-        val reservedTasks = queuedTasks.map { reserve(it) }
-
-        logger.debug { "Reserved ${reservedTasks.size} relation golden record tasks for step ${request.step}: ${reservedTasks.toLogIdentifiers()}" }
-
-        return reservedTasks
+        return queuedTasks.map { reserve(it) }
     }
 
     /**
@@ -184,36 +177,19 @@ class RelationTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, TaskChangeAspect.Reserved(it.processingState.step)) }
     }
 
     /**
      * Applies each step result of the batch to its task, leaving out results for steps that were already resolved.
      */
     fun resolve(batch: RelationTaskResolveBatchParsed): List<RelationsGoldenRecordTaskDb> {
-        val resolvedTasks = batch.entries.mapNotNull { entry ->
+        return batch.entries.mapNotNull { entry ->
             when (entry) {
                 is RelationTaskStepResultParsed.Succeeded -> resolveToSuccess(entry.task, batch.step, entry.businessPartnerRelations)
                 is RelationTaskStepResultParsed.Failed -> resolveToError(entry.task, batch.step, entry.errors)
             }
         }
-
-        logResolvedTasks(resolvedTasks, batch.step)
-
-        return resolvedTasks
-    }
-
-    private fun logResolvedTasks(resolvedTasks: List<RelationsGoldenRecordTaskDb>, step: TaskStep) {
-        val tasksByResultState = resolvedTasks.groupBy { it.processingState.resultState }
-
-        tasksByResultState[RelationsGoldenRecordTaskDb.ResultState.Pending]
-            ?.groupBy { it.processingState.step }
-            ?.forEach { (nextStep, tasks) ->
-                logger.info { "Advanced ${tasks.size} relation golden record tasks from step $step to step $nextStep: ${tasks.toLogIdentifiers()}" }
-            }
-        tasksByResultState[RelationsGoldenRecordTaskDb.ResultState.Success]
-            ?.let { tasks -> logger.info { "Completed ${tasks.size} relation golden record tasks after step $step: ${tasks.toLogIdentifiers()}" } }
-        tasksByResultState[RelationsGoldenRecordTaskDb.ResultState.Error]
-            ?.let { tasks -> logger.info { "Failed ${tasks.size} relation golden record tasks in step $step: ${tasks.toLogIdentifiers()}" } }
     }
 
     /**
@@ -239,6 +215,7 @@ class RelationTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, nextStep?.let { step -> TaskChangeAspect.Queued(step) } ?: TaskChangeAspect.Succeeded) }
     }
 
     /**
@@ -256,6 +233,7 @@ class RelationTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, TaskChangeAspect.Failed(step)) }
     }
 
     /**
@@ -269,6 +247,7 @@ class RelationTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, TaskChangeAspect.Aborted) }
     }
 
     private fun ignoreAlreadyResolvedStep(task: RelationsGoldenRecordTaskDb, step: TaskStep): RelationsGoldenRecordTaskDb? {
@@ -330,6 +309,6 @@ class RelationTaskOperationService(
                 && state.stepState == RelationsGoldenRecordTaskDb.StepState.Reserved
                 && state.step == step
 
-    private fun Collection<RelationsGoldenRecordTaskDb>.toLogIdentifiers() =
-        map { it.uuid.toString() }.joinIdentifiersForLog()
+    private fun logChange(task: RelationsGoldenRecordTaskDb, type: PersistedChangeType, aspect: TaskChangeAspect?) =
+        changeLogger.log(RelationTaskChangeRaw(type, task.uuid, aspect))
 }

@@ -20,7 +20,8 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.operation
 
 import mu.KotlinLogging
-import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
+import org.eclipse.tractusx.bpdm.common.logging.PersistedChangeLogger
+import org.eclipse.tractusx.bpdm.common.logging.PersistedChangeType
 import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
 import org.eclipse.tractusx.bpdm.common.model.toTimestamp
 import org.eclipse.tractusx.bpdm.common.util.replace
@@ -40,6 +41,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.task.GoldenRecordTask
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskChangeRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskChangeAspect
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.repository.GoldenRecordTaskRepository
@@ -60,7 +63,8 @@ class GoldenRecordTaskOperationService(
     private val taskRepository: GoldenRecordTaskRepository,
     private val rawToDbMapper: RawToDbMapper,
     private val stateMachineConfigProperties: StateMachineConfigProperties,
-    private val sharingMemberRecordOperationService: SharingMemberRecordOperationService
+    private val sharingMemberRecordOperationService: SharingMemberRecordOperationService,
+    private val changeLogger: PersistedChangeLogger
 ) {
 
     private val logger = KotlinLogging.logger { }
@@ -78,23 +82,15 @@ class GoldenRecordTaskOperationService(
         val createdTasks = batch.entries.zip(gateRecords)
             .map { (entry, gateRecord) -> createTask(batch.mode, entry.businessPartner, gateRecord) }
 
-        if (createdTasks.isNotEmpty())
-            logger.info { "Created ${createdTasks.size} golden record tasks in mode ${batch.mode}: ${createdTasks.toLogIdentifiers()}" }
-
         return createdTasks
     }
 
     private fun abortOutdatedTasks(records: Set<SharingMemberRecordDb>) {
-        val abortedTasks = taskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, GoldenRecordTaskDb.ResultState.Pending)
+        taskRepository.findTasksByGateRecordInAndProcessingStateResultState(records, GoldenRecordTaskDb.ResultState.Pending)
             .map { task -> abort(task) }
-
-        if (abortedTasks.isNotEmpty())
-            logger.info { "Aborted ${abortedTasks.size} outdated golden record tasks: ${abortedTasks.toLogIdentifiers()}" }
     }
 
     private fun createTask(mode: TaskMode, businessPartner: BusinessPartnerRaw, record: SharingMemberRecordDb): GoldenRecordTaskDb {
-        logger.debug { "Creating golden record task in mode $mode for business partner $businessPartner" }
-
         val initProcessingState = GoldenRecordTaskDb.ProcessingState(
             mode = mode,
             resultState = GoldenRecordTaskDb.ResultState.Pending,
@@ -116,6 +112,7 @@ class GoldenRecordTaskOperationService(
         }
 
         return taskRepository.save(initialTask)
+            .also { logChange(it, PersistedChangeType.Created, TaskChangeAspect.Queued(it.processingState.step)) }
     }
 
     /**
@@ -131,12 +128,7 @@ class GoldenRecordTaskOperationService(
         val queuedTasks = taskRepository.findByStepAndStepState(request.step, GoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(request.amount))
             .content.toSet()
             .also { taskRepository.fetchBusinessPartnerData(it) }
-        val reservedTasks = queuedTasks.map { reserve(it) }
-
-        if (reservedTasks.isNotEmpty())
-            logger.debug { "Reserved ${reservedTasks.size} golden record tasks for step ${request.step}: ${reservedTasks.toLogIdentifiers()}" }
-
-        return reservedTasks
+        return queuedTasks.map { reserve(it) }
     }
 
     /**
@@ -186,36 +178,19 @@ class GoldenRecordTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, TaskChangeAspect.Reserved(it.processingState.step)) }
     }
 
     /**
      * Resolves the batch's step for every task in it, ignoring the results for steps that are already resolved.
      */
     fun resolve(batch: GoldenRecordTaskResolveBatchParsed): List<GoldenRecordTaskDb> {
-        val resolvedTasks = batch.entries.mapNotNull { entry ->
+        return batch.entries.mapNotNull { entry ->
             when (entry) {
                 is GoldenRecordTaskStepResultParsed.Succeeded -> resolveToSuccess(entry.task, batch.step, entry.businessPartner)
                 is GoldenRecordTaskStepResultParsed.Failed -> resolveToError(entry.task, batch.step, entry.errors)
             }
         }
-
-        logResolvedTasks(resolvedTasks, batch.step)
-
-        return resolvedTasks
-    }
-
-    private fun logResolvedTasks(resolvedTasks: List<GoldenRecordTaskDb>, step: TaskStep) {
-        val tasksByResultState = resolvedTasks.groupBy { it.processingState.resultState }
-
-        tasksByResultState[GoldenRecordTaskDb.ResultState.Pending]
-            ?.groupBy { it.processingState.step }
-            ?.forEach { (nextStep, tasks) ->
-                logger.info { "Advanced ${tasks.size} golden record tasks from step $step to step $nextStep: ${tasks.toLogIdentifiers()}" }
-            }
-        tasksByResultState[GoldenRecordTaskDb.ResultState.Success]
-            ?.let { tasks -> logger.info { "Completed ${tasks.size} golden record tasks after step $step: ${tasks.toLogIdentifiers()}" } }
-        tasksByResultState[GoldenRecordTaskDb.ResultState.Error]
-            ?.let { tasks -> logger.info { "Failed ${tasks.size} golden record tasks in step $step: ${tasks.toLogIdentifiers()}" } }
     }
 
     /**
@@ -241,6 +216,7 @@ class GoldenRecordTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, nextStep?.let { step -> TaskChangeAspect.Queued(step) } ?: TaskChangeAspect.Succeeded) }
     }
 
     /**
@@ -258,6 +234,7 @@ class GoldenRecordTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, TaskChangeAspect.Failed(step)) }
     }
 
     /**
@@ -270,12 +247,7 @@ class GoldenRecordTaskOperationService(
      * Fails each of the pending tasks because its pending timeout has passed, leaving out the tasks that cannot be failed.
      */
     fun timeOut(tasks: Collection<GoldenRecordTaskDb>): List<GoldenRecordTaskDb> {
-        val timedOutTasks = tasks.mapNotNull { task -> processTimeoutOrNull(task) { timeOut(it) } }
-
-        if (timedOutTasks.isNotEmpty())
-            logger.info { "Timed out ${timedOutTasks.size} golden record tasks: ${timedOutTasks.toLogIdentifiers()}" }
-
-        return timedOutTasks
+        return tasks.mapNotNull { task -> processTimeoutOrNull(task) { timeOut(it) } }
     }
 
     /**
@@ -288,12 +260,7 @@ class GoldenRecordTaskOperationService(
      * Deletes the tasks because their retention timeout has passed, leaving out the tasks that cannot be deleted.
      */
     fun delete(tasks: Collection<GoldenRecordTaskDb>): List<GoldenRecordTaskDb> {
-        val deletedTasks = tasks.mapNotNull { task -> processTimeoutOrNull(task) { taskRepository.delete(it); it } }
-
-        if (deletedTasks.isNotEmpty())
-            logger.info { "Deleted ${deletedTasks.size} golden record tasks after their retention timeout: ${deletedTasks.toLogIdentifiers()}" }
-
-        return deletedTasks
+        return tasks.mapNotNull { task -> processTimeoutOrNull(task) { delete(it) } }
     }
 
     private fun processTimeoutOrNull(task: GoldenRecordTaskDb, process: (GoldenRecordTaskDb) -> GoldenRecordTaskDb): GoldenRecordTaskDb? =
@@ -315,6 +282,13 @@ class GoldenRecordTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, TaskChangeAspect.TimedOut) }
+    }
+
+    private fun delete(task: GoldenRecordTaskDb): GoldenRecordTaskDb {
+        taskRepository.delete(task)
+        logChange(task, PersistedChangeType.Deleted, aspect = null)
+        return task
     }
 
     /**
@@ -328,6 +302,7 @@ class GoldenRecordTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+            .also { logChange(it, PersistedChangeType.Updated, TaskChangeAspect.Aborted) }
     }
 
     private fun ignoreAlreadyResolvedStep(task: GoldenRecordTaskDb, step: TaskStep): GoldenRecordTaskDb? {
@@ -388,7 +363,7 @@ class GoldenRecordTaskOperationService(
         state.resultState == GoldenRecordTaskDb.ResultState.Pending
                 && state.stepState == GoldenRecordTaskDb.StepState.Reserved
                 && state.step == step
-}
 
-private fun Collection<GoldenRecordTaskDb>.toLogIdentifiers() =
-    map { it.uuid.toString() }.joinIdentifiersForLog()
+    private fun logChange(task: GoldenRecordTaskDb, type: PersistedChangeType, aspect: TaskChangeAspect?) =
+        changeLogger.log(GoldenRecordTaskChangeRaw(type, task.uuid, aspect))
+}

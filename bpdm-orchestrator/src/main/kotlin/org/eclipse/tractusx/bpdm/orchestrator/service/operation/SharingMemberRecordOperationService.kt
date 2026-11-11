@@ -20,10 +20,13 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.operation
 
 import mu.KotlinLogging
+import org.eclipse.tractusx.bpdm.common.logging.PersistedChangeLogger
+import org.eclipse.tractusx.bpdm.common.logging.PersistedChangeType
 import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
 import org.eclipse.tractusx.bpdm.common.model.toTimestamp
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.sharingmemberrecord.SharingMemberRecordUpdateParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.sharingmemberrecord.SharingMemberRecordChangeRaw
 import org.eclipse.tractusx.bpdm.orchestrator.repository.SharingMemberRecordRepository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
@@ -38,7 +41,8 @@ import java.util.UUID
  */
 @Service
 class SharingMemberRecordOperationService(
-    private val sharingMemberRecordRepository: SharingMemberRecordRepository
+    private val sharingMemberRecordRepository: SharingMemberRecordRepository,
+    private val changeLogger: PersistedChangeLogger
 ) {
 
     private val logger = KotlinLogging.logger { }
@@ -49,7 +53,7 @@ class SharingMemberRecordOperationService(
     fun create(isGoldenRecordCounted: Boolean?): SharingMemberRecordDb =
         sharingMemberRecordRepository.save(
             SharingMemberRecordDb(publicId = UUID.randomUUID(), privateId = UUID.randomUUID(), isGoldenRecordCounted = isGoldenRecordCounted)
-        )
+        ).also { changeLogger.log(SharingMemberRecordChangeRaw(PersistedChangeType.Created, it.publicId, aspect = null)) }
 
     /**
      * Sets whether the record counts as a golden record, persisting it only if that changes.
@@ -62,6 +66,7 @@ class SharingMemberRecordOperationService(
         record.isGoldenRecordCounted = update.isGoldenRecordCounted
         record.updatedAt = DbTimestamp.now()
         return sharingMemberRecordRepository.save(record)
+            .also { changeLogger.log(SharingMemberRecordChangeRaw(PersistedChangeType.Updated, it.publicId, SharingMemberRecordChangeRaw.Aspect.GoldenRecordCounted)) }
     }
 
     /**
