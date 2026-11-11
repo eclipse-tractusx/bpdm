@@ -32,11 +32,14 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsTaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.RelationsIllegalStateException
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskCreateBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskReserveParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
+import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchRelationsData
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import java.time.Instant
 
@@ -110,6 +113,20 @@ class RelationTaskOperationService(
      */
     fun retentionEndFromCreation(task: RelationsGoldenRecordTaskDb): Instant =
         task.createdAt.instant.plus(taskConfigProperties.taskRetentionTimeout)
+
+    /**
+     * Reserves up to the requested amount of tasks queued for the requested step.
+     */
+    fun reserve(request: RelationTaskReserveParsed): List<RelationsGoldenRecordTaskDb> {
+        val queuedTasks = taskRepository.findByStepAndStepState(request.step, RelationsGoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(request.amount))
+            .content.toSet()
+            .also { taskRepository.fetchRelationsData(it) }
+        val reservedTasks = queuedTasks.map { reserve(it) }
+
+        logger.debug { "Reserved ${reservedTasks.size} relation golden record tasks for step ${request.step}: ${reservedTasks.toLogIdentifiers()}" }
+
+        return reservedTasks
+    }
 
     /**
      * Reserves the queued task for its current step.

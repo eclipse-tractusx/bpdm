@@ -20,32 +20,20 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service
 
 import mu.KotlinLogging
-import org.eclipse.tractusx.bpdm.common.util.joinIdentifiersForLog
 import org.eclipse.tractusx.bpdm.orchestrator.config.TaskConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.service.operation.RelationTaskOperationService
-import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.repository.RelationsGoldenRecordTaskRepository
 import org.eclipse.tractusx.bpdm.orchestrator.repository.fetchRelationsData
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStateV7Response
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationEntryV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Request
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Request
-import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
-import java.time.Instant
 import java.util.*
 
 @Service
 class RelationsGoldenRecordTaskService(
-    private val relationTaskOperationService: RelationTaskOperationService,
     private val taskConfigProperties: TaskConfigProperties,
     private val relationsResponseMapper: RelationsResponseMapper,
     private val relationsTaskRepository: RelationsGoldenRecordTaskRepository
@@ -77,30 +65,6 @@ class RelationsGoldenRecordTaskService(
             })
     }
 
-    @Transactional
-    fun reserveTasksForStep(reservationRequest: TaskStepReservationV7Request): TaskRelationsStepReservationV7Response {
-        logger.debug { "Reservation of next relations golden record tasks: executing reserveTasksForStep() with parameters $reservationRequest" }
-        val now = Instant.now()
-
-        val foundTasks = relationsTaskRepository.findByStepAndStepState(reservationRequest.step.toTaskStep(),RelationsGoldenRecordTaskDb.StepState.Queued, Pageable.ofSize(reservationRequest.amount))
-            .content.toSet()
-            .also { relationsTaskRepository.fetchRelationsData(it) }
-        val reservedTasks = foundTasks.map { relationTaskOperationService.reserve(it) }
-        val pendingTimeout = reservedTasks.minOfOrNull { calculateTaskPendingTimeout(it) } ?: now
-
-        logger.debug { "Reserved ${reservedTasks.size} relation golden record tasks for step ${reservationRequest.step}: ${reservedTasks.toLogIdentifiers()}" }
-
-        return reservedTasks
-            .map { task ->
-                TaskRelationsStepReservationEntryV7Dto(
-                    task.uuid.toString(),
-                    task.gateRecord.publicId.toString(),
-                    relationsResponseMapper.toBusinessPartnerRelationsResult(task.businessPartnerRelations)
-                )
-            }
-            .let { reservations -> TaskRelationsStepReservationV7Response(reservations, pendingTimeout) }
-    }
-
     private fun toUUID(uuidString: String) =
         try {
             UUID.fromString(uuidString)
@@ -111,10 +75,4 @@ class RelationsGoldenRecordTaskService(
     private fun calculateTaskRetentionTimeout(task: RelationsGoldenRecordTaskDb) =
         task.createdAt.instant.plus(taskConfigProperties.taskRetentionTimeout)
 
-    private fun calculateTaskPendingTimeout(task: RelationsGoldenRecordTaskDb) =
-        task.createdAt.instant.plus(taskConfigProperties.taskPendingTimeout)
-
 }
-
-private fun Collection<RelationsGoldenRecordTaskDb>.toLogIdentifiers() =
-    map { it.uuid.toString() }.joinIdentifiersForLog()

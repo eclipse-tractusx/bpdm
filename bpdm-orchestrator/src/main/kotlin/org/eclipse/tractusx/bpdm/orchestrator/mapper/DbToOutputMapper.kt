@@ -34,6 +34,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.StreetScriptVariantDb
 import org.eclipse.tractusx.bpdm.orchestrator.entity.TaskErrorDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskProcessingStateRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskReservationRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.ReservedRelationTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.FinishedTaskEventRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.GoldenRecordTaskReservationRecord
@@ -103,6 +105,21 @@ class DbToOutputMapper {
             recordId = task.gateRecord.privateId,
             businessPartnerRelations = toBusinessPartnerRelations(task.businessPartnerRelations),
             processingState = toProcessingState(task, timeout)
+        )
+
+    /**
+     * Translates the reserved relation tasks into a reservation timing out at the given time.
+     */
+    fun toRelationReservationRecord(tasks: List<RelationsGoldenRecordTaskDb>, timeout: Instant): RelationTaskReservationRecord =
+        RelationTaskReservationRecord(
+            tasks = tasks.map { task ->
+                ReservedRelationTaskRecord(
+                    taskId = task.uuid,
+                    recordId = task.gateRecord.publicId,
+                    businessPartnerRelations = toBusinessPartnerRelations(task.businessPartnerRelations)
+                )
+            },
+            timeout = timeout
         )
 
     /**

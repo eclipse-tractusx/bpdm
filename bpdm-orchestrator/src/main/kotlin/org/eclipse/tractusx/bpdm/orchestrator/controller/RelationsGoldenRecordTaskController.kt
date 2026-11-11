@@ -27,6 +27,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7RelationTaskMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskCreateResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskCreateApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.RelationTaskReserveApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskReserveResult
 import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.RelationsGoldenRecordTaskResolveApplicationV7Service
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorRelationsGoldenRecordTaskV7Api
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
@@ -48,6 +50,7 @@ class RelationsGoldenRecordTaskController(
     val apiConfigProperties: ApiConfigProperties,
     val relationsGoldenRecordTaskService: RelationsGoldenRecordTaskService,
     val relationTaskCreateApplicationService: RelationTaskCreateApplicationService,
+    val relationTaskReserveApplicationService: RelationTaskReserveApplicationService,
     val apiV7InboundMapper: ApiV7InboundMapper,
     val apiV7RelationTaskMapper: ApiV7RelationTaskMapper,
     val relationsGoldenRecordTaskResolveApplicationService: RelationsGoldenRecordTaskResolveApplicationV7Service
@@ -71,12 +74,11 @@ class RelationsGoldenRecordTaskController(
     }
 
     @PreAuthorize("@stepSecurityService.assertHasReservationAuthority(authentication, #reservationRequest.step)")
-    override fun reserveTasksForStep(reservationRequest: TaskStepReservationV7Request): TaskRelationsStepReservationV7Response {
-        if (reservationRequest.amount > apiConfigProperties.upsertLimit)
-            throw BpdmUpsertLimitException(reservationRequest.amount, apiConfigProperties.upsertLimit)
-
-        return relationsGoldenRecordTaskService.reserveTasksForStep(reservationRequest)
-    }
+    override fun reserveTasksForStep(reservationRequest: TaskStepReservationV7Request): TaskRelationsStepReservationV7Response =
+        when (val result = relationTaskReserveApplicationService.reserve(apiV7InboundMapper.toRelationTaskReserveRaw(reservationRequest))) {
+            is RelationTaskReserveResult.Reserved -> apiV7RelationTaskMapper.toReservationResponse(result.reservation)
+            is RelationTaskReserveResult.Rejected -> throw apiV7RelationTaskMapper.toReserveException(result.errors)
+        }
 
     @PreAuthorize("@stepSecurityService.assertHasResultAuthority(authentication, #resultRequest.step)")
     @ResponseStatus(HttpStatus.NO_CONTENT)

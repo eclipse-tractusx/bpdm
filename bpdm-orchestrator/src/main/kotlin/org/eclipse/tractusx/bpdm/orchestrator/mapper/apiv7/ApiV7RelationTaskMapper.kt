@@ -33,6 +33,10 @@ import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundExcept
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskProcessingStateRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskReservationRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskReserveError
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationEntryV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.StepState
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskCreateError
@@ -57,6 +61,29 @@ class ApiV7RelationTaskMapper {
             businessPartnerRelationsResult = toBusinessPartnerRelations(task.businessPartnerRelations),
             processingState = toProcessingState(task.processingState)
         )
+
+    /**
+     * Translates the relation task reservation into the response the v7 API answers with.
+     */
+    fun toReservationResponse(reservation: RelationTaskReservationRecord): TaskRelationsStepReservationV7Response =
+        TaskRelationsStepReservationV7Response(
+            reservedTasks = reservation.tasks.map { task ->
+                TaskRelationsStepReservationEntryV7Dto(
+                    taskId = task.taskId.toString(),
+                    recordId = task.recordId.toString(),
+                    businessPartnerRelations = toBusinessPartnerRelations(task.businessPartnerRelations)
+                )
+            },
+            timeout = reservation.timeout
+        )
+
+    /**
+     * Translates the rejection of a relation task reservation into the exception the v7 API answers with.
+     */
+    fun toReserveException(errors: List<RelationTaskReserveError>): RuntimeException =
+        when (val error = errors.first()) {
+            is RelationTaskReserveError.UpsertLimitExceeded -> BpdmUpsertLimitException(error.amount, error.limit)
+        }
 
     /**
      * Translates the rejection of a relation task creation into the exception the v7 API answers with.
