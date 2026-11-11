@@ -123,44 +123,37 @@ class ApiV6TaskMapper {
     /**
      * Translates the rejection of a task creation into the exception the v6 API answers with.
      */
-    fun toCreateException(errors: List<GoldenRecordTaskCreateError>): RuntimeException {
-        val upsertLimitExceeded = errors.filterIsInstance<GoldenRecordTaskCreateError.UpsertLimitExceeded>().firstOrNull()
-        val recordIdInvalid = errors.filterIsInstance<GoldenRecordTaskCreateError.RecordIdInvalid>().firstOrNull()
+    fun toCreateException(errors: List<GoldenRecordTaskCreateError>): RuntimeException =
+        when (val error = errors.minBy(::toPrecedence)) {
+            is GoldenRecordTaskCreateError.UpsertLimitExceeded ->
+                BpdmUpsertLimitException(error.amount, error.limit)
 
-        return when {
-            upsertLimitExceeded != null ->
-                BpdmUpsertLimitException(upsertLimitExceeded.amount, upsertLimitExceeded.limit)
-
-            errors.any { it is GoldenRecordTaskCreateError.AdditionalSitesWithoutSite } ->
+            GoldenRecordTaskCreateError.AdditionalSitesWithoutSite ->
                 BpdmInvalidBusinessPartnerException(ADDITIONAL_SITES_WITHOUT_SITE_MESSAGE)
 
-            recordIdInvalid != null ->
-                BpdmRecordIdNotValid(recordIdInvalid.recordId)
+            is GoldenRecordTaskCreateError.RecordIdInvalid ->
+                BpdmRecordIdNotValid(error.recordId)
 
-            else ->
+            is GoldenRecordTaskCreateError.RecordNotFound ->
                 BpdmRecordNotFoundException(
                     errors.filterIsInstance<GoldenRecordTaskCreateError.RecordNotFound>().map { UUID.fromString(it.recordId) }
                 )
         }
-    }
 
     /**
      * Translates the rejection of a step result resolution into the exception the v6 API answers with.
      */
-    fun toResolveException(errors: List<GoldenRecordTaskResolveError>): RuntimeException {
-        val upsertLimitExceeded = errors.filterIsInstance<GoldenRecordTaskResolveError.UpsertLimitExceeded>().firstOrNull()
+    fun toResolveException(errors: List<GoldenRecordTaskResolveError>): RuntimeException =
+        when (val error = errors.minBy(::toPrecedence)) {
+            is GoldenRecordTaskResolveError.UpsertLimitExceeded ->
+                BpdmUpsertLimitException(error.amount, error.limit)
 
-        return when {
-            upsertLimitExceeded != null ->
-                BpdmUpsertLimitException(upsertLimitExceeded.amount, upsertLimitExceeded.limit)
-
-            errors.any { it is GoldenRecordTaskResolveError.AdditionalSitesWithoutSite } ->
+            is GoldenRecordTaskResolveError.AdditionalSitesWithoutSite ->
                 BpdmInvalidBusinessPartnerException(ADDITIONAL_SITES_WITHOUT_SITE_MESSAGE)
 
-            else ->
-                BpdmTaskNotFoundException(errors.filterIsInstance<GoldenRecordTaskResolveError.TaskNotFound>().first().taskId)
+            is GoldenRecordTaskResolveError.TaskNotFound ->
+                BpdmTaskNotFoundException(error.taskId)
         }
-    }
 
     /**
      * Translates the rejection of a task state search into the exception the v6 API answers with.
@@ -208,6 +201,21 @@ class ApiV6TaskMapper {
             ResultState.Success -> ResultStateV6.Success
             ResultState.Error -> ResultStateV6.Error
             ResultState.Aborted -> ResultStateV6.Error
+        }
+
+    private fun toPrecedence(error: GoldenRecordTaskCreateError): Int =
+        when (error) {
+            is GoldenRecordTaskCreateError.UpsertLimitExceeded -> 0
+            GoldenRecordTaskCreateError.AdditionalSitesWithoutSite -> 1
+            is GoldenRecordTaskCreateError.RecordIdInvalid -> 2
+            is GoldenRecordTaskCreateError.RecordNotFound -> 3
+        }
+
+    private fun toPrecedence(error: GoldenRecordTaskResolveError): Int =
+        when (error) {
+            is GoldenRecordTaskResolveError.UpsertLimitExceeded -> 0
+            is GoldenRecordTaskResolveError.AdditionalSitesWithoutSite -> 1
+            is GoldenRecordTaskResolveError.TaskNotFound -> 2
         }
 
     private fun toProcessingState(processingState: TaskProcessingStateRecord) =

@@ -23,6 +23,9 @@ import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.businesspartner.BusinessPartnerRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
 
+/**
+ * The batch stays within the upsert limit.
+ */
 data class GoldenRecordTaskCreateBatchParsed(
     val mode: TaskMode,
     val entries: List<GoldenRecordTaskCreateParsed>

@@ -25,7 +25,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 
 /**
- * No entry belongs to an aborted task.
+ * The batch stays within the upsert limit, and no entry belongs to an aborted task.
  */
 data class GoldenRecordTaskResolveBatchParsed(
     val step: TaskStep,
