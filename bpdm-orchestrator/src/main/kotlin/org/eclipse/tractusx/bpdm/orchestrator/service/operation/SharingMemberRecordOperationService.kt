@@ -20,8 +20,10 @@
 package org.eclipse.tractusx.bpdm.orchestrator.service.operation
 
 import mu.KotlinLogging
+import org.eclipse.tractusx.bpdm.common.model.DbTimestamp
 import org.eclipse.tractusx.bpdm.common.model.toTimestamp
 import org.eclipse.tractusx.bpdm.orchestrator.entity.SharingMemberRecordDb
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.sharingmemberrecord.SharingMemberRecordUpdateParsed
 import org.eclipse.tractusx.bpdm.orchestrator.repository.SharingMemberRecordRepository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
@@ -48,6 +50,19 @@ class SharingMemberRecordOperationService(
         sharingMemberRecordRepository.save(
             SharingMemberRecordDb(publicId = UUID.randomUUID(), privateId = UUID.randomUUID(), isGoldenRecordCounted = isGoldenRecordCounted)
         )
+
+    /**
+     * Sets whether the record counts as a golden record, persisting it only if that changes.
+     */
+    fun update(update: SharingMemberRecordUpdateParsed): SharingMemberRecordDb {
+        val record = update.record
+        if (record.isGoldenRecordCounted == update.isGoldenRecordCounted)
+            return record
+
+        record.isGoldenRecordCounted = update.isGoldenRecordCounted
+        record.updatedAt = DbTimestamp.now()
+        return sharingMemberRecordRepository.save(record)
+    }
 
     /**
      * Returns the requested page of sharing member records updated after the given time, oldest update first.

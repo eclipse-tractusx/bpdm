@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,22 +17,11 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.service.application.v6
+package org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error
 
-import org.eclipse.tractusx.bpdm.orchestrator.service.operation.SharingMemberRecordOperation
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordV7Dto
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordUpdateV7Request
-import org.springframework.stereotype.Service
+import java.util.UUID
 
-/**
- * The REST-API boundary for the V6 "sharing member record" operations.
- */
-@Service
-class SharingMemberRecordApplicationV6Service(
-    private val recordOperation: SharingMemberRecordOperation
-) {
-
-    fun updateRecord(request: SharingMemberRecordUpdateV7Request): SharingMemberRecordV7Dto {
-        return recordOperation.updateRecord(request)
-    }
+sealed interface SharingMemberRecordUpdateError {
+    data class RecordIdInvalid(val recordId: String) : SharingMemberRecordUpdateError
+    data class RecordNotFound(val recordId: UUID) : SharingMemberRecordUpdateError
 }

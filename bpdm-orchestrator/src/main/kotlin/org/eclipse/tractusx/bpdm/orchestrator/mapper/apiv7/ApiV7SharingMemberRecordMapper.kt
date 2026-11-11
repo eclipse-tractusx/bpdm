@@ -21,7 +21,10 @@ package org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7
 import org.eclipse.tractusx.bpdm.common.dto.PageDto
 import org.eclipse.tractusx.bpdm.common.service.toPageDto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
+import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.sharingmemberrecord.SharingMemberRecordRecord
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.SharingMemberRecordUpdateError
 import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
 
@@ -43,5 +46,26 @@ class ApiV7SharingMemberRecordMapper {
                 createdAt = record.createdAt,
                 updatedAt = record.updatedAt
             )
+        }
+
+    /**
+     * Translates the updated sharing member record into the v7 update response, identifying the record by its private
+     * id.
+     */
+    fun toUpdateResponse(record: SharingMemberRecordRecord): SharingMemberRecordV7Dto =
+        SharingMemberRecordV7Dto(
+            recordId = record.privateRecordId.toString(),
+            isGoldenRecordCounted = record.isGoldenRecordCounted,
+            createdAt = record.createdAt,
+            updatedAt = record.updatedAt
+        )
+
+    /**
+     * Translates the rejection of a sharing member record update into the exception the v7 API answers with.
+     */
+    fun toUpdateException(errors: List<SharingMemberRecordUpdateError>): RuntimeException =
+        when (val error = errors.first()) {
+            is SharingMemberRecordUpdateError.RecordIdInvalid -> BpdmRecordIdNotValid(error.recordId)
+            is SharingMemberRecordUpdateError.RecordNotFound -> BpdmRecordNotFoundException(listOf(error.recordId))
         }
 }

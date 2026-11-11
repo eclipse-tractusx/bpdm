@@ -39,6 +39,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskSte
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStateV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toTaskStep
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.sharingmemberrecord.SharingMemberRecordUpdateRaw
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordUpdateV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationType
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationValidityPeriodRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskCreateEntryRaw
@@ -183,6 +185,9 @@ class ApiV7InboundMapper {
                 )
             }
         )
+
+    fun toSharingMemberRecordUpdateRaw(request: SharingMemberRecordUpdateV7Request): SharingMemberRecordUpdateRaw =
+        SharingMemberRecordUpdateRaw(recordId = request.recordId, isGoldenRecordCounted = request.isGoldenRecordCounted)
 
     fun toBusinessPartnerRelationsRaw(businessPartnerRelations: BusinessPartnerRelationsV7Dto): BusinessPartnerRelationsRaw =
         with(businessPartnerRelations) {

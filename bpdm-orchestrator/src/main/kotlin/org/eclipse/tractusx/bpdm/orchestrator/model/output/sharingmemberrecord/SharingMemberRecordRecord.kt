@@ -23,6 +23,7 @@ import java.util.UUID
 
 data class SharingMemberRecordRecord(
     val publicRecordId: UUID,
+    val privateRecordId: UUID,
     val isGoldenRecordCounted: Boolean?,
     val createdAt: Instant,
     val updatedAt: Instant

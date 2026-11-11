@@ -162,6 +162,7 @@ class DbToOutputMapper {
     fun toRecord(record: SharingMemberRecordDb): SharingMemberRecordRecord =
         SharingMemberRecordRecord(
             publicRecordId = record.publicId,
+            privateRecordId = record.privateId,
             isGoldenRecordCounted = record.isGoldenRecordCounted,
             createdAt = record.createdAt.instant,
             updatedAt = record.updatedAt.instant
