@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,10 +17,10 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.error
+package org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error
 
-sealed class RelationsGoldenRecordTaskResolveParseError {
-    data class TaskNotFound(val taskId: String) : RelationsGoldenRecordTaskResolveParseError()
-    data class TaskAborted(val taskId: String) : RelationsGoldenRecordTaskResolveParseError()
-    data class InvalidBusinessPartnerRelations(val taskId: String, val message: String) : RelationsGoldenRecordTaskResolveParseError()
+sealed interface RelationTaskResolveError {
+    data class UpsertLimitExceeded(val limit: Int, val amount: Int) : RelationTaskResolveError
+    data class TaskNotFound(val taskId: String) : RelationTaskResolveError
+    data class SourceOrTargetBpnBlank(val taskId: String) : RelationTaskResolveError
 }

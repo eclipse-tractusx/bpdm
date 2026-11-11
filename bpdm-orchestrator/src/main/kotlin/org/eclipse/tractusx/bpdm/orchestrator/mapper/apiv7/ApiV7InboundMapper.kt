@@ -27,6 +27,9 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservat
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepResultV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskReserveRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskReserveRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskResolveRaw
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskStepResultRaw
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepResultV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskResolveRaw
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskResultStateSearchV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.GoldenRecordTaskResultStateSearchRaw
@@ -146,6 +149,18 @@ class ApiV7InboundMapper {
 
     fun toRelationTaskReserveRaw(request: TaskStepReservationV7Request): RelationTaskReserveRaw =
         RelationTaskReserveRaw(step = request.step.toTaskStep(), amount = request.amount)
+
+    fun toRelationTaskResolveRaw(request: TaskRelationsStepResultV7Request): RelationTaskResolveRaw =
+        RelationTaskResolveRaw(
+            step = request.step.toTaskStep(),
+            results = request.results.map { result ->
+                RelationTaskStepResultRaw(
+                    taskId = result.taskId,
+                    businessPartnerRelations = toBusinessPartnerRelationsRaw(result.businessPartnerRelations),
+                    errors = result.errors.map(::toRelationTaskErrorRaw)
+                )
+            }
+        )
 
     fun toRelationTaskCreateRaw(request: TaskCreateRelationsV7Request): RelationTaskCreateRaw =
         RelationTaskCreateRaw(

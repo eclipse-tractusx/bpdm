@@ -33,6 +33,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.exception.RelationsIllegalStateExc
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.RawToDbMapper
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskCreateBatchParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskReserveParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskResolveBatchParsed
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.relationtask.RelationTaskStepResultParsed
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask.RelationTaskErrorRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskMode
@@ -142,6 +144,36 @@ class RelationTaskOperationService(
         task.updatedAt = DbTimestamp(Instant.now())
 
         return taskRepository.save(task)
+    }
+
+    /**
+     * Applies each step result of the batch to its task, leaving out results for steps that were already resolved.
+     */
+    fun resolve(batch: RelationTaskResolveBatchParsed): List<RelationsGoldenRecordTaskDb> {
+        val resolvedTasks = batch.entries.mapNotNull { entry ->
+            when (entry) {
+                is RelationTaskStepResultParsed.Succeeded -> resolveToSuccess(entry.task, batch.step, entry.businessPartnerRelations)
+                is RelationTaskStepResultParsed.Failed -> resolveToError(entry.task, batch.step, entry.errors)
+            }
+        }
+
+        logResolvedTasks(resolvedTasks, batch.step)
+
+        return resolvedTasks
+    }
+
+    private fun logResolvedTasks(resolvedTasks: List<RelationsGoldenRecordTaskDb>, step: TaskStep) {
+        val tasksByResultState = resolvedTasks.groupBy { it.processingState.resultState }
+
+        tasksByResultState[RelationsGoldenRecordTaskDb.ResultState.Pending]
+            ?.groupBy { it.processingState.step }
+            ?.forEach { (nextStep, tasks) ->
+                logger.info { "Advanced ${tasks.size} relation golden record tasks from step $step to step $nextStep: ${tasks.toLogIdentifiers()}" }
+            }
+        tasksByResultState[RelationsGoldenRecordTaskDb.ResultState.Success]
+            ?.let { tasks -> logger.info { "Completed ${tasks.size} relation golden record tasks after step $step: ${tasks.toLogIdentifiers()}" } }
+        tasksByResultState[RelationsGoldenRecordTaskDb.ResultState.Error]
+            ?.let { tasks -> logger.info { "Failed ${tasks.size} relation golden record tasks in step $step: ${tasks.toLogIdentifiers()}" } }
     }
 
     /**

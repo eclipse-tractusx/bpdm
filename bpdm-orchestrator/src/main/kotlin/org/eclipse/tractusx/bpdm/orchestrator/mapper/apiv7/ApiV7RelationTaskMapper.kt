@@ -28,13 +28,16 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskProc
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsErrorV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7
+import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmInvalidBusinessPartnerException
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordIdNotValid
 import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmRecordNotFoundException
+import org.eclipse.tractusx.bpdm.orchestrator.exception.BpdmTaskNotFoundException
 import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskProcessingStateRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask.RelationTaskReservationRecord
 import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskReserveError
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskResolveError
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepReservationV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.model.output.task.ResultState
@@ -44,6 +47,8 @@ import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartner
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.RelationType
 import org.springframework.stereotype.Component
 import java.util.UUID
+
+private const val SOURCE_OR_TARGET_BPN_BLANK_MESSAGE = "Business partner source and target BPNs must not be blank"
 
 /**
  * Translates relation task Output models and rejections into the v7 API.
@@ -86,6 +91,21 @@ class ApiV7RelationTaskMapper {
         }
 
     /**
+     * Translates the rejection of a batch of relation task step results into the exception the v7 API answers with.
+     */
+    fun toResolveException(errors: List<RelationTaskResolveError>): RuntimeException =
+        when (val error = errors.minBy(::toPrecedence)) {
+            is RelationTaskResolveError.UpsertLimitExceeded ->
+                BpdmUpsertLimitException(error.amount, error.limit)
+
+            is RelationTaskResolveError.SourceOrTargetBpnBlank ->
+                BpdmInvalidBusinessPartnerException(SOURCE_OR_TARGET_BPN_BLANK_MESSAGE)
+
+            is RelationTaskResolveError.TaskNotFound ->
+                BpdmTaskNotFoundException(error.taskId)
+        }
+
+    /**
      * Translates the rejection of a relation task creation into the exception the v7 API answers with.
      */
     fun toCreateException(errors: List<RelationTaskCreateError>): RuntimeException =
@@ -100,6 +120,13 @@ class ApiV7RelationTaskMapper {
                 BpdmRecordNotFoundException(
                     errors.filterIsInstance<RelationTaskCreateError.RecordNotFound>().map { UUID.fromString(it.recordId) }
                 )
+        }
+
+    private fun toPrecedence(error: RelationTaskResolveError): Int =
+        when (error) {
+            is RelationTaskResolveError.UpsertLimitExceeded -> 0
+            is RelationTaskResolveError.SourceOrTargetBpnBlank -> 1
+            is RelationTaskResolveError.TaskNotFound -> 2
         }
 
     private fun toPrecedence(error: RelationTaskCreateError): Int =

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,11 +17,18 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.request
+package org.eclipse.tractusx.bpdm.orchestrator.model.raw.relationtask
 
+import org.eclipse.tractusx.bpdm.orchestrator.model.raw.relation.BusinessPartnerRelationsRaw
 import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
 
-data class RelationsGoldenRecordTaskResolveRequest(
+data class RelationTaskResolveRaw(
     val step: TaskStep,
-    val results: List<org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepResultEntryV7Dto>
+    val results: List<RelationTaskStepResultRaw>
+)
+
+data class RelationTaskStepResultRaw(
+    val taskId: String,
+    val businessPartnerRelations: BusinessPartnerRelationsRaw,
+    val errors: List<RelationTaskErrorRaw>
 )

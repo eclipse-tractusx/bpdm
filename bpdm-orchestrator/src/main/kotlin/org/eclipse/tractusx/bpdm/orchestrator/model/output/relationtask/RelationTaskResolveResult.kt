@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -17,14 +17,14 @@
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
 
-package org.eclipse.tractusx.bpdm.orchestrator.model.parsed
+package org.eclipse.tractusx.bpdm.orchestrator.model.output.relationtask
 
-import org.eclipse.tractusx.bpdm.orchestrator.entity.RelationsGoldenRecordTaskDb
-import org.eclipse.tractusx.bpdm.orchestrator.model.raw.task.TaskStep
-import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepResultEntryV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.model.parsed.error.RelationTaskResolveError
 
-data class RelationsGoldenRecordTaskResolveParsed(
-    val step: TaskStep,
-    val task: RelationsGoldenRecordTaskDb,
-    val resultEntry: TaskRelationsStepResultEntryV7Dto
-)
+/**
+ * Result of resolving relation task step results: either resolved or every reason the batch was rejected.
+ */
+sealed interface RelationTaskResolveResult {
+    data object Resolved : RelationTaskResolveResult
+    data class Rejected(val errors: List<RelationTaskResolveError>) : RelationTaskResolveResult
+}
