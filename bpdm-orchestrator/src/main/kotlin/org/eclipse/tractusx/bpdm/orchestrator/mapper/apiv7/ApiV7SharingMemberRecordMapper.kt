@@ -29,7 +29,7 @@ import org.springframework.data.domain.Page
 import org.springframework.stereotype.Component
 
 /**
- * Translates sharing member record Output models into the v7 API.
+ * Translates sharing member record Output models and rejections into the v7 API.
  */
 @Component
 class ApiV7SharingMemberRecordMapper {

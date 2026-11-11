@@ -157,7 +157,7 @@ class DbToOutputMapper {
         )
 
     /**
-     * Translates the sharing member record into its view identified by the public id.
+     * Translates the sharing member record into its Output view.
      */
     fun toRecord(record: SharingMemberRecordDb): SharingMemberRecordRecord =
         SharingMemberRecordRecord(

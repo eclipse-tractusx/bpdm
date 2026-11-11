@@ -26,6 +26,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.Sharing
 import org.junit.jupiter.api.Test
 import org.springframework.web.reactive.function.client.WebClientResponseException
 import java.time.Instant
+import java.util.UUID
 
 class SharingMemberRecordUpdateV7IT: UnscheduledOrchestratorTestBaseV7() {
 
@@ -108,7 +109,8 @@ class SharingMemberRecordUpdateV7IT: UnscheduledOrchestratorTestBaseV7() {
     }
 
     /**
-     * WHEN user requests not existing record to be updated
+     * GIVEN existing sharing member record
+     * WHEN user requests a record with a different id to be updated
      * THEN user sees 400 BAD REQUEST error response
      */
     @Test
@@ -117,7 +119,20 @@ class SharingMemberRecordUpdateV7IT: UnscheduledOrchestratorTestBaseV7() {
         testDataClient.createBusinessPartnerTask(testName)
 
         //WHEN
-        val updateRequest: () -> Unit =  { orchestratorClient.sharingMemberRecords.update(SharingMemberRecordUpdateV7Request("NOT EXISTING", true)) }
+        val updateRequest: () -> Unit =  { orchestratorClient.sharingMemberRecords.update(SharingMemberRecordUpdateV7Request(UUID.randomUUID().toString(), true)) }
+
+        //THEN
+        Assertions.assertThatThrownBy(updateRequest).isInstanceOf(WebClientResponseException.BadRequest::class.java)
+    }
+
+    /**
+     * WHEN user requests a record with a malformed id to be updated
+     * THEN user sees 400 BAD REQUEST error response
+     */
+    @Test
+    fun `try updating sharing member record with malformed id`(){
+        //WHEN
+        val updateRequest: () -> Unit =  { orchestratorClient.sharingMemberRecords.update(SharingMemberRecordUpdateV7Request("NOT A UUID", true)) }
 
         //THEN
         Assertions.assertThatThrownBy(updateRequest).isInstanceOf(WebClientResponseException.BadRequest::class.java)

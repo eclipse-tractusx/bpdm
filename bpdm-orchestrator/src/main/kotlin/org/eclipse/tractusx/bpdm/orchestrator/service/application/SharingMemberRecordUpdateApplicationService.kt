@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 /**
- * Updates whether a sharing member record counts towards the golden records of its sharing member.
+ * Updates whether a sharing member record counts as a golden record.
  */
 @Service
 class SharingMemberRecordUpdateApplicationService(
