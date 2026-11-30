@@ -3339,13 +3339,18 @@
         "properties" : {
           "value" : {
             "type" : "string",
-            "description" : "The value of the identifier like \"0847976000005\"."
+            "description" : "The value of the identifier like \"0847976000005\".",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "type" : {
             "type" : "string",
-            "description" : "The type of the identifier."
+            "description" : "The type of the identifier.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "type", "value" ]
       },
       "AddressIdentifierV7Dto" : {
         "type" : "object",
@@ -3373,13 +3378,16 @@
         "properties" : {
           "value" : {
             "type" : "string",
-            "description" : "The value of the identifier like \"0847976000005\"."
+            "description" : "The value of the identifier like \"0847976000005\".",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "type" : {
             "$ref" : "#/components/schemas/TypeKeyNameVerboseDtoString",
             "description" : "The type of the identifier."
           }
-        }
+        },
+        "required" : [ "type", "value" ]
       },
       "AddressIdentifierVerboseV7Dto" : {
         "type" : "object",
@@ -3405,7 +3413,9 @@
         "properties" : {
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses."
+            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -3419,7 +3429,9 @@
             "description" : "The list of identifiers of the address.",
             "items" : {
               "$ref" : "#/components/schemas/AddressIdentifierV6Dto"
-            }
+            },
+            "maxItems" : 100,
+            "minItems" : 0
           },
           "physicalPostalAddress" : {
             "$ref" : "#/components/schemas/PhysicalPostalAddressV6Dto",
@@ -3446,11 +3458,9 @@
           },
           "index" : {
             "type" : [ "string", "null" ]
-          },
-          "requestKey" : {
-            "type" : "string"
           }
-        }
+        },
+        "required" : [ "bpnParent", "confidenceCriteria", "physicalPostalAddress" ]
       },
       "AddressPartnerCreateV6ResponseWrapper" : {
         "type" : "object",
@@ -3469,7 +3479,8 @@
               "$ref" : "#/components/schemas/ErrorInfoV6AddressCreateErrorV6"
             }
           }
-        }
+        },
+        "required" : [ "entities", "errors" ]
       },
       "AddressPartnerCreateV7Request" : {
         "type" : "object",
@@ -3566,11 +3577,14 @@
         "properties" : {
           "bpna" : {
             "type" : "string",
-            "description" : "A BPNA represents and uniquely identifies an address, which can be the legal address of a legal entity, and/or the main address of a site, or any additional address of a legal entity or site (such as different gates). It is important to note that only the BPNL must be used to uniquely identify a legal entity. Even in the case that the BPNA represents the legal address of the legal entity, it shall not be used to uniquely identify the legal entity."
+            "description" : "A BPNA represents and uniquely identifies an address, which can be the legal address of a legal entity, and/or the main address of a site, or any additional address of a legal entity or site (such as different gates). It is important to note that only the BPNL must be used to uniquely identify a legal entity. Even in the case that the BPNA represents the legal address of the legal entity, it shall not be used to uniquely identify the legal entity.",
+            "pattern" : "^BPNA[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses."
+            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -3600,11 +3614,13 @@
           },
           "bpnLegalEntity" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNL of the legal entity owning the address."
+            "description" : "The BPNL of the legal entity owning the address.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "bpnSite" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNS of the site the address belongs to."
+            "description" : "The BPNS of the site the address belongs to.",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "createdAt" : {
             "type" : "string",
@@ -3631,7 +3647,8 @@
           "index" : {
             "type" : [ "string", "null" ]
           }
-        }
+        },
+        "required" : [ "bpna", "confidenceCriteria", "createdAt", "identifiers", "isCatenaXMemberData", "physicalPostalAddress", "states", "updatedAt" ]
       },
       "AddressPartnerCreateVerboseV7Dto" : {
         "type" : "object",
@@ -3742,7 +3759,9 @@
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses."
+            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -3756,7 +3775,9 @@
             "description" : "The list of identifiers of the address.",
             "items" : {
               "$ref" : "#/components/schemas/AddressIdentifierV6Dto"
-            }
+            },
+            "maxItems" : 100,
+            "minItems" : 0
           },
           "physicalPostalAddress" : {
             "$ref" : "#/components/schemas/PhysicalPostalAddressV6Dto",
@@ -3777,11 +3798,9 @@
             "type" : [ "string", "null" ],
             "format" : "date-time",
             "description" : "The date when the data record has been last updated."
-          },
-          "requestKey" : {
-            "type" : "string"
           }
-        }
+        },
+        "required" : [ "bpna", "confidenceCriteria", "physicalPostalAddress" ]
       },
       "AddressPartnerUpdateV6ResponseWrapper" : {
         "type" : "object",
@@ -3800,7 +3819,8 @@
               "$ref" : "#/components/schemas/ErrorInfoV6AddressUpdateErrorV6"
             }
           }
-        }
+        },
+        "required" : [ "entities", "errors" ]
       },
       "AddressPartnerUpdateV7Request" : {
         "type" : "object",
@@ -4097,7 +4117,8 @@
             "description" : "One of the state types: active, inactive.",
             "enum" : [ "ACTIVE", "INACTIVE" ]
           }
-        }
+        },
+        "required" : [ "type" ]
       },
       "AddressStateV7Dto" : {
         "type" : "object",
@@ -4141,7 +4162,7 @@
             "description" : "One of the state types: active, inactive."
           }
         },
-        "required" : [ "validFrom", "validTo" ]
+        "required" : [ "type", "validFrom", "validTo" ]
       },
       "AddressStateVerboseV7Dto" : {
         "type" : "object",
@@ -4189,19 +4210,28 @@
           },
           "country" : {
             "type" : "string",
-            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1."
+            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1.",
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "administrativeAreaLevel1" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country."
+            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code."
+            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
             "type" : "string",
-            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality."
+            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceType" : {
             "type" : "string",
@@ -4210,11 +4240,15 @@
           },
           "deliveryServiceQualifier" : {
             "type" : [ "string", "null" ],
-            "description" : "The qualifier uniquely identifying the delivery service endpoint of the alternative postal address in conjunction with the delivery service number. In some countries for example, entering a P.O. box number, postal code and city is not sufficient to uniquely identify a P.O. box, because the same P.O. box number is assigned multiple times in some cities."
+            "description" : "The qualifier uniquely identifying the delivery service endpoint of the alternative postal address in conjunction with the delivery service number. In some countries for example, entering a P.O. box number, postal code and city is not sufficient to uniquely identify a P.O. box, because the same P.O. box number is assigned multiple times in some cities.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceNumber" : {
             "type" : "string",
-            "description" : "The number indicating the delivery service endpoint of the alternative postal address to which the delivery is to be delivered, such as a P.O. box number or a private bag number."
+            "description" : "The number indicating the delivery service endpoint of the alternative postal address to which the delivery is to be delivered, such as a P.O. box number or a private bag number.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         },
         "required" : [ "city", "country", "deliveryServiceNumber", "deliveryServiceType" ]
@@ -4289,11 +4323,15 @@
           },
           "postalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code."
+            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
             "type" : "string",
-            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality."
+            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceType" : {
             "type" : "string",
@@ -4302,11 +4340,15 @@
           },
           "deliveryServiceQualifier" : {
             "type" : [ "string", "null" ],
-            "description" : "The qualifier uniquely identifying the delivery service endpoint of the alternative postal address in conjunction with the delivery service number. In some countries for example, entering a P.O. box number, postal code and city is not sufficient to uniquely identify a P.O. box, because the same P.O. box number is assigned multiple times in some cities."
+            "description" : "The qualifier uniquely identifying the delivery service endpoint of the alternative postal address in conjunction with the delivery service number. In some countries for example, entering a P.O. box number, postal code and city is not sufficient to uniquely identify a P.O. box, because the same P.O. box number is assigned multiple times in some cities.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceNumber" : {
             "type" : "string",
-            "description" : "The number indicating the delivery service endpoint of the alternative postal address to which the delivery is to be delivered, such as a P.O. box number or a private bag number."
+            "description" : "The number indicating the delivery service endpoint of the alternative postal address to which the delivery is to be delivered, such as a P.O. box number or a private bag number.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "country" : {
             "$ref" : "#/components/schemas/TypeKeyNameVerboseDtoString",
@@ -4320,7 +4362,8 @@
               "type" : "null"
             } ]
           }
-        }
+        },
+        "required" : [ "city", "country", "deliveryServiceNumber", "deliveryServiceType" ]
       },
       "AlternativePostalAddressVerboseV7Dto" : {
         "type" : "object",
@@ -4383,12 +4426,16 @@
         "description" : "Mapping of Business Partner Number to identifier value",
         "properties" : {
           "idValue" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "bpn" : {
-            "type" : "string"
+            "type" : "string",
+            "pattern" : "^BPN[LSA][0-9A-Z]{12}$"
           }
-        }
+        },
+        "required" : [ "bpn", "idValue" ]
       },
       "BpnIdentifierMappingV7Dto" : {
         "type" : "object",
@@ -4412,12 +4459,16 @@
         "description" : "Mapping of Business Partner Number to requested-identifier value",
         "properties" : {
           "requestedIdentifier" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "bpn" : {
-            "type" : "string"
+            "type" : "string",
+            "pattern" : "^BPN[LSA][0-9A-Z]{12}$"
           }
-        }
+        },
+        "required" : [ "bpn", "requestedIdentifier" ]
       },
       "BpnRequestIdentifierMappingV7Dto" : {
         "type" : "object",
@@ -4445,9 +4496,11 @@
             "items" : {
               "type" : "string"
             },
+            "maxItems" : 100,
             "uniqueItems" : true
           }
-        }
+        },
+        "required" : [ "requestedIdentifiers" ]
       },
       "BpnRequestIdentifierSearchV7Request" : {
         "type" : "object",
@@ -4827,7 +4880,8 @@
         "properties" : {
           "bpn" : {
             "type" : "string",
-            "description" : "The business partner number for which the changelog entry was created. Can be either a BPNL, BPNS or BPNA."
+            "description" : "The business partner number for which the changelog entry was created. Can be either a BPNL, BPNS or BPNA.",
+            "pattern" : "^BPN[LSA][0-9A-Z]{12}$"
           },
           "businessPartnerType" : {
             "type" : "string",
@@ -4845,7 +4899,8 @@
             "description" : "One of the actions for which the changelog entry was created: create, update.",
             "enum" : [ "CREATE", "UPDATE" ]
           }
-        }
+        },
+        "required" : [ "bpn", "businessPartnerType", "changelogType", "timestamp" ]
       },
       "ChangelogEntryVerboseV7Dto" : {
         "type" : "object",
@@ -4891,6 +4946,7 @@
             "items" : {
               "type" : "string"
             },
+            "maxItems" : 100,
             "uniqueItems" : true
           },
           "businessPartnerTypes" : {
@@ -4960,7 +5016,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "checkedByExternalDataSource", "confidenceLevel", "lastConfidenceCheckAt", "nextConfidenceCheckAt", "numberOfSharingMembers", "sharedByOwner" ]
       },
       "ConfidenceCriteriaV7Dto" : {
         "type" : "object",
@@ -4997,17 +5054,25 @@
         "properties" : {
           "countryCode" : {
             "type" : "string",
-            "description" : "Country code from the maintained country catalogue"
+            "description" : "Country code from the maintained country catalogue",
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "code" : {
             "type" : "string",
-            "description" : "The country subdivision code according to ISO 3166-2"
+            "description" : "The country subdivision code according to ISO 3166-2",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : "string",
-            "description" : "The name of the country subdivision according to ISO 3166-2"
+            "description" : "The name of the country subdivision according to ISO 3166-2",
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "code", "countryCode", "name" ]
       },
       "CountrySubdivisionV7Dto" : {
         "type" : "object",
@@ -5041,15 +5106,23 @@
         "description" : "Describes a country accepted by the Pool",
         "properties" : {
           "countryCode" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "name" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "description" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "countryCode", "name" ]
       },
       "CountryV7Dto" : {
         "type" : "object",
@@ -5084,7 +5157,8 @@
               "$ref" : "#/components/schemas/CxMembershipV6Dto"
             }
           }
-        }
+        },
+        "required" : [ "memberships" ]
       },
       "CxMembershipV6Dto" : {
         "type" : "object",
@@ -5096,7 +5170,8 @@
           "isCatenaXMember" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "bpnL", "isCatenaXMember" ]
       },
       "DataSpaceParticipantUpdateV7Request" : {
         "type" : "object",
@@ -5140,6 +5215,7 @@
             "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "errorCode", "message" ],
         "title" : "ErrorInfoV6"
       },
       "ErrorInfoV6AddressUpdateErrorV6" : {
@@ -5160,6 +5236,7 @@
             "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "errorCode", "message" ],
         "title" : "ErrorInfoV6"
       },
       "ErrorInfoV6LegalEntityCreateErrorV6" : {
@@ -5180,6 +5257,7 @@
             "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "errorCode", "message" ],
         "title" : "ErrorInfoV6"
       },
       "ErrorInfoV6LegalEntityUpdateErrorV6" : {
@@ -5200,6 +5278,7 @@
             "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "errorCode", "message" ],
         "title" : "ErrorInfoV6"
       },
       "ErrorInfoV6SiteCreateErrorV6" : {
@@ -5220,6 +5299,7 @@
             "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "errorCode", "message" ],
         "title" : "ErrorInfoV6"
       },
       "ErrorInfoV6SiteUpdateErrorV6" : {
@@ -5240,6 +5320,7 @@
             "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "errorCode", "message" ],
         "title" : "ErrorInfoV6"
       },
       "ErrorInfoV7AddressCreateErrorV7" : {
@@ -5363,15 +5444,22 @@
         "properties" : {
           "fieldPath" : {
             "type" : "string",
-            "description" : "Path to the field"
+            "description" : "Path to the field",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "schemaName" : {
             "type" : [ "string", "null" ],
-            "description" : "Schema name of the entity the field belongs to"
+            "description" : "Schema name of the entity the field belongs to",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "country" : {
             "type" : "string",
-            "description" : "Maintained country code for which the rule is valid"
+            "description" : "Maintained country code for which the rule is valid",
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "qualityLevel" : {
             "type" : "string",
@@ -5379,7 +5467,8 @@
             "description" : "Quality level of the field",
             "enum" : [ "MANDATORY", "OPTIONAL", "FORBIDDEN" ]
           }
-        }
+        },
+        "required" : [ "country", "fieldPath", "qualityLevel", "schemaName" ]
       },
       "FieldQualityRuleV7Dto" : {
         "type" : "object",
@@ -5440,13 +5529,17 @@
         "properties" : {
           "country" : {
             "type" : [ "string", "null" ],
-            "description" : "2-digit country code for which this identifier is valid; null for universal identifiers."
+            "description" : "2-digit country code for which this identifier is valid; null for universal identifiers.",
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "mandatory" : {
             "type" : "boolean",
             "description" : "True if identifier is mandatory in this country."
           }
-        }
+        },
+        "required" : [ "mandatory" ]
       },
       "IdentifierTypeDetailV7Dto" : {
         "type" : "object",
@@ -5473,7 +5566,9 @@
         "properties" : {
           "technicalKey" : {
             "type" : "string",
-            "description" : "The technical identifier (unique in combination with businessPartnerType)."
+            "description" : "The technical identifier (unique in combination with businessPartnerType).",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "businessPartnerType" : {
             "type" : "string",
@@ -5483,19 +5578,27 @@
           },
           "name" : {
             "type" : "string",
-            "description" : "The name of the identifier type."
+            "description" : "The name of the identifier type.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "abbreviation" : {
             "type" : [ "string", "null" ],
-            "description" : "The local short form of the identifier type used in particular country."
+            "description" : "The local short form of the identifier type used in particular country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "transliteratedName" : {
             "type" : [ "string", "null" ],
-            "description" : "The transliterated (Latinized) form of the name."
+            "description" : "The transliterated (Latinized) form of the name.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "transliteratedAbbreviation" : {
             "type" : [ "string", "null" ],
-            "description" : "The transliterated (Latinized) form of the abbreviation."
+            "description" : "The transliterated (Latinized) form of the abbreviation.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "details" : {
             "type" : "array",
@@ -5504,7 +5607,8 @@
               "$ref" : "#/components/schemas/IdentifierTypeDetailV6Dto"
             }
           }
-        }
+        },
+        "required" : [ "businessPartnerType", "name", "technicalKey" ]
       },
       "IdentifierTypeV7Dto" : {
         "type" : "object",
@@ -5588,9 +5692,11 @@
             "type" : "array",
             "items" : {
               "type" : "string"
-            }
+            },
+            "maxItems" : 100
           }
-        }
+        },
+        "required" : [ "businessPartnerType", "idType", "idValues" ]
       },
       "IdentifiersSearchV7Request" : {
         "type" : "object",
@@ -5621,17 +5727,24 @@
         "properties" : {
           "value" : {
             "type" : "string",
-            "description" : "The value of the identifier like \"DE123465789\"."
+            "description" : "The value of the identifier like \"DE123465789\".",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "type" : {
             "type" : "string",
-            "description" : "The type of the identifier."
+            "description" : "The type of the identifier.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "issuingBody" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Handelsregister."
+            "description" : "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Handelsregister.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "type", "value" ]
       },
       "LegalEntityIdentifierV7Dto" : {
         "type" : "object",
@@ -5665,17 +5778,22 @@
         "properties" : {
           "value" : {
             "type" : "string",
-            "description" : "The value of the identifier like \"DE123465789\"."
+            "description" : "The value of the identifier like \"DE123465789\".",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "issuingBody" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Handelsregister."
+            "description" : "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Handelsregister.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "type" : {
             "$ref" : "#/components/schemas/TypeKeyNameVerboseDtoString",
             "description" : "The type of the identifier."
           }
-        }
+        },
+        "required" : [ "type", "value" ]
       },
       "LegalEntityIdentifierVerboseV7Dto" : {
         "type" : "object",
@@ -5707,22 +5825,30 @@
         "properties" : {
           "legalName" : {
             "type" : "string",
-            "description" : "The name of the legal entity according to official registers."
+            "description" : "The name of the legal entity according to official registers.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalShortName" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal entity."
+            "description" : "The abbreviated name of the legal entity.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalForm" : {
             "type" : [ "string", "null" ],
-            "description" : "The legal form of the legal entity."
+            "description" : "The legal form of the legal entity.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "identifiers" : {
             "type" : "array",
             "description" : "The list of identifiers of the legal entity.",
             "items" : {
               "$ref" : "#/components/schemas/LegalEntityIdentifierV6Dto"
-            }
+            },
+            "maxItems" : 100,
+            "minItems" : 0
           },
           "states" : {
             "type" : "array",
@@ -5734,7 +5860,7 @@
           "confidenceCriteria" : {
             "$ref" : "#/components/schemas/ConfidenceCriteriaV6Dto"
           },
-          "catenaXMemberData" : {
+          "isCatenaXMemberData" : {
             "type" : "boolean",
             "description" : "Indicates whether the legal entity is owned and thus provided by a Catena-X Member."
           },
@@ -5745,11 +5871,9 @@
           "index" : {
             "type" : [ "string", "null" ],
             "description" : "User defined index to conveniently match this entry to the corresponding entry in the response."
-          },
-          "requestKey" : {
-            "type" : "string"
           }
-        }
+        },
+        "required" : [ "confidenceCriteria", "isCatenaXMemberData", "legalAddress", "legalName" ]
       },
       "LegalEntityPartnerCreateV6ResponseWrapper" : {
         "type" : "object",
@@ -5768,7 +5892,8 @@
               "$ref" : "#/components/schemas/ErrorInfoV6LegalEntityCreateErrorV6"
             }
           }
-        }
+        },
+        "required" : [ "entities", "errors" ]
       },
       "LegalEntityPartnerCreateV7Request" : {
         "type" : "object",
@@ -5874,15 +5999,20 @@
         "properties" : {
           "bpnl" : {
             "type" : "string",
-            "description" : "A BPNL represents and uniquely identifies a legal entity, which is defined by its legal name (including legal form, if registered), legal address and tax number."
+            "description" : "A BPNL represents and uniquely identifies a legal entity, which is defined by its legal name (including legal form, if registered), legal address and tax number.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "legalName" : {
             "type" : "string",
-            "description" : "The name of the legal entity according to official registers."
+            "description" : "The name of the legal entity according to official registers.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalShortName" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal entity."
+            "description" : "The abbreviated name of the legal entity.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "identifiers" : {
             "type" : "array",
@@ -5943,7 +6073,8 @@
             "type" : [ "string", "null" ],
             "description" : "User defined index to conveniently match this entry to the corresponding entry in the response."
           }
-        }
+        },
+        "required" : [ "bpnl", "confidenceCriteria", "createdAt", "currentness", "identifiers", "isCatenaXMemberData", "legalAddress", "legalName", "relations", "states", "updatedAt" ]
       },
       "LegalEntityPartnerCreateVerboseV7Dto" : {
         "type" : "object",
@@ -6054,22 +6185,30 @@
           },
           "legalName" : {
             "type" : "string",
-            "description" : "The name of the legal entity according to official registers."
+            "description" : "The name of the legal entity according to official registers.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalShortName" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal entity."
+            "description" : "The abbreviated name of the legal entity.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalForm" : {
             "type" : [ "string", "null" ],
-            "description" : "The legal form of the legal entity."
+            "description" : "The legal form of the legal entity.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "identifiers" : {
             "type" : "array",
             "description" : "The list of identifiers of the legal entity.",
             "items" : {
               "$ref" : "#/components/schemas/LegalEntityIdentifierV6Dto"
-            }
+            },
+            "maxItems" : 100,
+            "minItems" : 0
           },
           "states" : {
             "type" : "array",
@@ -6081,18 +6220,16 @@
           "confidenceCriteria" : {
             "$ref" : "#/components/schemas/ConfidenceCriteriaV6Dto"
           },
-          "catenaXMemberData" : {
+          "isCatenaXMemberData" : {
             "type" : "boolean",
             "description" : "Indicates whether the legal entity is owned and thus provided by a Catena-X Member."
           },
           "legalAddress" : {
             "$ref" : "#/components/schemas/LogisticAddressV6Dto",
             "description" : "The official, legal correspondence address to be provided to government and tax authorities and used in all legal or court documents."
-          },
-          "requestKey" : {
-            "type" : "string"
           }
-        }
+        },
+        "required" : [ "bpnl", "confidenceCriteria", "isCatenaXMemberData", "legalAddress", "legalName" ]
       },
       "LegalEntityPartnerUpdateV6ResponseWrapper" : {
         "type" : "object",
@@ -6111,7 +6248,8 @@
               "$ref" : "#/components/schemas/ErrorInfoV6LegalEntityUpdateErrorV6"
             }
           }
-        }
+        },
+        "required" : [ "entities", "errors" ]
       },
       "LegalEntityPartnerUpdateV7Request" : {
         "type" : "object",
@@ -6308,7 +6446,8 @@
             "description" : "One of the state types: active, inactive.",
             "enum" : [ "ACTIVE", "INACTIVE" ]
           }
-        }
+        },
+        "required" : [ "type" ]
       },
       "LegalEntityStateV7Dto" : {
         "type" : "object",
@@ -6352,7 +6491,7 @@
             "description" : "One of the state types: active, inactive."
           }
         },
-        "required" : [ "validFrom", "validTo" ]
+        "required" : [ "type", "validFrom", "validTo" ]
       },
       "LegalEntityStateVerboseV7Dto" : {
         "type" : "object",
@@ -6382,15 +6521,20 @@
         "properties" : {
           "bpnl" : {
             "type" : "string",
-            "description" : "A BPNL represents and uniquely identifies a legal entity, which is defined by its legal name (including legal form, if registered), legal address and tax number."
+            "description" : "A BPNL represents and uniquely identifies a legal entity, which is defined by its legal name (including legal form, if registered), legal address and tax number.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "legalName" : {
             "type" : "string",
-            "description" : "The name of the legal entity according to official registers."
+            "description" : "The name of the legal entity according to official registers.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalShortName" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal entity."
+            "description" : "The abbreviated name of the legal entity.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "identifiers" : {
             "type" : "array",
@@ -6447,7 +6591,8 @@
             "$ref" : "#/components/schemas/LogisticAddressVerboseV6Dto",
             "description" : "The official, legal correspondence address to be provided to government and tax authorities and used in all legal or court documents."
           }
-        }
+        },
+        "required" : [ "bpnl", "confidenceCriteria", "createdAt", "currentness", "identifiers", "isCatenaXMemberData", "legalAddress", "legalName", "relations", "states", "updatedAt" ]
       },
       "LegalEntityWithLegalAddressVerboseV7Dto" : {
         "type" : "object",
@@ -6550,35 +6695,53 @@
         "properties" : {
           "technicalKey" : {
             "type" : "string",
-            "description" : "The technical identifier of the legal form according to ISO 20275."
+            "description" : "The technical identifier of the legal form according to ISO 20275.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : "string",
-            "description" : "The name of legal form according to ISO 20275."
+            "description" : "The name of legal form according to ISO 20275.",
+            "maxLength" : 4000,
+            "minLength" : 0
           },
           "transliteratedName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 4000,
+            "minLength" : 0
           },
           "abbreviation" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal form, such as AG for German Aktiengesellschaft."
+            "description" : "The abbreviated name of the legal form, such as AG for German Aktiengesellschaft.",
+            "maxLength" : 1000,
+            "minLength" : 0
           },
           "country" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "language" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 10,
+            "minLength" : 0
           },
           "administrativeAreaLevel1" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "transliteratedAbbreviations" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
           },
-          "active" : {
+          "isActive" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "isActive", "name", "technicalKey" ]
       },
       "LegalFormV6Request" : {
         "type" : "object",
@@ -6586,33 +6749,52 @@
         "description" : "New legal form record to be referenced by business partners",
         "properties" : {
           "technicalKey" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
           },
           "transliteratedName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 4000,
+            "minLength" : 0
           },
           "abbreviation" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
           },
           "transliteratedAbbreviations" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
           },
           "country" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "language" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 10,
+            "minLength" : 0
           },
           "administrativeAreaLevel1" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
-          "active" : {
-            "type" : "boolean"
+          "isActive" : {
+            "type" : "boolean",
+            "description" : "Whether this legal form is considered as active according to GLEIF"
           }
-        }
+        },
+        "required" : [ "isActive", "name", "technicalKey" ]
       },
       "LegalFormV7Dto" : {
         "type" : "object",
@@ -6843,7 +7025,9 @@
         "properties" : {
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses."
+            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -6857,7 +7041,9 @@
             "description" : "The list of identifiers of the address.",
             "items" : {
               "$ref" : "#/components/schemas/AddressIdentifierV6Dto"
-            }
+            },
+            "maxItems" : 100,
+            "minItems" : 0
           },
           "physicalPostalAddress" : {
             "$ref" : "#/components/schemas/PhysicalPostalAddressV6Dto",
@@ -6879,7 +7065,8 @@
             "format" : "date-time",
             "description" : "The date when the data record has been last updated."
           }
-        }
+        },
+        "required" : [ "confidenceCriteria", "physicalPostalAddress" ]
       },
       "LogisticAddressV7Dto" : {
         "type" : "object",
@@ -6937,11 +7124,14 @@
         "properties" : {
           "bpna" : {
             "type" : "string",
-            "description" : "A BPNA represents and uniquely identifies an address, which can be the legal address of a legal entity, and/or the main address of a site, or any additional address of a legal entity or site (such as different gates). It is important to note that only the BPNL must be used to uniquely identify a legal entity. Even in the case that the BPNA represents the legal address of the legal entity, it shall not be used to uniquely identify the legal entity."
+            "description" : "A BPNA represents and uniquely identifies an address, which can be the legal address of a legal entity, and/or the main address of a site, or any additional address of a legal entity or site (such as different gates). It is important to note that only the BPNL must be used to uniquely identify a legal entity. Even in the case that the BPNA represents the legal address of the legal entity, it shall not be used to uniquely identify the legal entity.",
+            "pattern" : "^BPNA[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses."
+            "description" : "The name of the address. This is not according to official registers but according to the name the sharing member chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -6971,11 +7161,13 @@
           },
           "bpnLegalEntity" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNL of the legal entity owning the address."
+            "description" : "The BPNL of the legal entity owning the address.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "bpnSite" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNS of the site the address belongs to."
+            "description" : "The BPNS of the site the address belongs to.",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "createdAt" : {
             "type" : "string",
@@ -6999,7 +7191,8 @@
             "type" : "boolean",
             "description" : "Indicates whether the address is owned and thus provided by a Catena-X Member."
           }
-        }
+        },
+        "required" : [ "bpna", "confidenceCriteria", "createdAt", "identifiers", "isCatenaXMemberData", "physicalPostalAddress", "states", "updatedAt" ]
       },
       "LogisticAddressVerboseV7Dto" : {
         "type" : "object",
@@ -7865,31 +8058,46 @@
           },
           "country" : {
             "type" : "string",
-            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1."
+            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1.",
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "administrativeAreaLevel1" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country."
+            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel2" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the locally regulated secondary country subdivision of the physical postal address, such as county within a country."
+            "description" : "The name of the locally regulated secondary country subdivision of the physical postal address, such as county within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel3" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the locally regulated tertiary country subdivision of the physical address, such as townships within a country."
+            "description" : "The name of the locally regulated tertiary country subdivision of the physical address, such as townships within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code."
+            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
             "type" : "string",
-            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality."
+            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "district" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the district of the physical postal address which divides the city in several smaller areas."
+            "description" : "The name of the district of the physical postal address which divides the city in several smaller areas.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "street" : {
             "oneOf" : [ {
@@ -7900,29 +8108,42 @@
           },
           "companyPostalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The company postal code of the physical postal address, which is sometimes required for large companies."
+            "description" : "The company postal code of the physical postal address, which is sometimes required for large companies.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "industrialZone" : {
             "type" : [ "string", "null" ],
-            "description" : "The industrial zone of the physical postal address, designating an area for industrial development, synonym: industrial area."
+            "description" : "The industrial zone of the physical postal address, designating an area for industrial development, synonym: industrial area.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "building" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier of the building addressed by the physical postal address."
+            "description" : "The alphanumeric identifier of the building addressed by the physical postal address.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "floor" : {
             "type" : [ "string", "null" ],
-            "description" : "The number of a floor in the building addressed by the physical postal address, synonym: level."
+            "description" : "The number of a floor in the building addressed by the physical postal address, synonym: level.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "door" : {
             "type" : [ "string", "null" ],
-            "description" : "The number of a door in the building on the respective floor addressed by the physical postal address, synonyms: room, suite."
+            "description" : "The number of a door in the building on the respective floor addressed by the physical postal address, synonyms: room, suite.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "taxJurisdictionCode" : {
             "type" : [ "string", "null" ],
-            "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms."
+            "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "city", "country" ]
       },
       "PhysicalPostalAddressV7Dto" : {
         "type" : "object",
@@ -8038,23 +8259,33 @@
           },
           "administrativeAreaLevel2" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the locally regulated secondary country subdivision of the physical postal address, such as county within a country."
+            "description" : "The name of the locally regulated secondary country subdivision of the physical postal address, such as county within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel3" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the locally regulated tertiary country subdivision of the physical address, such as townships within a country."
+            "description" : "The name of the locally regulated tertiary country subdivision of the physical address, such as townships within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code."
+            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
             "type" : "string",
-            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality."
+            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "district" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the district of the physical postal address which divides the city in several smaller areas."
+            "description" : "The name of the district of the physical postal address which divides the city in several smaller areas.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "street" : {
             "oneOf" : [ {
@@ -8065,27 +8296,39 @@
           },
           "companyPostalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The company postal code of the physical postal address, which is sometimes required for large companies."
+            "description" : "The company postal code of the physical postal address, which is sometimes required for large companies.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "industrialZone" : {
             "type" : [ "string", "null" ],
-            "description" : "The industrial zone of the physical postal address, designating an area for industrial development, synonym: industrial area."
+            "description" : "The industrial zone of the physical postal address, designating an area for industrial development, synonym: industrial area.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "building" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier of the building addressed by the physical postal address."
+            "description" : "The alphanumeric identifier of the building addressed by the physical postal address.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "floor" : {
             "type" : [ "string", "null" ],
-            "description" : "The number of a floor in the building addressed by the physical postal address, synonym: level."
+            "description" : "The number of a floor in the building addressed by the physical postal address, synonym: level.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "door" : {
             "type" : [ "string", "null" ],
-            "description" : "The number of a door in the building on the respective floor addressed by the physical postal address, synonyms: room, suite."
+            "description" : "The number of a door in the building on the respective floor addressed by the physical postal address, synonyms: room, suite.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "taxJurisdictionCode" : {
             "type" : [ "string", "null" ],
-            "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms."
+            "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "country" : {
             "$ref" : "#/components/schemas/TypeKeyNameVerboseDtoString",
@@ -8099,7 +8342,8 @@
               "type" : "null"
             } ]
           }
-        }
+        },
+        "required" : [ "city", "country" ]
       },
       "PhysicalPostalAddressVerboseV7Dto" : {
         "type" : "object",
@@ -8245,17 +8489,25 @@
         "properties" : {
           "countryCode" : {
             "type" : "string",
-            "description" : "Country code from the maintained country catalogue"
+            "description" : "Country code from the maintained country catalogue",
+            "maxLength" : 2,
+            "minLength" : 0,
+            "pattern" : "^[A-Z]{2}$"
           },
           "regionCode" : {
             "type" : "string",
-            "description" : "Abbreviation or shorthand of the area"
+            "description" : "Abbreviation or shorthand of the area",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "regionName" : {
             "type" : "string",
-            "description" : "Describes the full name of the region within a country according to ISO 3166-214"
+            "description" : "Describes the full name of the region within a country according to ISO 3166-214",
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "countryCode", "regionCode", "regionName" ]
       },
       "RegionV7Dto" : {
         "type" : "object",
@@ -8313,13 +8565,16 @@
           },
           "businessPartnerSourceBpnl" : {
             "type" : "string",
-            "description" : "BPN of partner from which the relation emerges (the source)"
+            "description" : "BPN of partner from which the relation emerges (the source)",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "businessPartnerTargetBpnl" : {
             "type" : "string",
-            "description" : "BPN of partner to which this relation goes (the target)"
+            "description" : "BPN of partner to which this relation goes (the target)",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           }
-        }
+        },
+        "required" : [ "businessPartnerSourceBpnl", "businessPartnerTargetBpnl", "type" ]
       },
       "RelationVerboseV7Dto" : {
         "type" : "object",
@@ -8376,7 +8631,9 @@
         "properties" : {
           "name" : {
             "type" : "string",
-            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -8391,7 +8648,8 @@
           "bpnLParent" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "bpnLParent", "confidenceCriteria", "name", "states" ]
       },
       "SiteCreateWithLegalAddressAsMainV7Request" : {
         "type" : "object",
@@ -8447,7 +8705,9 @@
         "properties" : {
           "name" : {
             "type" : "string",
-            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -8472,11 +8732,9 @@
           },
           "index" : {
             "type" : [ "string", "null" ]
-          },
-          "requestKey" : {
-            "type" : "string"
           }
-        }
+        },
+        "required" : [ "bpnlParent", "confidenceCriteria", "mainAddress", "name" ]
       },
       "SitePartnerCreateV6ResponseWrapper" : {
         "type" : "object",
@@ -8495,7 +8753,8 @@
               "$ref" : "#/components/schemas/ErrorInfoV6SiteCreateErrorV6"
             }
           }
-        }
+        },
+        "required" : [ "entities", "errors" ]
       },
       "SitePartnerCreateV7Request" : {
         "type" : "object",
@@ -8574,11 +8833,14 @@
         "properties" : {
           "bpns" : {
             "type" : "string",
-            "description" : "A BPNS represents and uniquely identifies a site, which is where for example a production plant, a warehouse, or an office building is located."
+            "description" : "A BPNS represents and uniquely identifies a site, which is where for example a production plant, a warehouse, or an office building is located.",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : "string",
-            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -8589,7 +8851,8 @@
           },
           "bpnLegalEntity" : {
             "type" : "string",
-            "description" : "The BPNL of the legal entity owning the site."
+            "description" : "The BPNL of the legal entity owning the site.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "createdAt" : {
             "type" : "string",
@@ -8616,7 +8879,8 @@
             "type" : [ "string", "null" ],
             "description" : "User defined index to conveniently match this entry to the corresponding entry in the response."
           }
-        }
+        },
+        "required" : [ "bpnLegalEntity", "bpns", "confidenceCriteria", "createdAt", "isCatenaXMemberData", "mainAddress", "name", "states", "updatedAt" ]
       },
       "SitePartnerCreateVerboseV7Dto" : {
         "type" : "object",
@@ -8696,7 +8960,9 @@
           },
           "name" : {
             "type" : "string",
-            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -8715,11 +8981,9 @@
             "type" : [ "string", "null" ],
             "format" : "date-time",
             "description" : "The date when the data record has been last updated."
-          },
-          "requestKey" : {
-            "type" : "string"
           }
-        }
+        },
+        "required" : [ "bpns", "confidenceCriteria", "mainAddress", "name" ]
       },
       "SitePartnerUpdateV6ResponseWrapper" : {
         "type" : "object",
@@ -8738,7 +9002,8 @@
               "$ref" : "#/components/schemas/ErrorInfoV6SiteUpdateErrorV6"
             }
           }
-        }
+        },
+        "required" : [ "entities", "errors" ]
       },
       "SitePartnerUpdateV7Request" : {
         "type" : "object",
@@ -8922,7 +9187,8 @@
             "description" : "One of the state types: active, inactive.",
             "enum" : [ "ACTIVE", "INACTIVE" ]
           }
-        }
+        },
+        "required" : [ "type" ]
       },
       "SiteStateV7Dto" : {
         "type" : "object",
@@ -8966,7 +9232,7 @@
             "description" : "One of the state types: active, inactive."
           }
         },
-        "required" : [ "validFrom", "validTo" ]
+        "required" : [ "type", "validFrom", "validTo" ]
       },
       "SiteStateVerboseV7Dto" : {
         "type" : "object",
@@ -8996,11 +9262,14 @@
         "properties" : {
           "bpns" : {
             "type" : "string",
-            "description" : "A BPNS represents and uniquely identifies a site, which is where for example a production plant, a warehouse, or an office building is located."
+            "description" : "A BPNS represents and uniquely identifies a site, which is where for example a production plant, a warehouse, or an office building is located.",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : "string",
-            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -9011,7 +9280,8 @@
           },
           "bpnLegalEntity" : {
             "type" : "string",
-            "description" : "The BPNL of the legal entity owning the site."
+            "description" : "The BPNL of the legal entity owning the site.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "createdAt" : {
             "type" : "string",
@@ -9030,7 +9300,8 @@
             "type" : "boolean",
             "description" : "Indicates whether the site is owned and thus provided by a Catena-X Member."
           }
-        }
+        },
+        "required" : [ "bpnLegalEntity", "bpns", "confidenceCriteria", "createdAt", "isCatenaXMemberData", "name", "states", "updatedAt" ]
       },
       "SiteVerboseV7Dto" : {
         "type" : "object",
@@ -9099,11 +9370,14 @@
         "properties" : {
           "bpns" : {
             "type" : "string",
-            "description" : "A BPNS represents and uniquely identifies a site, which is where for example a production plant, a warehouse, or an office building is located."
+            "description" : "A BPNS represents and uniquely identifies a site, which is where for example a production plant, a warehouse, or an office building is located.",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : "string",
-            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -9114,7 +9388,8 @@
           },
           "bpnLegalEntity" : {
             "type" : "string",
-            "description" : "The BPNL of the legal entity owning the site."
+            "description" : "The BPNL of the legal entity owning the site.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "createdAt" : {
             "type" : "string",
@@ -9136,7 +9411,8 @@
           "mainAddress" : {
             "$ref" : "#/components/schemas/LogisticAddressVerboseV6Dto"
           }
-        }
+        },
+        "required" : [ "bpnLegalEntity", "bpns", "confidenceCriteria", "createdAt", "isCatenaXMemberData", "mainAddress", "name", "states", "updatedAt" ]
       },
       "SiteWithMainAddressVerboseV7Dto" : {
         "type" : "object",
@@ -9243,38 +9519,56 @@
         "properties" : {
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the street."
+            "description" : "The name of the street.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "houseNumber" : {
             "type" : [ "string", "null" ],
-            "description" : "The number representing the exact location of a building within the street."
+            "description" : "The number representing the exact location of a building within the street.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "houseNumberSupplement" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "milestone" : {
             "type" : [ "string", "null" ],
-            "description" : "The number representing the exact location of an addressed object within a street without house numbers, such as within long roads."
+            "description" : "The number representing the exact location of an addressed object within a street without house numbers, such as within long roads.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "direction" : {
             "type" : [ "string", "null" ],
-            "description" : "The cardinal direction describing where the exit to the location of the addressed object on large highways / motorways is located, such as Highway 101 South."
+            "description" : "The cardinal direction describing where the exit to the location of the addressed object on large highways / motorways is located, such as Highway 101 South.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "namePrefix" : {
             "type" : [ "string", "null" ],
-            "description" : "The street related information, which is usually printed before the official street name on an address label."
+            "description" : "The street related information, which is usually printed before the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNamePrefix" : {
             "type" : [ "string", "null" ],
-            "description" : "The additional street related information, which is usually printed before the official street name on an address label."
+            "description" : "The additional street related information, which is usually printed before the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameSuffix" : {
             "type" : [ "string", "null" ],
-            "description" : "The street related information, which is usually printed after the official street name on an address label."
+            "description" : "The street related information, which is usually printed after the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNameSuffix" : {
             "type" : [ "string", "null" ],
-            "description" : "The additional street related information, which is usually printed after the official street name on an address label."
+            "description" : "The additional street related information, which is usually printed after the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },

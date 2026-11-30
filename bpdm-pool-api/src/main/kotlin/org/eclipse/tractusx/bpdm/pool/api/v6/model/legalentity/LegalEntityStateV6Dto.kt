@@ -25,7 +25,10 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityStateD
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import java.time.LocalDateTime
 
-@Schema(description = LegalEntityStateDescription.header, deprecated = true)
+@Schema(
+    description = LegalEntityStateDescription.header, deprecated = true,
+    requiredProperties = ["type"]
+)
 data class LegalEntityStateV6Dto(
     override val validFrom: LocalDateTime?,
     override val validTo: LocalDateTime?,

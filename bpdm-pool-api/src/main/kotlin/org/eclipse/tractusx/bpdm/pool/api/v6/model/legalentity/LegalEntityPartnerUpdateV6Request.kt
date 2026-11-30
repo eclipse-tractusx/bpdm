@@ -19,13 +19,17 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.legalentity
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityDescription
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.LogisticAddressV6Dto
 
-@Schema(description = LegalEntityDescription.headerUpdateRequest, deprecated = true)
+@Schema(
+    description = LegalEntityDescription.headerUpdateRequest, deprecated = true,
+    requiredProperties = ["bpnl", "legalAddress"]
+)
 data class LegalEntityPartnerUpdateV6Request(
 
     @get:Schema(description = LegalEntityDescription.bpnl)
@@ -40,6 +44,7 @@ data class LegalEntityPartnerUpdateV6Request(
 
 ): RequestWithKey {
 
+    @JsonIgnore
     override fun getRequestKey(): String {
         return bpnl
     }

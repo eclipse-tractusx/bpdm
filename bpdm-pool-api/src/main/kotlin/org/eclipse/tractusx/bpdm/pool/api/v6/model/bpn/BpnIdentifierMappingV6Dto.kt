@@ -19,14 +19,22 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.bpn
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
+import jakarta.validation.constraints.Pattern
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(name = "BpnIdentifierMappingV6Dto", description = "Mapping of Business Partner Number to identifier value", deprecated = true)
+@Schema(
+    name = "BpnIdentifierMappingV6Dto", description = "Mapping of Business Partner Number to identifier value", deprecated = true,
+    requiredProperties = ["idValue", "bpn"]
+)
 data class BpnIdentifierMappingV6Dto(
 
     @Schema(description = "Value of the identifier")
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val idValue: String,
 
     @Schema(description = "Business Partner Number")
+    @get:Pattern(regexp = PoolConstraintsV6.BPN_PATTERN)
     val bpn: String
 )

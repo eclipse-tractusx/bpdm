@@ -21,7 +21,10 @@ package org.eclipse.tractusx.bpdm.pool.api.v6.model.participant
 
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(deprecated = true)
+@Schema(
+    deprecated = true,
+    requiredProperties = ["memberships"]
+)
 data class CxMembershipUpdateV6Request(
     val memberships: List<CxMembershipV6Dto>
 )

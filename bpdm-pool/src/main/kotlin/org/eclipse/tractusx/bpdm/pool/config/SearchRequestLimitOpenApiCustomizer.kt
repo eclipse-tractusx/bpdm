@@ -20,6 +20,9 @@
 package org.eclipse.tractusx.bpdm.pool.config
 
 import io.swagger.v3.oas.models.OpenAPI
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.bpn.BpnRequestIdentifierSearchV6Request
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.bpn.IdentifiersSearchV6Request
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.changelog.ChangelogSearchV6Request
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.bpn.BpnRequestIdentifierSearchV7Request
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.bpn.IdentifiersSearchV7Request
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.changelog.ChangelogSearchV7Request
@@ -29,7 +32,7 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1
 
 /**
- * Declares the configured search request limit as the maximum item count of the version 7 search values it bounds.
+ * Declares the configured search request limit as the maximum item count of the search values it bounds.
  */
 @Component
 class SearchRequestLimitOpenApiCustomizer(
@@ -40,6 +43,9 @@ class SearchRequestLimitOpenApiCustomizer(
         limitItems(openApi, ChangelogSearchV7Request::class, ChangelogSearchV7Request::bpns)
         limitItems(openApi, BpnRequestIdentifierSearchV7Request::class, BpnRequestIdentifierSearchV7Request::requestedIdentifiers)
         limitItems(openApi, IdentifiersSearchV7Request::class, IdentifiersSearchV7Request::idValues)
+        limitItems(openApi, ChangelogSearchV6Request::class, ChangelogSearchV6Request::bpns)
+        limitItems(openApi, BpnRequestIdentifierSearchV6Request::class, BpnRequestIdentifierSearchV6Request::requestedIdentifiers)
+        limitItems(openApi, IdentifiersSearchV6Request::class, IdentifiersSearchV6Request::idValues)
     }
 
     private fun <T : Any> limitItems(openApi: OpenAPI, schema: KClass<T>, property: KProperty1<T, *>) {

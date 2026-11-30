@@ -19,6 +19,8 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.address
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
@@ -28,7 +30,10 @@ import org.eclipse.tractusx.bpdm.common.dto.TypeKeyNameVerboseDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.RegionV6Dto
 
-@Schema(description = PostalAddressDescription.headerPhysical, deprecated = true)
+@Schema(
+    description = PostalAddressDescription.headerPhysical, deprecated = true,
+    requiredProperties = ["country", "city"]
+)
 data class PhysicalPostalAddressVerboseV6Dto(
 
     override val geographicCoordinates: GeoCoordinateDto?,
@@ -41,17 +46,28 @@ data class PhysicalPostalAddressVerboseV6Dto(
     @get:Schema(description = PostalAddressDescription.administrativeAreaLevel1)
     val administrativeAreaLevel1Verbose: RegionV6Dto?,
 
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val administrativeAreaLevel2: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val administrativeAreaLevel3: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val postalCode: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val city: String,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val district: String?,
     override val street: StreetV6Dto?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val companyPostalCode: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val industrialZone: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val building: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val floor: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val door: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val taxJurisdictionCode: String?
 
 ) : IBasePhysicalPostalAddressDto {
