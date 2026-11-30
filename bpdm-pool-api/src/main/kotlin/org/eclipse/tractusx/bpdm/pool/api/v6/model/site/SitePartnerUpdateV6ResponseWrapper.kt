@@ -25,7 +25,10 @@ import org.eclipse.tractusx.bpdm.pool.api.v6.exception.SiteUpdateErrorV6
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.error.EntitiesWithErrorsV6
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.error.ErrorInfoV6
 
-@Schema(description = CommonDescription.headerEntityWithErrorsWrapper, deprecated = true)
+@Schema(
+    description = CommonDescription.headerEntityWithErrorsWrapper, deprecated = true,
+    requiredProperties = ["entities", "errors"]
+)
 data class SitePartnerUpdateV6ResponseWrapper(
     override val entities: Collection<SitePartnerCreateVerboseV6Dto>,
     override val errors: Collection<ErrorInfoV6<SiteUpdateErrorV6>>

@@ -19,13 +19,17 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.site
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.SiteDescription
 
-@Schema(description = SiteDescription.headerCreateRequest, deprecated = true)
+@Schema(
+    description = SiteDescription.headerCreateRequest, deprecated = true,
+    requiredProperties = ["bpnlParent"]
+)
 data class SitePartnerCreateV6Request(
 
     @field:JsonUnwrapped
@@ -38,6 +42,7 @@ data class SitePartnerCreateV6Request(
     val index: String?
 
 ) : RequestWithKey {
+    @JsonIgnore
     override fun getRequestKey(): String? {
         return index
     }

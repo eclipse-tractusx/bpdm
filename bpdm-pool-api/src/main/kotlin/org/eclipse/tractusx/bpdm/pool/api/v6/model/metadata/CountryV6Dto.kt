@@ -19,14 +19,24 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
+import jakarta.validation.constraints.Pattern
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(description = "Describes a country accepted by the Pool", deprecated = true)
+@Schema(
+    description = "Describes a country accepted by the Pool", deprecated = true,
+    requiredProperties = ["countryCode", "name"]
+)
 data class CountryV6Dto(
     @Schema(description = "The country code")
+    @get:Size(max = PoolConstraintsV6.COUNTRY_CODE_MAX_LENGTH)
+    @get:Pattern(regexp = PoolConstraintsV6.COUNTRY_CODE_PATTERN)
     val countryCode: String,
     @Schema(description = "The name of the country")
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val name: String,
     @Schema(description = "Description of the assignment status when the code is not officially assigned under ISO 3166-1")
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val description: String?
 )

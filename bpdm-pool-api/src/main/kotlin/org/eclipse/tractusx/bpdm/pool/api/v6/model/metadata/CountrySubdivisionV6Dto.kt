@@ -19,17 +19,27 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
+import jakarta.validation.constraints.Pattern
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(description = "Country subdivision", deprecated = true)
+@Schema(
+    description = "Country subdivision", deprecated = true,
+    requiredProperties = ["countryCode", "code", "name"]
+)
 data class CountrySubdivisionV6Dto(
 
     @get:Schema(description = "Country code from the maintained country catalogue")
+    @get:Size(max = PoolConstraintsV6.COUNTRY_CODE_MAX_LENGTH)
+    @get:Pattern(regexp = PoolConstraintsV6.COUNTRY_CODE_PATTERN)
     val countryCode: String,
 
     @get:Schema(description = "The country subdivision code according to ISO 3166-2")
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val code: String,
 
     @get:Schema(description = "The name of the country subdivision according to ISO 3166-2")
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val name: String
 )
