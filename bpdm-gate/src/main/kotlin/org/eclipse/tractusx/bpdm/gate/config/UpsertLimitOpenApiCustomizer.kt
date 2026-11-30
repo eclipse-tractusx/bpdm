@@ -26,7 +26,7 @@ import org.springdoc.core.customizers.GlobalOpenApiCustomizer
 import org.springframework.http.MediaType
 
 /**
- * Declares the configured upsert limit as the maximum item count of the version 7 upsert request bodies.
+ * Declares the configured upsert limit as the maximum item count of the batch upsert request bodies.
  */
 class UpsertLimitOpenApiCustomizer(
     private val apiConfigProperties: ApiConfigProperties
@@ -35,9 +35,11 @@ class UpsertLimitOpenApiCustomizer(
     override fun customise(openApi: OpenAPI) {
         val limit = apiConfigProperties.upsertLimit
 
-        openApi.paths?.get("${ApiCommons.BASE_PATH_V7}/input/business-partners")?.put
-            ?.requestBody?.content?.get(MediaType.APPLICATION_JSON_VALUE)?.schema
-            ?.maxItems = limit
+        listOf(ApiCommons.BASE_PATH_V6, ApiCommons.BASE_PATH_V7).forEach { basePath ->
+            openApi.paths?.get("$basePath/input/business-partners")?.put
+                ?.requestBody?.content?.get(MediaType.APPLICATION_JSON_VALUE)?.schema
+                ?.maxItems = limit
+        }
 
         openApi.components?.schemas?.get(RelationPutV7Request::class.simpleName)
             ?.properties?.get(RelationPutV7Request::relations.name)

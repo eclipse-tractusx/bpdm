@@ -20,12 +20,18 @@
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.stats
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.PositiveOrZero
 
 @Schema(requiredProperties = ["initialTotal", "readyTotal", "pendingTotal", "successTotal", "errorTotal"])
 data class StatsSharingStatesV7Response(
+    @get:PositiveOrZero
     val initialTotal: Int,
+    @get:PositiveOrZero
     val readyTotal: Int,
+    @get:PositiveOrZero
     val pendingTotal: Int,
+    @get:PositiveOrZero
     val successTotal: Int,
+    @get:PositiveOrZero
     val errorTotal: Int
 )

@@ -20,20 +20,31 @@
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.IStreetDetailedDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.StreetDescription
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
 
 @Schema(description = StreetDescription.header)
 data class StreetV6Dto(
 
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val namePrefix: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val additionalNamePrefix: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val name: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val nameSuffix: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val additionalNameSuffix: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val houseNumber: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val houseNumberSupplement: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val milestone: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val direction: String? = null,
 
 ) : IStreetDetailedDto
