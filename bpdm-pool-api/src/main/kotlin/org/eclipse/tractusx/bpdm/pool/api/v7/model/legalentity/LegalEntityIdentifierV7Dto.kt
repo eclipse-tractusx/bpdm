@@ -22,12 +22,20 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.ILegalEntityIdentifierDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityIdentifierDescription
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = LegalEntityIdentifierDescription.header)
+@Schema(
+    description = LegalEntityIdentifierDescription.header,
+    requiredProperties = ["value", "type"]
+)
 data class LegalEntityIdentifierV7Dto(
 
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val value: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val type: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val issuingBody: String?
 
 ) : ILegalEntityIdentifierDto

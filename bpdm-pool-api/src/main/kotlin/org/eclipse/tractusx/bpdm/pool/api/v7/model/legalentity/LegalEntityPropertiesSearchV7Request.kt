@@ -21,10 +21,12 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity
 
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
 
 @Schema(description = "Contains keywords used for searching in legal entity properties")
 data class LegalEntityPropertiesSearchV7Request(
     @field:Parameter(description = "Filter legal entities by name")
+    @get:Schema(minLength = PoolConstraintsV7.SEARCH_LEGAL_NAME_MIN_LENGTH)
     val legalName: String?,
 
     @field:Parameter(description = "Filter business partners by CX-BPN.")

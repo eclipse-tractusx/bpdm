@@ -20,9 +20,16 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner
 
 import org.eclipse.tractusx.bpdm.common.dto.AddressType
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 
+@Schema(requiredProperties = ["addressBpn", "physicalPostalAddress", "confidenceCriteria", "states", "identifiers", "alternativePostalAddress"])
 data class BusinessPartnerSearchPostalAddressV7Dto(
+    @get:Pattern(regexp = PoolConstraintsV7.BPNA_PATTERN)
     val addressBpn: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val name: String? = null,
     val addressType: AddressType?,
     val physicalPostalAddress: BusinessPartnerSearchPhysicalAddressV7Dto = BusinessPartnerSearchPhysicalAddressV7Dto(),

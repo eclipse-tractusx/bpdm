@@ -23,8 +23,12 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.SiteDescription
+import com.fasterxml.jackson.annotation.JsonIgnore
 
-@Schema(description = SiteDescription.headerUpdateRequest)
+@Schema(
+    description = SiteDescription.headerUpdateRequest,
+    requiredProperties = ["bpns"]
+)
 data class SitePartnerUpdateV7Request(
 
     @Schema(description = SiteDescription.bpns)
@@ -34,6 +38,7 @@ data class SitePartnerUpdateV7Request(
     val site: SiteV7Dto
 
 ): RequestWithKey {
+    @JsonIgnore
     override fun getRequestKey(): String {
         return bpns
     }

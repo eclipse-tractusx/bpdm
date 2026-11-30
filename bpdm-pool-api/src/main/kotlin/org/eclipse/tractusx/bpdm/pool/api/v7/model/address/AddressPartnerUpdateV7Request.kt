@@ -23,8 +23,12 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LogisticAddressDescription
+import com.fasterxml.jackson.annotation.JsonIgnore
 
-@Schema(description = LogisticAddressDescription.headerUpdateRequest)
+@Schema(
+    description = LogisticAddressDescription.headerUpdateRequest,
+    requiredProperties = ["bpna"]
+)
 data class AddressPartnerUpdateV7Request(
 
     @Schema(description = LogisticAddressDescription.bpna)
@@ -43,6 +47,7 @@ data class AddressPartnerUpdateV7Request(
     val bpnSites: List<String>? = null
 
 ): RequestWithKey {
+    @JsonIgnore
     override fun getRequestKey(): String {
         return bpna
     }

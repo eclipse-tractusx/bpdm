@@ -20,14 +20,22 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.address
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 @Schema(requiredProperties = ["city"])
 data class PhysicalAddressScriptVariantV7Dto (
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val city: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val district: String? = null,
     val street: StreetScriptVariantV7Dto? = StreetScriptVariantV7Dto(),
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val industrialZone: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val building: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val floor: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val door: String? = null,
 )

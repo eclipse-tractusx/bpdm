@@ -21,20 +21,29 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.relation
 
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity.LegalEntityRelationTypeV7
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(name = "RelationVerboseV7Dto", description = "Directed relation between two business partners")
+@Schema(
+    name = "RelationVerboseV7Dto", description = "Directed relation between two business partners",
+    requiredProperties = ["type", "businessPartnerSourceBpnl", "businessPartnerTargetBpnl", "validityPeriods"]
+)
 data class RelationVerboseV7Dto(
 
     @get:Schema(description = "The type of relation between the Legal Entities")
     val type: LegalEntityRelationTypeV7,
 
     @get:Schema(description = "BPN of partner from which the relation emerges (the source)")
+    @get:Pattern(regexp = PoolConstraintsV7.BPNL_PATTERN)
     val businessPartnerSourceBpnl: String,
 
     @get:Schema(description = "BPN of partner to which this relation goes (the target)")
+    @get:Pattern(regexp = PoolConstraintsV7.BPNL_PATTERN)
     val businessPartnerTargetBpnl: String,
 
     val validityPeriods: Collection<RelationValidityPeriodV7Dto>,
 
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val reasonCode: String?
 )

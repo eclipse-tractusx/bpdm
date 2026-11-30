@@ -26,15 +26,24 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityDescription
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner.ConfidenceCriteriaV7Dto
 import java.time.Instant
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = LegalEntityDescription.header)
+@Schema(
+    description = LegalEntityDescription.header,
+    requiredProperties = ["legalName", "confidenceCriteria", "isParticipantData"]
+)
 data class LegalEntityHeaderV7Dto(
 
     @get:Schema(description = LegalEntityDescription.legalName)
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val legalName: String,
 
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val legalShortName: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val legalForm: String? = null,
+    @get:Size(max = PoolConstraintsV7.IDENTIFIERS_MAX_SIZE)
     override val identifiers: Collection<LegalEntityIdentifierV7Dto> = emptyList(),
     override val states: Collection<LegalEntityStateV7Dto> = emptyList(),
     override val confidenceCriteria: ConfidenceCriteriaV7Dto,

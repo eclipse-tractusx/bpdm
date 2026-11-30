@@ -20,7 +20,9 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.address
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped
+import io.swagger.v3.oas.annotations.media.Schema
 
+@Schema(requiredProperties = ["scriptVariants"])
 data class AddressPartnerUpdateVerboseV7Dto (
     @field:JsonUnwrapped
     val address: LogisticAddressInvariantVerboseV7Dto,
