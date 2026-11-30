@@ -20,7 +20,9 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner
 
 import java.time.LocalDateTime
+import io.swagger.v3.oas.annotations.media.Schema
 
+@Schema(requiredProperties = ["sharedByOwner", "checkedByExternalDataSource", "numberOfSharingMembers", "lastConfidenceCheckAt", "nextConfidenceCheckAt", "confidenceLevel"])
 data class BusinessPartnerSearchConfidenceCriteriaV7Dto(
     val sharedByOwner: Boolean,
     val checkedByExternalDataSource: Boolean,

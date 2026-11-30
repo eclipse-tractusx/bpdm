@@ -19,6 +19,8 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.address
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.IBaseStreetDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.StreetDescription
@@ -26,14 +28,23 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.StreetDescription
 @Schema(description = StreetDescription.header, deprecated = true)
 data class StreetV6Dto(
 
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val name: String? = null,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val houseNumber: String? = null,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val houseNumberSupplement: String? = null,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val milestone: String? = null,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val direction: String? = null,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val namePrefix: String? = null,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val additionalNamePrefix: String? = null,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val nameSuffix: String? = null,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val additionalNameSuffix: String? = null,
 
     ) : IBaseStreetDto

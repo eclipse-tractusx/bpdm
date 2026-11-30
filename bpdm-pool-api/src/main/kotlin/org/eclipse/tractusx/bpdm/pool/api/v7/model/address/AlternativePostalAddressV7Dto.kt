@@ -24,6 +24,9 @@ import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.dto.IBaseAlternativePostalAddressDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 @Schema(
     description = PostalAddressDescription.headerAlternative,
@@ -32,12 +35,19 @@ import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
 data class AlternativePostalAddressV7Dto(
 
     override val geographicCoordinates: GeoCoordinateDto?,
+    @get:Size(max = PoolConstraintsV7.COUNTRY_CODE_MAX_LENGTH)
+    @get:Pattern(regexp = PoolConstraintsV7.COUNTRY_CODE_PATTERN)
     override val country: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val administrativeAreaLevel1: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val postalCode: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val city: String,
     override val deliveryServiceType: DeliveryServiceType,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val deliveryServiceQualifier: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val deliveryServiceNumber: String
 
 ) : IBaseAlternativePostalAddressDto

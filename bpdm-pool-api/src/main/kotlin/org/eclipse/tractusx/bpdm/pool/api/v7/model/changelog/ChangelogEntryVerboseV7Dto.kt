@@ -23,11 +23,17 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerType
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.ChangelogDescription
 import java.time.Instant
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
 
-@Schema(description = ChangelogDescription.header)
+@Schema(
+    description = ChangelogDescription.header,
+    requiredProperties = ["bpn", "businessPartnerType", "timestamp", "changelogType"]
+)
 data class ChangelogEntryVerboseV7Dto(
 
     @get:Schema(description = ChangelogDescription.bpn)
+    @get:Pattern(regexp = PoolConstraintsV7.BPN_PATTERN)
     val bpn: String,
 
     @get:Schema(description = ChangelogDescription.businessPartnerType)

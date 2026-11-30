@@ -20,6 +20,9 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7
 
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.media.ArraySchema
+import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -59,6 +62,10 @@ interface PoolBusinessPartnerV7Api {
     @PostMapping(CommonApiPathNames.SUBPATH_SEARCH)
     fun searchBusinessPartners(
         @RequestBody searchRequest: LegalEntityPropertiesSearchV7Request,
+        @Parameter(
+            required = true,
+            array = ArraySchema(minItems = 1, uniqueItems = true, schema = Schema(implementation = BusinessPartnerSearchFilterTypeV7::class))
+        )
         @RequestParam searchResultFilter: Set<BusinessPartnerSearchFilterTypeV7>?,
         @ParameterObject @Valid paginationRequest: PaginationRequest
     ): PageDto<BusinessPartnerSearchResultV7Dto>

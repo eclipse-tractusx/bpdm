@@ -20,14 +20,19 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 data class BusinessPartnerSearchIdentifierV7Dto(
 
     @get:Schema(description = "The type of the identifier.")
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val type: String?,
     @get:Schema(description = "The value of the identifier like “DE123465789.")
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val value: String?,
     @get:Schema(description = "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Registergericht and Registerart.")
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val issuingBody: String?
 
 )

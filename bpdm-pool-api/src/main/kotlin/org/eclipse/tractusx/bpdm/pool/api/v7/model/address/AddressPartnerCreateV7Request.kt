@@ -24,8 +24,12 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LogisticAddressDescription
+import com.fasterxml.jackson.annotation.JsonIgnore
 
-@Schema(description = LogisticAddressDescription.headerCreateRequest)
+@Schema(
+    description = LogisticAddressDescription.headerCreateRequest,
+    requiredProperties = ["bpnParent"]
+)
 data class AddressPartnerCreateV7Request(
 
     @field:JsonUnwrapped
@@ -39,6 +43,7 @@ data class AddressPartnerCreateV7Request(
     @Schema(description = CommonDescription.index)
     val index: String?
 ): RequestWithKey {
+    @JsonIgnore
     override fun getRequestKey(): String? {
         return index
     }

@@ -23,6 +23,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationValidityPeriodDescription
 import java.time.LocalDate
 
+@Schema(requiredProperties = ["validFrom"])
 data class RelationValidityPeriodV7Dto(
     @get:Schema(description = RelationValidityPeriodDescription.validFrom)
     val validFrom: LocalDate,

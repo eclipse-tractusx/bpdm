@@ -19,15 +19,23 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.legalentity
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.ILegalEntityIdentifierDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityIdentifierDescription
 
-@Schema(description = LegalEntityIdentifierDescription.header, deprecated = true)
+@Schema(
+    description = LegalEntityIdentifierDescription.header, deprecated = true,
+    requiredProperties = ["value", "type"]
+)
 data class LegalEntityIdentifierV6Dto(
 
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val value: String,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val type: String,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val issuingBody: String?
 
 ) : ILegalEntityIdentifierDto

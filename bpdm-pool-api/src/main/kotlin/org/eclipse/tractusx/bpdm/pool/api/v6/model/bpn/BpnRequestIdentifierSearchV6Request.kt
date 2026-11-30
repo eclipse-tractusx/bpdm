@@ -21,7 +21,10 @@ package org.eclipse.tractusx.bpdm.pool.api.v6.model.bpn
 
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(name = "BpnRequestIdentifierSearchV6Request", description = "Mapping of Business Partner Number to requested-identifier value", deprecated = true)
+@Schema(
+    name = "BpnRequestIdentifierSearchV6Request", description = "Mapping of Business Partner Number to requested-identifier value", deprecated = true,
+    requiredProperties = ["requestedIdentifiers"]
+)
 data class BpnRequestIdentifierSearchV6Request (
     @Schema(description = "Value of the requested-identifier")
     val requestedIdentifiers: Set<String>

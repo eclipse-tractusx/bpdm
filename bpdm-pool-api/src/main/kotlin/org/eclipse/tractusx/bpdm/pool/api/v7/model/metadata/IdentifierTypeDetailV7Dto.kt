@@ -21,11 +21,19 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.metadata
 
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.IdentifierTypeDescription
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = IdentifierTypeDescription.headerDetail)
+@Schema(
+    description = IdentifierTypeDescription.headerDetail,
+    requiredProperties = ["mandatory"]
+)
 data class IdentifierTypeDetailV7Dto(
 
     @get:Schema(description = IdentifierTypeDescription.detailCountry)
+    @get:Size(max = PoolConstraintsV7.COUNTRY_CODE_MAX_LENGTH)
+    @get:Pattern(regexp = PoolConstraintsV7.COUNTRY_CODE_PATTERN)
     val country: String?,
 
     @get:Schema(description = IdentifierTypeDescription.detailMandatory)

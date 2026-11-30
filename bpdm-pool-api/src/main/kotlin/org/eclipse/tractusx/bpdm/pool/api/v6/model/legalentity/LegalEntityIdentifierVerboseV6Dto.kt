@@ -19,6 +19,8 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.legalentity
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
@@ -26,15 +28,20 @@ import org.eclipse.tractusx.bpdm.common.dto.ILegalEntityIdentifierDto
 import org.eclipse.tractusx.bpdm.common.dto.TypeKeyNameVerboseDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityIdentifierDescription
 
-@Schema(description = LegalEntityIdentifierDescription.header, deprecated = true)
+@Schema(
+    description = LegalEntityIdentifierDescription.header, deprecated = true,
+    requiredProperties = ["value", "type"]
+)
 data class LegalEntityIdentifierVerboseV6Dto(
 
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val value: String,
 
     @field:JsonProperty("type")
     @get:Schema(description = LegalEntityIdentifierDescription.type)
     val typeVerbose: TypeKeyNameVerboseDto<String>,
 
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val issuingBody: String? = null
 
 ) : ILegalEntityIdentifierDto {

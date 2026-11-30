@@ -19,11 +19,20 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.address
 
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
+
 data class StreetScriptVariantV7Dto(
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val name: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val direction: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val namePrefix: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val additionalNamePrefix: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val nameSuffix: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val additionalNameSuffix: String? = null
 )

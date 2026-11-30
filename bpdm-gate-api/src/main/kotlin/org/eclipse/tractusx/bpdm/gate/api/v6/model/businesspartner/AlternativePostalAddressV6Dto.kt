@@ -20,21 +20,29 @@
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.dto.IBaseAlternativePostalAddressDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
 
 @Schema(description = PostalAddressDescription.headerAlternative)
 data class AlternativePostalAddressV6Dto(
 
     override val geographicCoordinates: GeoCoordinateDto? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val country: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val administrativeAreaLevel1: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val postalCode: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val city: String? = null,
     override val deliveryServiceType: DeliveryServiceType? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val deliveryServiceQualifier: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val deliveryServiceNumber: String? = null
 
 ) : IBaseAlternativePostalAddressDto

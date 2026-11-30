@@ -19,6 +19,7 @@
 
 package org.eclipse.tractusx.bpdm.common.dto.openapidescription
 
+
 object CommonDescription {
     const val headerEntityWithErrorsWrapper = "Holds information about successfully and failed entities after the creating/updating of several objects"
 
@@ -29,6 +30,8 @@ object CommonDescription {
     const val score = "Relative quality score of the match. The higher the better."
 
     const val externalId = "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+
+    const val nameParts = "The list of name parts to accommodate the different number of name fields in different systems."
 
     const val roles = "Roles this business partner takes in relation to the sharing member."
 

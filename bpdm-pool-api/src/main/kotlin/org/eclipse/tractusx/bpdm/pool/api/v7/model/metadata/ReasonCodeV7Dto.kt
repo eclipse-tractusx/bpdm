@@ -20,11 +20,18 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.metadata
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = "Describes a reason for a business partner relation to exist")
+@Schema(
+    description = "Describes a reason for a business partner relation to exist",
+    requiredProperties = ["technicalKey", "description"]
+)
 data class ReasonCodeV7Dto(
     @Schema(description = "The technical key with which to uniquely identity this reason")
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val technicalKey: String,
     @Schema(description = "Detailed description of the reason")
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val description: String
 )

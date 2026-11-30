@@ -25,20 +25,29 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.SiteDescription
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner.ConfidenceCriteriaV7Dto
 import java.time.Instant
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = SiteDescription.header)
+@Schema(
+    description = SiteDescription.header,
+    requiredProperties = ["bpns", "name", "states", "isParticipantData", "bpnLegalEntity", "createdAt", "updatedAt", "confidenceCriteria", "scriptVariants", "relations"]
+)
 data class SiteVerboseV7Dto(
 
     @get:Schema(description = SiteDescription.bpns)
+    @get:Pattern(regexp = PoolConstraintsV7.BPNS_PATTERN)
     val bpns: String,
 
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val name: String,
     override val states: Collection<SiteStateVerboseV7Dto> = emptyList(),
 
-    @get:Schema(description = "Indicates whether the site is owned and thus provided by a Data Space Participant.", name = "isParticipantData")
+    @get:Schema(description = "Indicates whether the legal entity the site belongs to is a data space participant or is managed by one.", name = "isParticipantData")
     val isParticipantData: Boolean,
 
     @get:Schema(description = SiteDescription.bpnLegalEntity)
+    @get:Pattern(regexp = PoolConstraintsV7.BPNL_PATTERN)
     val bpnLegalEntity: String,
 
     @get:Schema(description = CommonDescription.createdAt)

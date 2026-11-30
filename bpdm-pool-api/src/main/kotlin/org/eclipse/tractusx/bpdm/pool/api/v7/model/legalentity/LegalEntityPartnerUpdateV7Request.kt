@@ -23,8 +23,12 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityDescription
+import com.fasterxml.jackson.annotation.JsonIgnore
 
-@Schema(description = LegalEntityDescription.headerUpdateRequest)
+@Schema(
+    description = LegalEntityDescription.headerUpdateRequest,
+    requiredProperties = ["bpnl"]
+)
 data class LegalEntityPartnerUpdateV7Request(
 
     @get:Schema(description = LegalEntityDescription.bpnl)
@@ -35,6 +39,7 @@ data class LegalEntityPartnerUpdateV7Request(
 
     ): RequestWithKey {
 
+    @JsonIgnore
     override fun getRequestKey(): String {
         return bpnl
     }

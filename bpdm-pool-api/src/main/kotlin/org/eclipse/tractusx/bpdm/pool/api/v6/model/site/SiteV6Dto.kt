@@ -19,6 +19,8 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.site
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.IBaseSiteDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
@@ -27,9 +29,13 @@ import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.LogisticAddressV6Dto
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.businesspartner.ConfidenceCriteriaV6Dto
 import java.time.Instant
 
-@Schema(description = SiteDescription.header, deprecated = true)
+@Schema(
+    description = SiteDescription.header, deprecated = true,
+    requiredProperties = ["name", "mainAddress", "confidenceCriteria"]
+)
 data class SiteV6Dto(
 
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val name: String,
     override val states: Collection<SiteStateV6Dto> = emptyList(),
 

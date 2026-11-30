@@ -19,7 +19,11 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner
 
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
+
 data class AddressScriptVariantV7Dto(
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val name: String? = null,
     val physicalAddress: PhysicalAddressScriptVariantV7Dto = PhysicalAddressScriptVariantV7Dto(),
     val alternativeAddress: AlternativeAddressScriptVariantV7Dto? = null

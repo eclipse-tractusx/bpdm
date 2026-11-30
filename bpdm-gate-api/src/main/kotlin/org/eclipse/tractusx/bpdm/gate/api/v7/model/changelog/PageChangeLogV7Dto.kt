@@ -21,23 +21,30 @@ package org.eclipse.tractusx.bpdm.gate.api.v7.model.changelog
 
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.PositiveOrZero
 import org.eclipse.tractusx.bpdm.gate.api.v7.exception.ChangeLogOutputErrorV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.error.ErrorInfoV7
 
-
-@Schema(description = "Paginated collection of results")
+@Schema(
+    description = "Paginated collection of results",
+    requiredProperties = ["totalElements", "totalPages", "page", "contentSize", "content", "invalidEntries", "errors"]
+)
 data class PageChangeLogV7Dto<T>(
 
     @get:Schema(description = "Total number of all results in all pages")
+    @get:PositiveOrZero
     val totalElements: Long,
 
     @get:Schema(description = "Total number pages")
+    @get:PositiveOrZero
     val totalPages: Int,
 
     @get:Schema(description = "Current page number")
+    @get:PositiveOrZero
     val page: Int,
 
     @get:Schema(description = "Number of results in the page")
+    @get:PositiveOrZero
     val contentSize: Int,
 
     @get:ArraySchema(arraySchema = Schema(description = "Collection of results in the page"))

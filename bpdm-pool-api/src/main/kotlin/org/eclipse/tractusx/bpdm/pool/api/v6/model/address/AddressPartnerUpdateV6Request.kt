@@ -19,12 +19,16 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.address
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LogisticAddressDescription
 
-@Schema(description = LogisticAddressDescription.headerUpdateRequest, deprecated = true)
+@Schema(
+    description = LogisticAddressDescription.headerUpdateRequest, deprecated = true,
+    requiredProperties = ["bpna"]
+)
 data class AddressPartnerUpdateV6Request(
 
     @Schema(description = LogisticAddressDescription.bpna)
@@ -34,6 +38,7 @@ data class AddressPartnerUpdateV6Request(
     val address: LogisticAddressV6Dto
 
 ): RequestWithKey {
+    @JsonIgnore
     override fun getRequestKey(): String {
         return bpna
     }

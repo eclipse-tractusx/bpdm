@@ -19,18 +19,28 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
+import jakarta.validation.constraints.Pattern
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(name = "FieldQualityRuleV6Dto", description = "Rule for the quality level of an entity field ", deprecated = true)
+@Schema(
+    name = "FieldQualityRuleV6Dto", description = "Rule for the quality level of an entity field ", deprecated = true,
+    requiredProperties = ["fieldPath", "schemaName", "country", "qualityLevel"]
+)
 data class FieldQualityRuleV6Dto(
 
     @get:Schema(description = "Path to the field")
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val fieldPath: String,
 
     @get:Schema(description = "Schema name of the entity the field belongs to")
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val schemaName: String?,
 
     @get:Schema(description = "Maintained country code for which the rule is valid")
+    @get:Size(max = PoolConstraintsV6.COUNTRY_CODE_MAX_LENGTH)
+    @get:Pattern(regexp = PoolConstraintsV6.COUNTRY_CODE_PATTERN)
     val country: String,
 
     @get:Schema(description = "Quality level of the field")
