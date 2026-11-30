@@ -20,11 +20,15 @@
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.sharingstate
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.gate.api.v6.exception.BusinessPartnerSharingErrorV6
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
 import java.time.LocalDateTime
 
+@Schema(requiredProperties = ["externalId", "sharingStateType"])
 data class SharingStateV6Dto(
     @get:Schema(description = "The external identifier of the business partner for which the sharing state entry was created.")
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     val externalId: String,
 
     @get:Schema(description = "One of the sharing state types of the current sharing state.")
@@ -40,11 +44,13 @@ data class SharingStateV6Dto(
     val sharingErrorCode: BusinessPartnerSharingErrorV6? = null,
 
     @get:Schema(description = "The error message in case the current sharing state type is \"error\".")
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     val sharingErrorMessage: String? = null,
 
     @get:Schema(description = "The date and time when the sharing process was started.")
     val sharingProcessStarted: LocalDateTime? = null,
 
     @get:Schema(description = "The orchestrator task identifier that was created")
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     val taskId: String? = null
 )

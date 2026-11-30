@@ -23,14 +23,17 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.http.HttpStatus
 import java.time.Instant
 
-@Schema(description = "Error response for invalid partner upload")
+@Schema(
+    description = "Error response for invalid partner upload",
+    requiredProperties = ["timestamp", "status", "error", "path"]
+)
 class GateErrorV6Response(
-    @Schema(description = "Timestamp of the error occurrence")
+    @get:Schema(description = "Timestamp of the error occurrence")
     val timestamp: Instant,
-    @Schema(description = "HTTP status of the error response")
+    @get:Schema(description = "HTTP status of the error response")
     val status: HttpStatus,
-    @Schema(description = "List of error messages")
+    @get:Schema(description = "List of error messages")
     val error: List<String>,
-    @Schema(description = "Request path where the error occurred")
+    @get:Schema(description = "Request path where the error occurred")
     val path: String
 )

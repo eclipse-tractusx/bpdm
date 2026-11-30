@@ -45,7 +45,7 @@ data class RelationV7Dto(
     @get:Schema(description = RelationDescription.target)
     @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val businessPartnerTargetExternalId: String,
-    @Schema(description = RelationValidityPeriodDescription.header)
+    @get:Schema(description = RelationValidityPeriodDescription.header)
     val validityPeriods: Collection<RelationValidityPeriodV7Dto>,
     @get:Schema(description = RelationDescription.reasonCode)
     @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)

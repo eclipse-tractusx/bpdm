@@ -19,6 +19,10 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner
 
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
+
 data class SiteScriptVariantV6Dto(
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     val name: String? = null
 )
