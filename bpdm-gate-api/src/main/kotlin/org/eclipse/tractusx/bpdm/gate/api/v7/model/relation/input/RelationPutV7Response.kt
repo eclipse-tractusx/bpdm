@@ -19,7 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input
 
+import io.swagger.v3.oas.annotations.media.Schema
 
+@Schema(requiredProperties = ["upsertedRelations"])
 data class RelationPutV7Response(
     val upsertedRelations: List<RelationV7Dto>
 )

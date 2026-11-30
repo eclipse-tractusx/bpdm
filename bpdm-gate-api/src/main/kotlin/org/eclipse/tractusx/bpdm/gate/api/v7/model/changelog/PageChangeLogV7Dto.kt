@@ -24,8 +24,10 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.gate.api.v7.exception.ChangeLogOutputErrorV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.error.ErrorInfoV7
 
-
-@Schema(description = "Paginated collection of results")
+@Schema(
+    description = "Paginated collection of results",
+    requiredProperties = ["totalElements", "totalPages", "page", "contentSize", "content", "invalidEntries", "errors"]
+)
 data class PageChangeLogV7Dto<T>(
 
     @get:Schema(description = "Total number of all results in all pages")

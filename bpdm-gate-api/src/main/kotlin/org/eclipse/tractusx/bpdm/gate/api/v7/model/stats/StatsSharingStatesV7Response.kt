@@ -19,6 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.stats
 
+import io.swagger.v3.oas.annotations.media.Schema
+
+@Schema(requiredProperties = ["initialTotal", "readyTotal", "pendingTotal", "successTotal", "errorTotal"])
 data class StatsSharingStatesV7Response(
     val initialTotal: Int,
     val readyTotal: Int,

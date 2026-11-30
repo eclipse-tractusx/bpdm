@@ -19,6 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.stats
 
+import io.swagger.v3.oas.annotations.media.Schema
+
+@Schema(requiredProperties = ["legalAndSiteTotal", "legalTotal", "siteTotal", "additionalTotal"])
 data class StatsAddressTypesV7Response(
     val legalAndSiteTotal: Int,
     val legalTotal: Int,

@@ -20,13 +20,20 @@
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.IAddressIdentifierDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.AddressIdentifierDescription
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
 
-@Schema(description = AddressIdentifierDescription.header)
+@Schema(
+    description = AddressIdentifierDescription.header,
+    requiredProperties = ["value", "type"]
+)
 data class AddressIdentifierV7Dto(
 
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val value: String,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val type: String
 
 ) : IAddressIdentifierDto

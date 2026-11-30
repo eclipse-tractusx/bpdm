@@ -20,13 +20,19 @@
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.changelog
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.ChangelogDescription
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
 import java.time.Instant
 
-@Schema(description = ChangelogDescription.header)
+@Schema(
+    description = ChangelogDescription.header,
+    requiredProperties = ["externalId", "timestamp", "changelogType"]
+)
 data class ChangelogGateV7Dto(
 
     @get:Schema(description = ChangelogDescription.externalId)
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val externalId: String,
 
     @get:Schema(description = ChangelogDescription.timestamp)

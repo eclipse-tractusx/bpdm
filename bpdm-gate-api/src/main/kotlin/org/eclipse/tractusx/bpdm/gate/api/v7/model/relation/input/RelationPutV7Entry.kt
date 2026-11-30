@@ -20,24 +20,33 @@
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationValidityPeriodDescription
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.IRelationV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.RelationTypeV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.RelationValidityPeriodV7Dto
 
-@Schema(description = "A request to update the content of the given business partner relation")
+@Schema(
+    description = "A request to update the content of the given business partner relation",
+    requiredProperties = ["externalId", "relationType", "businessPartnerSourceExternalId", "businessPartnerTargetExternalId"]
+)
 data class RelationPutV7Entry(
-    @Schema(description = "The external identifier of the business partner relation to update")
+    @get:Schema(description = "The external identifier of the business partner relation to update")
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val externalId: String,
-    @Schema(description = "The type the relation should be")
+    @get:Schema(description = "The type the relation should be")
     override val relationType: RelationTypeV7,
-    @Schema(description = "The external identifier of the business partner from which the relation should emerge (the source)")
+    @get:Schema(description = "The external identifier of the business partner from which the relation should emerge (the source)")
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val businessPartnerSourceExternalId: String,
-    @Schema(description = "The external identifier of the business partner to which the relation should point (the target)")
+    @get:Schema(description = "The external identifier of the business partner to which the relation should point (the target)")
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val businessPartnerTargetExternalId: String,
     @get:Schema(description = RelationDescription.reasonCode)
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val reasonCode: String?,
-    @Schema(description = RelationValidityPeriodDescription.header)
+    @get:Schema(description = RelationValidityPeriodDescription.header)
     val validityPeriods: List<RelationValidityPeriodV7Dto> = listOf(),
 ): IRelationV7Dto

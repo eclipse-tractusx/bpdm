@@ -6,6 +6,16 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
 For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/CHANGELOG.md) of the charts directly.
 
+## [Unreleased]
+
+### Added
+
+- BPDM Gate: The OpenAPI document of the V7 API now declares the limits behind its existing behaviour: at most 255 characters per text field (20 for `ultimateOwnerBpnl`), at most `bpdm.api.upsert-limit` entries per business partner or relation upsert request, the BPN format of the BPNs in the output, and the fields every request or response carries as required. The API itself behaves as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+
+### Fixed
+
+- BPDM Gate: The OpenAPI document of the V7 API no longer lists the non-existent fields `postalAddress`, `bpnL` and `bpnA` as required. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+
 ## [7.6.0] - 2026-11-26
 
 ### Added

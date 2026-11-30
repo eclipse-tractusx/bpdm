@@ -19,9 +19,11 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner
 
+import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.IConfidenceCriteriaDto
 import java.time.LocalDateTime
 
+@Schema(requiredProperties = ["sharedByOwner", "checkedByExternalDataSource", "numberOfSharingMembers", "lastConfidenceCheckAt", "nextConfidenceCheckAt", "confidenceLevel"])
 data class ConfidenceCriteriaV7Dto(
     override val sharedByOwner: Boolean,
     override val checkedByExternalDataSource: Boolean,

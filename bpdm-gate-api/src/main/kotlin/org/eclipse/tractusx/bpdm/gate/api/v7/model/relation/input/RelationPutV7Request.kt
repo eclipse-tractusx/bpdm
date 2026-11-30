@@ -21,7 +21,10 @@ package org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input
 
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(description = "A request to upsert the contents of the given relations")
+@Schema(
+    description = "A request to upsert the contents of the given relations",
+    requiredProperties = ["relations"]
+)
 data class RelationPutV7Request(
     val relations: List<RelationPutV7Entry>
 )

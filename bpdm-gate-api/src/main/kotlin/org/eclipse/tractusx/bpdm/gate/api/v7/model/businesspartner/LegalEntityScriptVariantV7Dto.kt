@@ -19,7 +19,12 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner
 
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
+
 data class LegalEntityScriptVariantV7Dto(
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val legalName: String? = null,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val shortName: String? = null
 )

@@ -19,6 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.stats
 
+import io.swagger.v3.oas.annotations.media.Schema
+
+@Schema(requiredProperties = ["inputTotal", "outputTotal"])
 data class StatsStagesV7Response(
     val inputTotal: Int,
     val outputTotal: Int

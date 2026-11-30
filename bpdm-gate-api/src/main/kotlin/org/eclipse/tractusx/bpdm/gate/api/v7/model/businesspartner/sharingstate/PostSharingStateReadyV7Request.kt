@@ -21,7 +21,10 @@ package org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.sharingstate
 
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(description = "Request for setting business partners into ready to be shared to golden record state")
+@Schema(
+    description = "Request for setting business partners into ready to be shared to golden record state",
+    requiredProperties = ["externalIds"]
+)
 data class PostSharingStateReadyV7Request(
     val externalIds: List<String>
 )
