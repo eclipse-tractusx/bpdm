@@ -19,6 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.address
 
+import io.swagger.v3.oas.annotations.media.Schema
+
+@Schema(requiredProperties = ["address", "scriptVariants"])
 data class LogisticAddressVerboseV7Dto(
     val address: LogisticAddressInvariantVerboseV7Dto,
     val scriptVariants: List<LogisticAddressScriptVariantV7Dto>

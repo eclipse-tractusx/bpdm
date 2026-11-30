@@ -21,7 +21,10 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(name = "BusinessPartnerSearchResultV7Dto", description = "Response of the business partner search result.")
+@Schema(
+    name = "BusinessPartnerSearchResultV7Dto", description = "Response of the business partner search result.",
+    requiredProperties = ["identifiers", "states", "legalEntity", "address", "isParticipantData"]
+)
 data class BusinessPartnerSearchResultV7Dto(
     val identifiers: Collection<BusinessPartnerSearchIdentifierV7Dto> = emptyList(),
     val states: Collection<BusinessPartnerSearchStateV7Dto> = emptyList(),

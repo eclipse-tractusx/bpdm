@@ -19,10 +19,20 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner
 
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+
+@Schema(requiredProperties = ["legalEntityBpn", "confidenceCriteria", "states"])
 data class BusinessPartnerSearchLegalEntityV7Dto(
+    @get:Pattern(regexp = PoolConstraintsV7.BPNL_PATTERN)
     val legalEntityBpn: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val legalName: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val shortName: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val legalForm: String? = null,
     val confidenceCriteria: BusinessPartnerSearchConfidenceCriteriaV7Dto,
     val states: Collection<BusinessPartnerSearchStateV7Dto> = emptyList()

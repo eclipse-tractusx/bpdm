@@ -21,10 +21,14 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.site
 
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.PostalAddressScriptVariantV7Dto
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 @Schema(requiredProperties = ["scriptCode", "name", "mainAddress"])
 data class SiteScriptVariantV7Dto(
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val scriptCode: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val name: String,
     val mainAddress: PostalAddressScriptVariantV7Dto
 ){

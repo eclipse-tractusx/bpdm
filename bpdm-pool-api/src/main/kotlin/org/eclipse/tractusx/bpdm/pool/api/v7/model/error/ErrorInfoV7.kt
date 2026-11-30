@@ -22,7 +22,10 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.error
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.pool.api.v7.exception.ErrorCodeV7
 
-@Schema(title = "ErrorInfoV7", description = "Holds information about failures when creating or updating an entity")
+@Schema(
+    title = "ErrorInfoV7", description = "Holds information about failures when creating or updating an entity",
+    requiredProperties = ["errorCode", "message"]
+)
 data class ErrorInfoV7<out ERROR : ErrorCodeV7>(
 
     @Schema(description = "Error code identifying the error")

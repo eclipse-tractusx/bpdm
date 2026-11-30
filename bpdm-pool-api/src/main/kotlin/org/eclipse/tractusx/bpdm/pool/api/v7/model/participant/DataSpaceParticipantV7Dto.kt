@@ -21,6 +21,7 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.participant
 
 import io.swagger.v3.oas.annotations.media.Schema
 
+@Schema(requiredProperties = ["bpnL", "isDataSpaceParticipant"])
 data class DataSpaceParticipantV7Dto (
     val bpnL: String,
     @get:Schema(name = "isDataSpaceParticipant")

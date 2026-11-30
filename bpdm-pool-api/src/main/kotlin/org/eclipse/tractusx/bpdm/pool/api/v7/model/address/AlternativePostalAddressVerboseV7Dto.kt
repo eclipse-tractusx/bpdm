@@ -28,8 +28,13 @@ import org.eclipse.tractusx.bpdm.common.dto.TypeKeyNameVerboseDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.metadata.RegionV7Dto
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = PostalAddressDescription.headerAlternative)
+@Schema(
+    description = PostalAddressDescription.headerAlternative,
+    requiredProperties = ["country", "city", "deliveryServiceType", "deliveryServiceNumber"]
+)
 data class AlternativePostalAddressVerboseV7Dto(
 
     override val geographicCoordinates: GeoCoordinateDto?,
@@ -42,10 +47,14 @@ data class AlternativePostalAddressVerboseV7Dto(
     @get:Schema(description = PostalAddressDescription.administrativeAreaLevel1)
     val administrativeAreaLevel1Verbose: RegionV7Dto?,
 
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val postalCode: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val city: String,
     override val deliveryServiceType: DeliveryServiceType,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val deliveryServiceQualifier: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val deliveryServiceNumber: String
 
 ) : IBaseAlternativePostalAddressDto {

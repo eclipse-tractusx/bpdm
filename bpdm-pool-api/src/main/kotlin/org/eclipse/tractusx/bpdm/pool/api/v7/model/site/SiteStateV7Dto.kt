@@ -25,7 +25,7 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.SiteStateDescript
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import java.time.LocalDateTime
 
-@Schema(description = SiteStateDescription.header)
+@Schema(description = SiteStateDescription.header, requiredProperties = ["type"])
 data class SiteStateV7Dto(
     override val validFrom: LocalDateTime?,
     override val validTo: LocalDateTime?,

@@ -24,7 +24,10 @@ import org.eclipse.tractusx.bpdm.common.dto.IRelationValidityPeriod
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationValidityPeriodDescription
 import java.time.LocalDate
 
-@Schema(description = RelationValidityPeriodDescription.header)
+@Schema(
+    description = RelationValidityPeriodDescription.header,
+    requiredProperties = ["validFrom"]
+)
 data class RelationValidityPeriodV7Dto(
 
     @get:Schema(description = RelationValidityPeriodDescription.validFrom)

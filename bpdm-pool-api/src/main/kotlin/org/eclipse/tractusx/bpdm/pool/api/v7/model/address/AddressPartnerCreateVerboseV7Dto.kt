@@ -24,7 +24,10 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LogisticAddressDescription
 
-@Schema(description = LogisticAddressDescription.headerCreateResponse)
+@Schema(
+    description = LogisticAddressDescription.headerCreateResponse,
+    requiredProperties = ["scriptVariants"]
+)
 data class AddressPartnerCreateVerboseV7Dto(
 
     @field:JsonUnwrapped

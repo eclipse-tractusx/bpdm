@@ -25,7 +25,10 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.SiteDescription
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.LogisticAddressInvariantVerboseV7Dto
 
-@Schema(description = SiteDescription.headerUpsertResponse)
+@Schema(
+    description = SiteDescription.headerUpsertResponse,
+    requiredProperties = ["mainAddress"]
+)
 data class SitePartnerCreateVerboseV7Dto(
 
     @field:JsonUnwrapped
