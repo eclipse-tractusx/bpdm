@@ -156,8 +156,8 @@ permitted, not expected.*
 - **API.2** Every API type MUST carry its version in its name (`RelationV7Dto`, `RelationTypeV7`, `GateErrorCodesV7`).
 - **API.3** API types MUST NOT appear outside controllers and their version's mappers. Shared enums from `bpdm-common`
   MAY be used throughout.
-- **API.4** A superseded API version MUST NOT change. Changes to the internal model MUST be absorbed by that version's
-  mappers.
+- **API.4** A superseded API version's contract MUST NOT change. Documenting behaviour it already has MAY still be added
+  to its OpenAPI specification. Changes to the internal model MUST be absorbed by that version's mappers.
 
 ## 2.2 Controllers (`CTL`)
 
