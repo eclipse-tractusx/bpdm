@@ -83,7 +83,7 @@ class SearchOutputRelationV7IT: UnscheduledGateTestBaseV7(){
     /**
      * GIVEN relation output that is updated after its creation
      * WHEN output consumer searches for that output before and after the update
-     * THEN the returned createdAt stays the relation's creation timestamp, distinct from the updated result timestamp
+     * THEN the returned createdAt stays the output's creation timestamp, distinct from the updated result timestamp
      */
     @Test
     fun `relation output createdAt is unchanged by output updates`() {

@@ -42,7 +42,7 @@ class RelationOutputOperationService(
     private val logger = KotlinLogging.logger { }
 
     /**
-     * Creates or replaces the output of each of [outputs].
+     * Creates or updates the output of each of [outputs].
      */
     @Transactional
     fun write(outputs: List<RelationOutputParsed>) {
@@ -51,16 +51,30 @@ class RelationOutputOperationService(
 
     private fun write(output: RelationOutputParsed) {
         val relation = output.relation
-        val changelogType = if (relation.output == null) ChangelogType.CREATE else ChangelogType.UPDATE
+        val existing = relation.output
+        val changelogType = if (existing == null) ChangelogType.CREATE else ChangelogType.UPDATE
+        val now = DbTimestamp.now()
+        val validityPeriods = output.validityPeriods.map { RelationValidityPeriodDb(validFrom = it.validFrom, validTo = it.validTo) }
 
-        relation.output = RelationOutputDb(
-            relationType = output.relationType,
-            sourceBpn = output.sourceBpn,
-            targetBpn = output.targetBpn,
-            resultUpdatedAt = DbTimestamp.now(),
-            validityPeriods = output.validityPeriods.map { RelationValidityPeriodDb(validFrom = it.validFrom, validTo = it.validTo) }.toMutableList(),
-            reasonCode = output.reasonCode
-        )
+        if (existing == null) {
+            relation.output = RelationOutputDb(
+                relationType = output.relationType,
+                sourceBpn = output.sourceBpn,
+                targetBpn = output.targetBpn,
+                resultUpdatedAt = now,
+                validityPeriods = validityPeriods.toMutableList(),
+                reasonCode = output.reasonCode
+            )
+        } else {
+            existing.relationType = output.relationType
+            existing.sourceBpn = output.sourceBpn
+            existing.targetBpn = output.targetBpn
+            existing.reasonCode = output.reasonCode
+            existing.resultUpdatedAt = now
+            existing.updatedAt = now
+            existing.validityPeriods.clear()
+            existing.validityPeriods.addAll(validityPeriods)
+        }
         relationRepository.save(relation)
         changelogCreateOperation.record(ChangelogEntryDb(relation.externalId, relation.tenantBpnL, changelogType, StageType.Output, GoldenRecordType.Relation))
 
