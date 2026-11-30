@@ -19,6 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.stats
 
+import io.swagger.v3.oas.annotations.media.Schema
+
+@Schema(requiredProperties = ["numberOfBusinessPartnersAverage", "uniqueTotal", "sharedByOwnerTotal", "checkedByExternalDataSourceTotal", "confidenceLevelAverage"])
 data class StatsConfidenceCriteriaV7Response(
     val numberOfBusinessPartnersAverage: Float,
     val uniqueTotal: Long,

@@ -68,6 +68,7 @@ paths:
               type: array
               items:
                 $ref: "#/components/schemas/BusinessPartnerInputV7Request"
+              maxItems: 100
         required: true
       responses:
         "200":
@@ -1281,11 +1282,15 @@ components:
             - string
             - "null"
           description: "The BPNS of the site, if it is known"
+          maxLength: 255
+          minLength: 0
         name:
           type:
             - string
             - "null"
           description: The name of the site
+          maxLength: 255
+          minLength: 0
     AdditionalSiteOutputV7Dto:
       type: object
       description: "A further site a business partner's address belongs to, in addition\
@@ -1294,11 +1299,14 @@ components:
         siteBpn:
           type: string
           description: The BPNS of the site
+          pattern: "^BPNS[0-9A-Z]{12}$"
         name:
           type:
             - string
             - "null"
           description: The name of the site
+          maxLength: 255
+          minLength: 0
       required:
         - siteBpn
     AddressComponentOutputV6Dto:
@@ -1355,6 +1363,7 @@ components:
           type: string
           description: "The BPNA of the address, on which the business partner provides\
             \ a view."
+          pattern: "^BPNA[0-9A-Z]{12}$"
         name:
           type:
             - string
@@ -1363,6 +1372,8 @@ components:
             \ a view. This is not according to official registers but according to\
             \ the name the sharing members agree on, such as the name of a gate or\
             \ any other additional names that designate the address in common parlance."
+          maxLength: 255
+          minLength: 0
         addressType:
           type:
             - string
@@ -1407,7 +1418,12 @@ components:
           description: Timestamp when the associated address golden record was last
             updated
       required:
-        - bpnA
+        - "addressBpn"
+        - "confidenceCriteria"
+        - "goldenRecordRelations"
+        - "identifiers"
+        - "physicalPostalAddress"
+        - "states"
     AddressGoldenRecordRelationV7Dto:
       type: object
       properties:
@@ -1417,8 +1433,14 @@ components:
             - IsReplacedBy
         sourceBpn:
           type: string
+          pattern: "^BPNA[0-9A-Z]{12}$"
         targetBpn:
           type: string
+          pattern: "^BPNA[0-9A-Z]{12}$"
+      required:
+        - "relationType"
+        - "sourceBpn"
+        - "targetBpn"
     AddressIdentifierV7Dto:
       type: object
       description: "An address identifier (uniquely) identifies the address, such\
@@ -1427,9 +1449,16 @@ components:
         value:
           type: string
           description: The value of the identifier like "0847976000005".
+          maxLength: 255
+          minLength: 0
         type:
           type: string
           description: The type of the identifier.
+          maxLength: 255
+          minLength: 0
+      required:
+        - "type"
+        - "value"
     AddressRepresentationInputV6Dto:
       type: object
       properties:
@@ -1482,6 +1511,8 @@ components:
             - "null"
           description: "The BPNA of the address, on which the business partner provides\
             \ a view."
+          maxLength: 255
+          minLength: 0
         name:
           type:
             - string
@@ -1490,6 +1521,8 @@ components:
             \ a view. This is not according to official registers but according to\
             \ the name the sharing members agree on, such as the name of a gate or\
             \ any other additional names that designate the address in common parlance."
+          maxLength: 255
+          minLength: 0
         addressType:
           type:
             - string
@@ -1536,6 +1569,8 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         physicalAddress:
           $ref: "#/components/schemas/PhysicalAddressScriptVariantV7Dto"
         alternativeAddress:
@@ -1556,6 +1591,8 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
     AlternativePostalAddressV6Dto:
       type: object
       description: An alternative postal address describes an alternative way of delivery
@@ -1631,12 +1668,16 @@ components:
             - "null"
           description: The 2-digit country code of the physical postal address according
             to ISO 3166-1.
+          maxLength: 255
+          minLength: 0
         administrativeAreaLevel1:
           type:
             - string
             - "null"
           description: "The 2-digit country subdivision code according to ISO 3166-2,\
             \ such as a region within a country."
+          maxLength: 255
+          minLength: 0
         postalCode:
           type:
             - string
@@ -1644,12 +1685,16 @@ components:
           description: "The alphanumeric identifier (sometimes including spaces or\
             \ punctuation) of the physical postal address for the purpose of sorting\
             \ mail, synonyms:postcode, post code, PIN or ZIP code."
+          maxLength: 255
+          minLength: 0
         city:
           type:
             - string
             - "null"
           description: "The name of the city of the physical postal address, synonyms:\
             \ town, village, municipality."
+          maxLength: 255
+          minLength: 0
         deliveryServiceType:
           type:
             - string
@@ -1669,6 +1714,8 @@ components:
             \ number. In some countries for example, entering a P.O. box number, postal\
             \ code and city is not sufficient to uniquely identify a P.O. box, because\
             \ the same P.O. box number is assigned multiple times in some cities."
+          maxLength: 255
+          minLength: 0
         deliveryServiceNumber:
           type:
             - string
@@ -1676,6 +1723,8 @@ components:
           description: "The number indicating the delivery service endpoint of the\
             \ alternative postal address to which the delivery is to be delivered,\
             \ such as a P.O. box number or a private bag number."
+          maxLength: 255
+          minLength: 0
     BusinessPartnerIdentifierV6Dto:
       type: object
       properties:
@@ -1704,11 +1753,15 @@ components:
             - string
             - "null"
           description: The type of the identifier.
+          maxLength: 255
+          minLength: 0
         value:
           type:
             - string
             - "null"
           description: The value of the identifier like “DE123465789.
+          maxLength: 255
+          minLength: 0
         issuingBody:
           type:
             - string
@@ -1716,6 +1769,8 @@ components:
           description: "The name of the official register, where the identifier is\
             \ registered. For example, a Handelsregisternummer in Germany is only\
             \ valid with its corresponding Registergericht and Registerart."
+          maxLength: 255
+          minLength: 0
     BusinessPartnerInputV6Dto:
       type: object
       description: Generic business partner with external id
@@ -1887,12 +1942,15 @@ components:
           type: string
           description: The identifier which uniquely identifies (in the internal system
             landscape of the sharing member) the business partner.
+          maxLength: 255
+          minLength: 0
         nameParts:
           type: array
           description: The list of name parts to accommodate the different number
             of name fields in different systems.
           items:
             type: string
+            maxLength: 255
         identifiers:
           type: array
           description: The list of identifiers of the business partner. Sorted and
@@ -1962,10 +2020,19 @@ components:
             upload) the business partner to belong to the company data of the sharing
             member.
       required:
-        - bpnA
-        - bpnL
-        - externalId
-        - postalAddress
+        - "additionalSites"
+        - "address"
+        - "createdAt"
+        - "externalId"
+        - "identifiers"
+        - "isOwnCompanyData"
+        - "legalEntity"
+        - "nameParts"
+        - "roles"
+        - "scriptVariants"
+        - "site"
+        - "states"
+        - "updatedAt"
     BusinessPartnerInputV7Request:
       type: object
       description: Generic business partner with external id
@@ -1974,12 +2041,15 @@ components:
           type: string
           description: The identifier which uniquely identifies (in the internal system
             landscape of the sharing member) the business partner.
+          maxLength: 255
+          minLength: 0
         nameParts:
           type: array
           description: The list of name parts to accommodate the different number
             of name fields in different systems.
           items:
             type: string
+            maxLength: 255
         identifiers:
           type: array
           description: The list of identifiers of the business partner. Sorted and
@@ -2122,12 +2192,15 @@ components:
           type: string
           description: The identifier which uniquely identifies (in the internal system
             landscape of the sharing member) the business partner.
+          maxLength: 255
+          minLength: 0
         nameParts:
           type: array
           description: The list of name parts to accommodate the different number
             of name fields in different systems.
           items:
             type: string
+            maxLength: 255
         identifiers:
           type: array
           description: The list of identifiers of the business partner. Sorted and
@@ -2195,7 +2268,18 @@ components:
             upload) the business partner to belong to the company data of the sharing
             member.
       required:
-        - externalId
+        - "additionalSites"
+        - "address"
+        - "createdAt"
+        - "externalId"
+        - "identifiers"
+        - "isOwnCompanyData"
+        - "legalEntity"
+        - "nameParts"
+        - "roles"
+        - "scriptVariants"
+        - "states"
+        - "updatedAt"
     BusinessPartnerScriptVariantV6Dto:
       type: object
       properties:
@@ -2216,16 +2300,21 @@ components:
       properties:
         scriptCode:
           type: string
+          maxLength: 255
+          minLength: 0
         nameParts:
           type: array
           items:
             type: string
+            maxLength: 255
         legalEntity:
           $ref: "#/components/schemas/LegalEntityScriptVariantV7Dto"
         site:
           $ref: "#/components/schemas/SiteScriptVariantV7Dto"
         address:
           $ref: "#/components/schemas/AddressScriptVariantV7Dto"
+      required:
+        - "scriptCode"
     BusinessPartnerStateOutputV6Dto:
       type: object
       properties:
@@ -2363,6 +2452,8 @@ components:
           type: string
           description: The external identifier of the business partner for which the
             changelog entry was created.
+          maxLength: 255
+          minLength: 0
         timestamp:
           type: string
           format: date-time
@@ -2374,6 +2465,10 @@ components:
           enum:
             - CREATE
             - UPDATE
+      required:
+        - "changelogType"
+        - "externalId"
+        - "timestamp"
     ChangelogSearchV6Request:
       type: object
       properties:
@@ -2452,6 +2547,13 @@ components:
         confidenceLevel:
           type: integer
           format: int32
+      required:
+        - "checkedByExternalDataSource"
+        - "confidenceLevel"
+        - "lastConfidenceCheckAt"
+        - "nextConfidenceCheckAt"
+        - "numberOfSharingMembers"
+        - "sharedByOwner"
     ErrorInfoV6ChangeLogOutputErrorV6:
       type: object
       description: Holds information about failures
@@ -2487,6 +2589,9 @@ components:
             - string
             - "null"
           description: Key (externalId) of the entity that failed
+      required:
+        - "errorCode"
+        - "message"
       title: ErrorInfoV7
     GateErrorV6Response:
       type: object
@@ -2679,8 +2784,14 @@ components:
             - IsReplacedBy
         sourceBpn:
           type: string
+          pattern: "^BPNL[0-9A-Z]{12}$"
         targetBpn:
           type: string
+          pattern: "^BPNL[0-9A-Z]{12}$"
+      required:
+        - "relationType"
+        - "sourceBpn"
+        - "targetBpn"
     LegalEntityRepresentationInputV6Dto:
       type: object
       properties:
@@ -2733,24 +2844,32 @@ components:
             - "null"
           description: "The BPNL of the legal entity, on which the business partner\
             \ provides a view."
+          maxLength: 255
+          minLength: 0
         legalName:
           type:
             - string
             - "null"
           description: "The name of the legal entity, on which the business partner\
             \ provides a view, according to official registers."
+          maxLength: 255
+          minLength: 0
         shortName:
           type:
             - string
             - "null"
           description: "The abbreviated name of the legal entity, on which the business\
             \ partner provides a view."
+          maxLength: 255
+          minLength: 0
         legalForm:
           type:
             - string
             - "null"
           description: "The legal form of the legal entity, on which the business\
             \ partner provides a view."
+          maxLength: 255
+          minLength: 0
         ownershipUltimate:
           type:
             - boolean
@@ -2763,6 +2882,8 @@ components:
             - "null"
           description: The BPNL of the designated ultimate owner up in the ownership
             chain.
+          maxLength: 20
+          minLength: 0
         states:
           type: array
           items:
@@ -2809,24 +2930,31 @@ components:
           type: string
           description: "The BPNL of the legal entity, on which the business partner\
             \ provides a view."
+          pattern: "^BPNL[0-9A-Z]{12}$"
         legalName:
           type:
             - string
             - "null"
           description: "The name of the legal entity, on which the business partner\
             \ provides a view, according to official registers."
+          maxLength: 255
+          minLength: 0
         shortName:
           type:
             - string
             - "null"
           description: "The abbreviated name of the legal entity, on which the business\
             \ partner provides a view."
+          maxLength: 255
+          minLength: 0
         legalForm:
           type:
             - string
             - "null"
           description: "The legal form of the legal entity, on which the business\
             \ partner provides a view."
+          maxLength: 255
+          minLength: 0
         confidenceCriteria:
           $ref: "#/components/schemas/ConfidenceCriteriaV7Dto"
         ownershipUltimate:
@@ -2841,6 +2969,7 @@ components:
             - "null"
           description: The BPNL of the designated ultimate owner up in the ownership
             chain.
+          pattern: "^BPNL[0-9A-Z]{12}$"
         states:
           type: array
           items:
@@ -2857,7 +2986,10 @@ components:
           description: Timestamp when the associated legal entity golden record was
             last updated
       required:
-        - bpnL
+        - "confidenceCriteria"
+        - "goldenRecordRelations"
+        - "legalEntityBpn"
+        - "states"
     LegalEntityScriptVariantV6Dto:
       type: object
       properties:
@@ -2876,10 +3008,14 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         shortName:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
     PageChangeLogV6DtoChangelogGateV6Dto:
       type: object
       description: Paginated collection of results
@@ -2956,6 +3092,14 @@ components:
             \ by the search."
           items:
             $ref: "#/components/schemas/ErrorInfoV7ChangeLogOutputErrorV7"
+      required:
+        - "content"
+        - "contentSize"
+        - "errors"
+        - "invalidEntries"
+        - "page"
+        - "totalElements"
+        - "totalPages"
     PageDtoBusinessPartnerInputV6Dto:
       type: object
       description: Paginated collection of results
@@ -3242,28 +3386,40 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         district:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         street:
           $ref: "#/components/schemas/StreetScriptVariantV7Dto"
         industrialZone:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         building:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         floor:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         door:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
     PhysicalPostalAddressV6Dto:
       type: object
       description: "A physical postal address describes the physical location of an\
@@ -3372,24 +3528,32 @@ components:
             - "null"
           description: The 2-digit country code of the physical postal address according
             to ISO 3166-1.
+          maxLength: 255
+          minLength: 0
         administrativeAreaLevel1:
           type:
             - string
             - "null"
           description: "The 2-digit country subdivision code according to ISO 3166-2,\
             \ such as a region within a country."
+          maxLength: 255
+          minLength: 0
         administrativeAreaLevel2:
           type:
             - string
             - "null"
           description: "The name of the locally regulated secondary country subdivision\
             \ of the physical postal address, such as county within a country."
+          maxLength: 255
+          minLength: 0
         administrativeAreaLevel3:
           type:
             - string
             - "null"
           description: "The name of the locally regulated tertiary country subdivision\
             \ of the physical address, such as townships within a country."
+          maxLength: 255
+          minLength: 0
         postalCode:
           type:
             - string
@@ -3397,18 +3561,24 @@ components:
           description: "The alphanumeric identifier (sometimes including spaces or\
             \ punctuation) of the physical postal address for the purpose of sorting\
             \ mail, synonyms:postcode, post code, PIN or ZIP code."
+          maxLength: 255
+          minLength: 0
         city:
           type:
             - string
             - "null"
           description: "The name of the city of the physical postal address, synonyms:\
             \ town, village, municipality."
+          maxLength: 255
+          minLength: 0
         district:
           type:
             - string
             - "null"
           description: The name of the district of the physical postal address which
             divides the city in several smaller areas.
+          maxLength: 255
+          minLength: 0
         street:
           oneOf:
             - $ref: "#/components/schemas/StreetV7Dto"
@@ -3419,30 +3589,40 @@ components:
             - "null"
           description: "The company postal code of the physical postal address, which\
             \ is sometimes required for large companies."
+          maxLength: 255
+          minLength: 0
         industrialZone:
           type:
             - string
             - "null"
           description: "The industrial zone of the physical postal address, designating\
             \ an area for industrial development, synonym: industrial area."
+          maxLength: 255
+          minLength: 0
         building:
           type:
             - string
             - "null"
           description: The alphanumeric identifier of the building addressed by the
             physical postal address.
+          maxLength: 255
+          minLength: 0
         floor:
           type:
             - string
             - "null"
           description: "The number of a floor in the building addressed by the physical\
             \ postal address, synonym: level."
+          maxLength: 255
+          minLength: 0
         door:
           type:
             - string
             - "null"
           description: "The number of a door in the building on the respective floor\
             \ addressed by the physical postal address, synonyms: room, suite."
+          maxLength: 255
+          minLength: 0
         taxJurisdictionCode:
           type:
             - string
@@ -3450,6 +3630,8 @@ components:
           description: "Tax jurisdiction codes are used to identify the specific jurisdiction(s)\
             \ that a company belong to, particularly in bureaucratic processes such\
             \ as tax returns and IRS forms."
+          maxLength: 255
+          minLength: 0
     PostSharingStateReadyV6Request:
       type: object
       description: Request for setting business partners into ready to be shared to
@@ -3468,6 +3650,8 @@ components:
           type: array
           items:
             type: string
+      required:
+        - "externalIds"
     RelationOutputSearchV7Request:
       type: object
       description: Request payload containing search parameters for business partner
@@ -3513,6 +3697,8 @@ components:
         externalId:
           type: string
           description: The identifier with which to reference this relation
+          maxLength: 255
+          minLength: 0
         relationType:
           type: string
           description: The type of relation between the business partners
@@ -3524,9 +3710,11 @@ components:
         sourceBpn:
           type: string
           description: The business partner from which the relation emerges (the source)
+          pattern: "^BPN[LSA][0-9A-Z]{12}$"
         targetBpn:
           type: string
           description: The business partner to which this relation goes (the target)
+          pattern: "^BPN[LSA][0-9A-Z]{12}$"
         validityPeriods:
           type: array
           description: A relation validity describes a timeframe in which a relation
@@ -3540,10 +3728,19 @@ components:
           description: The technical key of the reason code describing why the relation
             was established. The list of reason codes is available from the golden
             record Pool.
+          maxLength: 255
+          minLength: 0
         updatedAt:
           type: string
           format: date-time
           description: The time when this relation was last modified
+      required:
+        - "externalId"
+        - "relationType"
+        - "sourceBpn"
+        - "targetBpn"
+        - "updatedAt"
+        - "validityPeriods"
     RelationPostV6Request:
       type: object
       description: A request to create a new relation between two business partners
@@ -3590,8 +3787,13 @@ components:
       properties:
         externalId:
           type: string
+          description: The external identifier of the business partner relation to
+            update
+          maxLength: 255
+          minLength: 0
         relationType:
           type: string
+          description: The type the relation should be
           enum:
             - IsManagedBy
             - IsAlternativeHeadquarterFor
@@ -3599,8 +3801,16 @@ components:
             - IsReplacedBy
         businessPartnerSourceExternalId:
           type: string
+          description: The external identifier of the business partner from which
+            the relation should emerge (the source)
+          maxLength: 255
+          minLength: 0
         businessPartnerTargetExternalId:
           type: string
+          description: The external identifier of the business partner to which the
+            relation should point (the target)
+          maxLength: 255
+          minLength: 0
         reasonCode:
           type:
             - string
@@ -3608,10 +3818,19 @@ components:
           description: The technical key of the reason code describing why the relation
             was established. The list of reason codes is available from the golden
             record Pool.
+          maxLength: 255
+          minLength: 0
         validityPeriods:
           type: array
+          description: A relation validity describes a timeframe in which a relation
+            is active.
           items:
             $ref: "#/components/schemas/RelationValidityPeriodV7Dto"
+      required:
+        - "businessPartnerSourceExternalId"
+        - "businessPartnerTargetExternalId"
+        - "externalId"
+        - "relationType"
     RelationPutV7Request:
       type: object
       description: A request to upsert the contents of the given relations
@@ -3620,6 +3839,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RelationPutV7Entry"
+          maxItems: 100
+      required:
+        - "relations"
     RelationPutV7Response:
       type: object
       properties:
@@ -3627,6 +3849,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RelationV7Dto"
+      required:
+        - "upsertedRelations"
     RelationSearchV7Request:
       type: object
       description: Request payload containing search parameters for business partner
@@ -3671,6 +3895,8 @@ components:
           type: string
           description: The external identifier of the business partner for which the
             sharing state entry was created.
+          maxLength: 255
+          minLength: 0
         sharingStateType:
           type: string
           description: One of the sharing state types of the current sharing state.
@@ -3696,15 +3922,23 @@ components:
             - "null"
           description: The error message in case the current sharing state type is
             "error".
+          maxLength: 255
+          minLength: 0
         taskId:
           type:
             - string
             - "null"
-          description: When the sharing state last changed.
+          description: The orchestrator task identifier that was created
+          maxLength: 255
+          minLength: 0
         updatedAt:
           type: string
           format: date-time
-          description: The orchestrator task identifier that was created
+          description: When the sharing state last changed.
+      required:
+        - "externalId"
+        - "sharingStateType"
+        - "updatedAt"
     RelationV6Dto:
       type: object
       description: 'A relation from one business partner (the source) to another business
@@ -3737,6 +3971,8 @@ components:
         externalId:
           type: string
           description: The identifier with which to reference this relation
+          maxLength: 255
+          minLength: 0
         relationType:
           type: string
           description: The type of relation between the business partners
@@ -3748,9 +3984,13 @@ components:
         businessPartnerSourceExternalId:
           type: string
           description: The business partner from which the relation emerges (the source)
+          maxLength: 255
+          minLength: 0
         businessPartnerTargetExternalId:
           type: string
           description: The business partner to which this relation goes (the target)
+          maxLength: 255
+          minLength: 0
         validityPeriods:
           type: array
           items:
@@ -3762,6 +4002,8 @@ components:
           description: The technical key of the reason code describing why the relation
             was established. The list of reason codes is available from the golden
             record Pool.
+          maxLength: 255
+          minLength: 0
         updatedAt:
           type: string
           format: date-time
@@ -3770,6 +4012,14 @@ components:
           type: string
           format: date-time
           description: The time when this relation was created
+      required:
+        - "businessPartnerSourceExternalId"
+        - "businessPartnerTargetExternalId"
+        - "createdAt"
+        - "externalId"
+        - "relationType"
+        - "updatedAt"
+        - "validityPeriods"
     RelationValidityPeriodV6Dto:
       type: object
       properties:
@@ -3796,6 +4046,8 @@ components:
             - "null"
           format: date
           description: The last date on which the relation is valid (inclusive).
+      required:
+        - "validFrom"
     SharingStateV6Dto:
       type: object
       properties:
@@ -3863,6 +4115,8 @@ components:
           type: string
           description: The external identifier of the business partner for which the
             sharing state entry was created.
+          maxLength: 255
+          minLength: 0
         sharingStateType:
           type: string
           description: One of the sharing state types of the current sharing state.
@@ -3903,6 +4157,8 @@ components:
             - "null"
           description: The error message in case the current sharing state type is
             "error".
+          maxLength: 255
+          minLength: 0
         sharingProcessStarted:
           type:
             - string
@@ -3914,10 +4170,16 @@ components:
             - string
             - "null"
           description: The orchestrator task identifier that was created
+          maxLength: 255
+          minLength: 0
         updatedAt:
           type: string
           format: date-time
           description: The time when the sharing state has been last updated
+      required:
+        - "externalId"
+        - "sharingStateType"
+        - "updatedAt"
     SiteGoldenRecordRelationV7Dto:
       type: object
       properties:
@@ -3927,8 +4189,14 @@ components:
             - IsReplacedBy
         sourceBpn:
           type: string
+          pattern: "^BPNS[0-9A-Z]{12}$"
         targetBpn:
           type: string
+          pattern: "^BPNS[0-9A-Z]{12}$"
+      required:
+        - "relationType"
+        - "sourceBpn"
+        - "targetBpn"
     SiteRepresentationInputV6Dto:
       type: object
       properties:
@@ -3958,6 +4226,8 @@ components:
             - "null"
           description: "The BPNS of the site, on which the business partner provides\
             \ a view."
+          maxLength: 255
+          minLength: 0
         name:
           type:
             - string
@@ -3965,6 +4235,8 @@ components:
           description: "The name of the site, on which the business partner provides\
             \ a view. This is not according to official registers but according to\
             \ the name the owner chooses."
+          maxLength: 255
+          minLength: 0
         states:
           type: array
           items:
@@ -3998,6 +4270,7 @@ components:
           type: string
           description: "The BPNS of the site, on which the business partner provides\
             \ a view."
+          pattern: "^BPNS[0-9A-Z]{12}$"
         name:
           type:
             - string
@@ -4005,6 +4278,8 @@ components:
           description: "The name of the site, on which the business partner provides\
             \ a view. This is not according to official registers but according to\
             \ the name the owner chooses."
+          maxLength: 255
+          minLength: 0
         confidenceCriteria:
           $ref: "#/components/schemas/ConfidenceCriteriaV7Dto"
         states:
@@ -4021,6 +4296,11 @@ components:
             - "null"
           format: date-time
           description: Timestamp when the associated site golden record was last updated
+      required:
+        - "confidenceCriteria"
+        - "goldenRecordRelations"
+        - "siteBpn"
+        - "states"
     SiteScriptVariantV6Dto:
       type: object
       properties:
@@ -4035,6 +4315,8 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
     StatsAddressTypesV6Response:
       type: object
       properties:
@@ -4065,6 +4347,11 @@ components:
         additionalTotal:
           type: integer
           format: int32
+      required:
+        - "additionalTotal"
+        - "legalAndSiteTotal"
+        - "legalTotal"
+        - "siteTotal"
     StatsConfidenceCriteriaV6Response:
       type: object
       properties:
@@ -4101,6 +4388,12 @@ components:
         confidenceLevelAverage:
           type: number
           format: float
+      required:
+        - "checkedByExternalDataSourceTotal"
+        - "confidenceLevelAverage"
+        - "numberOfBusinessPartnersAverage"
+        - "sharedByOwnerTotal"
+        - "uniqueTotal"
     StatsSharingStatesV6Response:
       type: object
       properties:
@@ -4137,6 +4430,12 @@ components:
         errorTotal:
           type: integer
           format: int32
+      required:
+        - "errorTotal"
+        - "initialTotal"
+        - "pendingTotal"
+        - "readyTotal"
+        - "successTotal"
     StatsStagesV6Response:
       type: object
       properties:
@@ -4155,6 +4454,9 @@ components:
         outputTotal:
           type: integer
           format: int32
+      required:
+        - "inputTotal"
+        - "outputTotal"
     StreetScriptVariantV6Dto:
       type: object
       properties:
@@ -4189,26 +4491,38 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         direction:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         namePrefix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         additionalNamePrefix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         nameSuffix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         additionalNameSuffix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
     StreetV6Dto:
       type: object
       description: "The street of the physical postal address, synonyms: road, avenue,\
@@ -4277,45 +4591,61 @@ components:
             - "null"
           description: "The street related information, which is usually printed before\
             \ the official street name on an address label."
+          maxLength: 255
+          minLength: 0
         additionalNamePrefix:
           type:
             - string
             - "null"
           description: "The additional street related information, which is usually\
             \ printed before the official street name on an address label."
+          maxLength: 255
+          minLength: 0
         name:
           type:
             - string
             - "null"
           description: The name of the street.
+          maxLength: 255
+          minLength: 0
         nameSuffix:
           type:
             - string
             - "null"
           description: "The street related information, which is usually printed after\
             \ the official street name on an address label."
+          maxLength: 255
+          minLength: 0
         additionalNameSuffix:
           type:
             - string
             - "null"
           description: "The additional street related information, which is usually\
             \ printed after the official street name on an address label."
+          maxLength: 255
+          minLength: 0
         houseNumber:
           type:
             - string
             - "null"
           description: The number representing the exact location of a building within
             the street.
+          maxLength: 255
+          minLength: 0
         houseNumberSupplement:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         milestone:
           type:
             - string
             - "null"
           description: "The number representing the exact location of an addressed\
             \ object within a street without house numbers, such as within long roads."
+          maxLength: 255
+          minLength: 0
         direction:
           type:
             - string
@@ -4323,6 +4653,8 @@ components:
           description: "The cardinal direction describing where the exit to the location\
             \ of the addressed object on large highways / motorways is located, such\
             \ as Highway 101 South."
+          maxLength: 255
+          minLength: 0
   securitySchemes:
     open_id_scheme:
       type: oauth2
