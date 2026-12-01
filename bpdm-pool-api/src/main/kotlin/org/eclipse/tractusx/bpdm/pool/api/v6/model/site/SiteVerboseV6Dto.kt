@@ -19,6 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.site
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
+import jakarta.validation.constraints.Pattern
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.IBaseSiteDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
@@ -26,12 +29,17 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.SiteDescription
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.businesspartner.ConfidenceCriteriaV6Dto
 import java.time.Instant
 
-@Schema(description = SiteDescription.header, deprecated = true)
+@Schema(
+    description = SiteDescription.header, deprecated = true,
+    requiredProperties = ["bpns", "name", "states", "bpnLegalEntity", "createdAt", "updatedAt", "confidenceCriteria", "isCatenaXMemberData"]
+)
 data class SiteVerboseV6Dto(
 
     @get:Schema(description = SiteDescription.bpns)
+    @get:Pattern(regexp = PoolConstraintsV6.BPNS_PATTERN)
     val bpns: String,
 
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val name: String,
     override val states: Collection<SiteStateVerboseV6Dto> = emptyList(),
 
@@ -39,6 +47,7 @@ data class SiteVerboseV6Dto(
     val isCatenaXMemberData: Boolean,
 
     @get:Schema(description = SiteDescription.bpnLegalEntity)
+    @get:Pattern(regexp = PoolConstraintsV6.BPNL_PATTERN)
     val bpnLegalEntity: String,
 
     @get:Schema(description = CommonDescription.createdAt)

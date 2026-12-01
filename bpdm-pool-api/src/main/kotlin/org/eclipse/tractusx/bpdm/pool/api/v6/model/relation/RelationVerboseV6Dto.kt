@@ -19,17 +19,24 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.relation
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Pattern
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.legalentity.LegalEntityRelationTypeV6
 
-@Schema(name = "RelationVerboseV6Dto", description = "Directed relation between two business partners", deprecated = true)
+@Schema(
+    name = "RelationVerboseV6Dto", description = "Directed relation between two business partners", deprecated = true,
+    requiredProperties = ["type", "businessPartnerSourceBpnl", "businessPartnerTargetBpnl"]
+)
 data class RelationVerboseV6Dto(
     @get:Schema(description = "The type of relation between the Legal Entities")
     val type: LegalEntityRelationTypeV6,
 
     @get:Schema(description = "BPN of partner from which the relation emerges (the source)")
+    @get:Pattern(regexp = PoolConstraintsV6.BPNL_PATTERN)
     val businessPartnerSourceBpnl: String,
 
     @get:Schema(description = "BPN of partner to which this relation goes (the target)")
+    @get:Pattern(regexp = PoolConstraintsV6.BPNL_PATTERN)
     val businessPartnerTargetBpnl: String,
 )

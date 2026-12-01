@@ -19,13 +19,21 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
+import jakarta.validation.constraints.Pattern
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.IdentifierTypeDescription
 
-@Schema(description = IdentifierTypeDescription.headerDetail, deprecated = true)
+@Schema(
+    description = IdentifierTypeDescription.headerDetail, deprecated = true,
+    requiredProperties = ["mandatory"]
+)
 data class IdentifierTypeDetailV6Dto(
 
     @get:Schema(description = IdentifierTypeDescription.detailCountry)
+    @get:Size(max = PoolConstraintsV6.COUNTRY_CODE_MAX_LENGTH)
+    @get:Pattern(regexp = PoolConstraintsV6.COUNTRY_CODE_PATTERN)
     val country: String?,
 
     @get:Schema(description = IdentifierTypeDescription.detailMandatory)

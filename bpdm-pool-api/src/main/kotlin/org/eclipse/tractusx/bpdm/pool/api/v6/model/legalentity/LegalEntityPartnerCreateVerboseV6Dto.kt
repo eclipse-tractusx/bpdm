@@ -25,7 +25,10 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityDescription
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.LogisticAddressVerboseV6Dto
 
-@Schema(description = LegalEntityDescription.headerUpsertResponse, deprecated = true)
+@Schema(
+    description = LegalEntityDescription.headerUpsertResponse, deprecated = true,
+    requiredProperties = ["legalAddress"]
+)
 data class LegalEntityPartnerCreateVerboseV6Dto(
 
     @field:JsonUnwrapped

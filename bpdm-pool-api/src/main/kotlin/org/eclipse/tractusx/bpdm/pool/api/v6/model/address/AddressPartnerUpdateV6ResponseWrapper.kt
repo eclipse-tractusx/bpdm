@@ -25,7 +25,10 @@ import org.eclipse.tractusx.bpdm.pool.api.v6.exception.AddressUpdateErrorV6
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.error.EntitiesWithErrorsV6
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.error.ErrorInfoV6
 
-@Schema(description = CommonDescription.headerEntityWithErrorsWrapper, deprecated = true)
+@Schema(
+    description = CommonDescription.headerEntityWithErrorsWrapper, deprecated = true,
+    requiredProperties = ["entities", "errors"]
+)
 data class AddressPartnerUpdateV6ResponseWrapper(
     override val entities: Collection<LogisticAddressVerboseV6Dto>,
     override val errors: Collection<ErrorInfoV6<AddressUpdateErrorV6>>

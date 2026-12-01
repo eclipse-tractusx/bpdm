@@ -25,7 +25,10 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.AddressStateDescr
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import java.time.LocalDateTime
 
-@Schema(description = AddressStateDescription.header, deprecated = true)
+@Schema(
+    description = AddressStateDescription.header, deprecated = true,
+    requiredProperties = ["type"]
+)
 data class AddressStateV6Dto(
     override val validFrom: LocalDateTime?,
     override val validTo: LocalDateTime?,
