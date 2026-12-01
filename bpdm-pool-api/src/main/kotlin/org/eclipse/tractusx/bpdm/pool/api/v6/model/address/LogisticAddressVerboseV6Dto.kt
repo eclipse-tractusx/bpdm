@@ -19,6 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.address
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Pattern
+import jakarta.validation.constraints.Size
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.AddressType
 import org.eclipse.tractusx.bpdm.common.dto.IBaseLogisticAddressDto
@@ -27,13 +30,18 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LogisticAddressDe
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.businesspartner.ConfidenceCriteriaV6Dto
 import java.time.Instant
 
-@Schema(description = LogisticAddressDescription.header, deprecated = true)
+@Schema(
+    description = LogisticAddressDescription.header, deprecated = true,
+    requiredProperties = ["bpna", "states", "identifiers", "physicalPostalAddress", "isCatenaXMemberData", "createdAt", "updatedAt", "confidenceCriteria"]
+)
 data class LogisticAddressVerboseV6Dto(
 
     @get:Schema(description = LogisticAddressDescription.bpna)
+    @get:Pattern(regexp = PoolConstraintsV6.BPNA_PATTERN)
     val bpna: String,
 
     @get:Schema(description = LogisticAddressDescription.name)
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val name: String? = null,
 
     override val states: Collection<AddressStateVerboseV6Dto> = emptyList(),
@@ -42,9 +50,11 @@ data class LogisticAddressVerboseV6Dto(
     override val alternativePostalAddress: AlternativePostalAddressVerboseV6Dto? = null,
 
     @get:Schema(description = LogisticAddressDescription.bpnLegalEntity)
+    @get:Pattern(regexp = PoolConstraintsV6.BPNL_PATTERN)
     val bpnLegalEntity: String?,
 
     @get:Schema(description = LogisticAddressDescription.bpnSite)
+    @get:Pattern(regexp = PoolConstraintsV6.BPNS_PATTERN)
     val bpnSite: String?,
 
     @get:Schema(description = "Indicates whether the address is owned and thus provided by a Catena-X Member.", name = "isCatenaXMemberData")

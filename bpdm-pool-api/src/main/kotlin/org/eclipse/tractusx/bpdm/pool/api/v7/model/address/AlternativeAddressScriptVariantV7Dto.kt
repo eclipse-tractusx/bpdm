@@ -20,8 +20,11 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.address
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 @Schema(requiredProperties = ["city"])
 data class AlternativeAddressScriptVariantV7Dto(
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val city: String
 )

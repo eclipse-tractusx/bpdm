@@ -19,19 +19,28 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output
 
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Pattern
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.*
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.*
 import java.time.Instant
 
 @Schema(
     description = "Generic business partner output with external id",
-    requiredProperties = ["externalId"]
+    requiredProperties = ["externalId", "nameParts", "identifiers", "states", "roles", "isOwnCompanyData", "legalEntity", "address", "scriptVariants", "additionalSites", "createdAt", "updatedAt"]
 )
 data class BusinessPartnerOutputV7Dto(
 
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val externalId: String,
+    @get:ArraySchema(
+        arraySchema = Schema(description = CommonDescription.nameParts),
+        schema = Schema(maxLength = GateConstraintsV7.TEXT_MAX_LENGTH)
+    )
     override val nameParts: List<String> = emptyList(),
     override val identifiers: Collection<BusinessPartnerIdentifierV7Dto> = emptyList(),
     override val states: Collection<BusinessPartnerStateOutputV7Dto> = emptyList(),
@@ -59,17 +68,22 @@ data class BusinessPartnerOutputV7Dto(
 
 @Schema(
     description = "Legal Entity properties of business partner output data",
-    requiredProperties = []
+    requiredProperties = ["legalEntityBpn", "confidenceCriteria", "states", "goldenRecordRelations"]
 )
 data class LegalEntityRepresentationOutputV7Dto(
-    override val legalEntityBpn: String? = null,
+    @get:Pattern(regexp = GateConstraintsV7.BPNL_PATTERN)
+    override val legalEntityBpn: String,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val legalName: String? = null,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val shortName: String? = null,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val legalForm: String? = null,
     val confidenceCriteria: ConfidenceCriteriaV7Dto? = null,
     @get:Schema(description = "Designates whether this legal entity is the ultimate owner in an ownership chain.")
     val ownershipUltimate: Boolean? = null,
     @get:Schema(description = "The BPNL of the designated ultimate owner up in the ownership chain.")
+    @get:Pattern(regexp = GateConstraintsV7.BPNL_PATTERN)
     val ultimateOwnerBpnl: String? = null,
     override val states: Collection<BusinessPartnerStateOutputV7Dto> = emptyList(),
     val goldenRecordRelations: List<LegalEntityGoldenRecordRelationV7Dto> = emptyList(),
@@ -79,10 +93,13 @@ data class LegalEntityRepresentationOutputV7Dto(
 ) : IBaseLegalEntityRepresentation
 
 @Schema(
-    description = "Site properties of business partner output data"
+    description = "Site properties of business partner output data",
+    requiredProperties = ["siteBpn", "confidenceCriteria", "states", "goldenRecordRelations"]
 )
 data class SiteRepresentationOutputV7Dto(
-    override val siteBpn: String? = null,
+    @get:Pattern(regexp = GateConstraintsV7.BPNS_PATTERN)
+    override val siteBpn: String,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val name: String? = null,
     val confidenceCriteria: ConfidenceCriteriaV7Dto? = null,
     override val states: Collection<BusinessPartnerStateOutputV7Dto> = emptyList(),
@@ -98,17 +115,21 @@ data class SiteRepresentationOutputV7Dto(
 )
 data class AdditionalSiteOutputV7Dto(
     @get:Schema(description = "The BPNS of the site")
+    @get:Pattern(regexp = GateConstraintsV7.BPNS_PATTERN)
     val siteBpn: String,
     @get:Schema(description = "The name of the site")
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val name: String? = null
 )
 
 @Schema(
     description = "Address properties of business partner output data",
-    requiredProperties = []
+    requiredProperties = ["addressBpn", "physicalPostalAddress", "confidenceCriteria", "states", "identifiers", "goldenRecordRelations"]
 )
 data class AddressComponentOutputV7Dto(
-    override val addressBpn: String? = null,
+    @get:Pattern(regexp = GateConstraintsV7.BPNA_PATTERN)
+    override val addressBpn: String,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val name: String? = null,
     override val addressType: AddressType? = null,
     override val physicalPostalAddress: PhysicalPostalAddressV7Dto = PhysicalPostalAddressV7Dto(),

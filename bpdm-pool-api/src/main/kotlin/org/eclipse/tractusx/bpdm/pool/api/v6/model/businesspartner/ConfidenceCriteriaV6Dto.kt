@@ -23,7 +23,10 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.IConfidenceCriteriaDto
 import java.time.LocalDateTime
 
-@Schema(deprecated = true)
+@Schema(
+    deprecated = true,
+    requiredProperties = ["sharedByOwner", "checkedByExternalDataSource", "numberOfSharingMembers", "lastConfidenceCheckAt", "nextConfidenceCheckAt", "confidenceLevel"]
+)
 data class ConfidenceCriteriaV6Dto(
     override val sharedByOwner: Boolean,
     override val checkedByExternalDataSource: Boolean,

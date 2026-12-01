@@ -19,8 +19,16 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner
 
+import io.swagger.v3.oas.annotations.media.ArraySchema
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
+
+@Schema(requiredProperties = ["scriptCode"])
 data class BusinessPartnerScriptVariantV6Dto (
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     val scriptCode: String,
+    @get:ArraySchema(schema = Schema(maxLength = GateConstraintsV6.TEXT_MAX_LENGTH))
     val nameParts: List<String> = emptyList(),
     val legalEntity: LegalEntityScriptVariantV6Dto = LegalEntityScriptVariantV6Dto(),
     val site: SiteScriptVariantV6Dto = SiteScriptVariantV6Dto(),

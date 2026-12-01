@@ -19,12 +19,21 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner
 
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
+
 data class PhysicalAddressScriptVariantV7Dto(
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val city: String? = null,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val district: String? = null,
     val street: StreetScriptVariantV7Dto = StreetScriptVariantV7Dto(),
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val industrialZone: String? = null,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val building: String? = null,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val floor: String? = null,
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val door: String? = null,
 )

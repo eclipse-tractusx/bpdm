@@ -6,7 +6,21 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
 For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/CHANGELOG.md) of the charts directly.
 
-## [7.6.0] - unreleased
+## [Unreleased]
+
+### Added
+
+- BPDM Gate: The OpenAPI document of the V6 and V7 APIs now declares the limits behind their existing behaviour: at most 255 characters per text field (20 for `ultimateOwnerBpnl`), at most `bpdm.api.upsert-limit` entries per business partner or relation upsert request, the BPN format of the BPNs in the output, non-negative counts in the statistics and changelog page responses, and the fields every request or response carries as required. The APIs themselves behave as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Pool: The OpenAPI document of the V6 and V7 APIs now declares the limits behind their existing behaviour: maximum text lengths and collection sizes, the country code and BPN formats, and the required fields. The APIs themselves behave as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+
+### Fixed
+
+- BPDM Gate: The OpenAPI document of the V6 and V7 APIs no longer lists the non-existent fields `postalAddress`, `bpnL` and `bpnA` as required. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Gate: The OpenAPI document of the V6 and V7 APIs now shows the field descriptions of the relation requests and responses and of the error response, and lists the fields of the error response as required. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Pool: The OpenAPI document of the V6 and V7 APIs no longer lists the non-existent field `requestKey` in the legal entity, site and address create and update requests. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Pool: The OpenAPI document of the V6 API now names the fields `isCatenaXMemberData` of the legal entity requests and `isActive` of the legal forms as they are sent, instead of `catenaXMemberData` and `active`. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+
+## [7.6.0] - 2026-11-26
 
 ### Added
 

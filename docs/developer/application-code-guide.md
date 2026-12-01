@@ -46,7 +46,7 @@ separate matter, settled by MDL.2.
 | Layer      | Suffix                         | Guarantees                                                                                                     |
 |------------|--------------------------------|----------------------------------------------------------------------------------------------------------------|
 | API        | `…V7Dto`, `…V7Request`, …     | The wire contract of one API version. Lives only at the controller boundary.                                   |
-| Raw        | `…Raw`                         | None. Anything that has not passed a parser: API input, remote responses, data prepared for a remote call. Raw from a controller MAY rely on CTL.3. |
+| Raw        | `…Raw`                         | None. Anything that has not passed a parser: API input, remote responses, data prepared for a remote call. Raw from a controller MAY rely on what it rejected under CTL.3. |
 | Parsed     | `…Parsed`                      | Normalized, validated, resolved. Each type stands for one documented set of guarantees.                       |
 | Output     | `…Record`, `…Result`, `…Stats` | What a use case hands back to the controller. No entities.                                                    |
 | Entity     | `…Db`                          | The persisted state. Trusted without parsing.                                                                  |
@@ -156,8 +156,8 @@ permitted, not expected.*
 - **API.2** Every API type MUST carry its version in its name (`RelationV7Dto`, `RelationTypeV7`, `GateErrorCodesV7`).
 - **API.3** API types MUST NOT appear outside controllers and their version's mappers. Shared enums from `bpdm-common`
   MAY be used throughout.
-- **API.4** A superseded API version MUST NOT change. Changes to the internal model MUST be absorbed by that version's
-  mappers.
+- **API.4** A superseded API version's contract MUST NOT change. Documenting behaviour it already has MAY still be added
+  to its OpenAPI specification. Changes to the internal model MUST be absorbed by that version's mappers.
 
 ## 2.2 Controllers (`CTL`)
 
@@ -165,11 +165,12 @@ permitted, not expected.*
   as the tenant, call one application service, and map its Output or rejection to the API version's response.
 - **CTL.2** A payload the controller cannot decode (invalid JSON or CSV syntax) MUST be rejected at the controller as a
   presentation error, never handed to a parser.
-- **CTL.3** A controller MUST reject, as a presentation error, a request that violates a constraint formally declared in
-  the API version's OpenAPI specification: data type, required field, enum value, format, length or size bound. Raw
-  types MAY rely on these constraints. Every other constraint — anything stated only in prose descriptions, cross-field
-  rules, references to existing data, business rules — MUST be left to the parser. The test: the controller rejects
-  exactly what a client could have detected from the specification alone.
+- **CTL.3** A controller MAY reject, as a presentation error, a request that violates a constraint formally declared in
+  the API version's OpenAPI specification: data type, required field, enum value, format, length or size bound. A
+  formal constraint the controller does not reject MUST be checked by the parser instead. Raw types MAY rely only on the
+  constraints their controller actually rejects. Every other constraint — anything stated only in prose descriptions,
+  cross-field rules, references to existing data, business rules — MUST be left to the parser. The test: the controller
+  rejects at most what a client could have detected from the specification alone.
 
 ## 2.3 Application services (`APP`)
 

@@ -19,9 +19,17 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.stats
 
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.PositiveOrZero
+
+@Schema(requiredProperties = ["legalAndSiteTotal", "legalTotal", "siteTotal", "additionalTotal"])
 data class StatsAddressTypesV6Response(
+    @get:PositiveOrZero
     val legalAndSiteTotal: Int,
+    @get:PositiveOrZero
     val legalTotal: Int,
+    @get:PositiveOrZero
     val siteTotal: Int,
+    @get:PositiveOrZero
     val additionalTotal: Int
 )

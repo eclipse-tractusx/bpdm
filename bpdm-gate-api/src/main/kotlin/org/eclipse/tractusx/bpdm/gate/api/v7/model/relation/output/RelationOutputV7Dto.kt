@@ -20,24 +20,34 @@
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.output
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Pattern
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationValidityPeriodDescription
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.RelationValidityPeriodV7Dto
 import java.time.Instant
 
-@Schema(description = RelationDescription.header)
+@Schema(
+    description = RelationDescription.header,
+    requiredProperties = ["externalId", "relationType", "sourceBpn", "targetBpn", "validityPeriods", "updatedAt"]
+)
 data class RelationOutputV7Dto(
     @get:Schema(description = RelationDescription.externalId)
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val externalId: String,
     @get:Schema(description = RelationDescription.relationType)
     val relationType: SharableRelationTypeV7,
     @get:Schema(description = RelationDescription.source)
+    @get:Pattern(regexp = GateConstraintsV7.BPN_PATTERN)
     val sourceBpn: String,
     @get:Schema(description = RelationDescription.target)
+    @get:Pattern(regexp = GateConstraintsV7.BPN_PATTERN)
     val targetBpn: String,
     @get:Schema(description = RelationValidityPeriodDescription.header)
     val validityPeriods: Collection<RelationValidityPeriodV7Dto>,
     @get:Schema(description = RelationDescription.reasonCode)
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val reasonCode: String?,
     @get:Schema(description = RelationDescription.updatedAt)
     val updatedAt: Instant

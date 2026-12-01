@@ -19,7 +19,13 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.stats
 
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.PositiveOrZero
+
+@Schema(requiredProperties = ["inputTotal", "outputTotal"])
 data class StatsStagesV7Response(
+    @get:PositiveOrZero
     val inputTotal: Int,
+    @get:PositiveOrZero
     val outputTotal: Int
 )

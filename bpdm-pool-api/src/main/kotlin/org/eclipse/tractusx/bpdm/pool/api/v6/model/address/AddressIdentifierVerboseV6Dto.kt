@@ -19,6 +19,8 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.address
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
@@ -26,10 +28,14 @@ import org.eclipse.tractusx.bpdm.common.dto.IAddressIdentifierDto
 import org.eclipse.tractusx.bpdm.common.dto.TypeKeyNameVerboseDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.AddressIdentifierDescription
 
-@Schema(description = AddressIdentifierDescription.header, deprecated = true)
+@Schema(
+    description = AddressIdentifierDescription.header, deprecated = true,
+    requiredProperties = ["value", "type"]
+)
 data class AddressIdentifierVerboseV6Dto(
 
     @get:Schema(description = AddressIdentifierDescription.value)
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val value: String,
 
     @field:JsonProperty("type")

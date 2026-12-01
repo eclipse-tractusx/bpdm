@@ -22,10 +22,14 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.address
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationDescription
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.relation.RelationValidityPeriodV7Dto
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 @Schema(
     name = "AddressRelationVerboseV7Dto",
-    description = "Directed relation between two business partners of type address"
+    description = "Directed relation between two business partners of type address",
+    requiredProperties = ["type", "businessPartnerSourceBpna", "businessPartnerTargetBpna", "validityPeriods"]
 )
 data class AddressRelationVerboseV7Dto(
 
@@ -33,14 +37,17 @@ data class AddressRelationVerboseV7Dto(
     val type: AddressRelationTypeV7,
 
     @get:Schema(description = "BPNA of the address from which the relation starts (source)")
+    @get:Pattern(regexp = PoolConstraintsV7.BPNA_PATTERN)
     val businessPartnerSourceBpna: String,
 
     @get:Schema(description = "BPNA of the address to which this relation points (target)")
+    @get:Pattern(regexp = PoolConstraintsV7.BPNA_PATTERN)
     val businessPartnerTargetBpna: String,
 
     @get:Schema(description = "Validity periods of this address relation")
     val validityPeriods: Collection<RelationValidityPeriodV7Dto>,
 
     @get:Schema(description = RelationDescription.reasonCode)
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val reasonCode: String?
 )

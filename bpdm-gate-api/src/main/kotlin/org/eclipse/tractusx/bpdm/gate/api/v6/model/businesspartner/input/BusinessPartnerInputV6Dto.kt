@@ -19,20 +19,28 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.input
 
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.*
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.*
 import java.time.Instant
 
 
 @Schema(
     description = "Generic business partner with external id",
-    requiredProperties = ["externalId", "postalAddress", "bpnL", "bpnA"]
+    requiredProperties = ["externalId", "nameParts", "identifiers", "states", "roles", "isOwnCompanyData", "legalEntity", "site", "address", "scriptVariants", "additionalSites", "createdAt", "updatedAt"]
 )
 data class BusinessPartnerInputV6Dto(
 
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val externalId: String,
+    @get:ArraySchema(
+        arraySchema = Schema(description = CommonDescription.nameParts),
+        schema = Schema(maxLength = GateConstraintsV6.TEXT_MAX_LENGTH)
+    )
     override val nameParts: List<String> = emptyList(),
     override val identifiers: Collection<BusinessPartnerIdentifierV6Dto> = emptyList(),
     override val states: Collection<BusinessPartnerStateV6Dto> = emptyList(),
@@ -56,19 +64,26 @@ data class BusinessPartnerInputV6Dto(
 ) : IBaseBusinessPartnerGateV6Dto
 
 data class LegalEntityRepresentationInputV6Dto(
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val legalEntityBpn: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val legalName: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val shortName: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val legalForm: String? = null,
     @get:Schema(description = "Designates whether this legal entity is the ultimate owner in an ownership chain.")
     val ownershipUltimate: Boolean? = null,
     @get:Schema(description = "The BPNL of the designated ultimate owner up in the ownership chain.")
+    @get:Size(max = GateConstraintsV6.ULTIMATE_OWNER_BPNL_MAX_LENGTH)
     val ultimateOwnerBpnl: String? = null,
     override val states: Collection<BusinessPartnerStateV6Dto> = emptyList(),
 ) : IBaseLegalEntityRepresentation
 
 data class SiteRepresentationInputV6Dto(
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val siteBpn: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val name: String? = null,
     override val states: Collection<BusinessPartnerStateV6Dto> = emptyList()
 ) : IBaseSiteRepresentation
@@ -76,8 +91,10 @@ data class SiteRepresentationInputV6Dto(
 @Schema(description = "A further site the business partner's address belongs to, next to the site in 'site'")
 data class AdditionalSiteInputV6Dto(
     @get:Schema(description = "The BPNS of the site, if it is known")
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     val siteBpn: String? = null,
     @get:Schema(description = "The name of the site")
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     val name: String? = null
 ) {
     companion object {
@@ -90,7 +107,9 @@ data class AdditionalSiteInputV6Dto(
 }
 
 data class AddressRepresentationInputV6Dto(
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val addressBpn: String? = null,
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val name: String? = null,
     override val addressType: AddressType? = null,
     override val physicalPostalAddress: PhysicalPostalAddressV6Dto = PhysicalPostalAddressV6Dto(),
