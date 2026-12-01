@@ -21,6 +21,9 @@ package org.eclipse.tractusx.bpdm.orchestrator.config
 
 import io.swagger.v3.oas.models.OpenAPI
 import io.swagger.v3.oas.models.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskCreateV6Request
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepReservationV6Request
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepResultV6Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsStepResultV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskCreateV7Request
@@ -29,7 +32,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepResultV7
 import org.springdoc.core.customizers.GlobalOpenApiCustomizer
 
 /**
- * Declares the configured upsert limit as the bound of the version 7 task creation, reservation and result requests.
+ * Declares the configured upsert limit as the bound of the version 6 and 7 task creation, reservation and result requests.
  */
 class UpsertLimitOpenApiCustomizer(
     private val apiConfigProperties: ApiConfigProperties
@@ -37,6 +40,10 @@ class UpsertLimitOpenApiCustomizer(
 
     override fun customise(openApi: OpenAPI) {
         val limit = apiConfigProperties.upsertLimit
+
+        property(openApi, TaskCreateV6Request::class.simpleName, TaskCreateV6Request::requests.name)?.maxItems = limit
+        property(openApi, TaskStepResultV6Request::class.simpleName, TaskStepResultV6Request::results.name)?.maxItems = limit
+        property(openApi, TaskStepReservationV6Request::class.simpleName, TaskStepReservationV6Request::amount.name)?.maximum = limit.toBigDecimal()
 
         property(openApi, TaskCreateV7Request::class.simpleName, TaskCreateV7Request::requests.name)?.maxItems = limit
         property(openApi, TaskCreateRelationsV7Request::class.simpleName, TaskCreateRelationsV7Request::requests.name)?.maxItems = limit

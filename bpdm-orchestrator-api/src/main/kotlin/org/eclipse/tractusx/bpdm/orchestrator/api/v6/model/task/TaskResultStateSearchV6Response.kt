@@ -19,6 +19,9 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task
 
+import io.swagger.v3.oas.annotations.media.Schema
+
+@Schema(requiredProperties = ["resultStates"])
 data class TaskResultStateSearchV6Response(
     val resultStates: List<ResultStateV6?>
 )

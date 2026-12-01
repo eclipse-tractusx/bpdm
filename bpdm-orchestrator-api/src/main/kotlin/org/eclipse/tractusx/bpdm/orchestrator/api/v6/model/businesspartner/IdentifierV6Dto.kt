@@ -20,13 +20,18 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
 @Schema(description = "The additional identifiers of this business partner (excluding the BPN)")
 data class IdentifierV6Dto(
     @get:Schema(description = "Value of the identifier")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val value: String?,
     @get:Schema(description = "The type of identifier")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val type: String?,
     @get:Schema(description = "The organisation that issued this identifier")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val issuingBody: String?
 )

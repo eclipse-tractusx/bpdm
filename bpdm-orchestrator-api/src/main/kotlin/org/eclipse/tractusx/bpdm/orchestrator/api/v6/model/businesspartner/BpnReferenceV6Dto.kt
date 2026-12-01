@@ -20,6 +20,8 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
 @Schema(description = "A reference to a BPN for the corresponding business partner data. " +
         "Either this reference contains an existing BPN or a BPN request identifier. " +
@@ -29,10 +31,12 @@ import io.swagger.v3.oas.annotations.media.Schema
         "This makes it possible for duplication check services to reference unique business partners by their own BPN request identifiers instead of needing to rely on BPNs for identification.")
 data class BpnReferenceV6Dto(
     @Schema(description =  "The value of the reference, either an existing BPN or a BPN request identifier (which is freely chosen by the duplication check provider)")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val referenceValue: String?,
     @Schema(description = "The desired BPN when a new golden record has to be created for this business partner data." +
             "Requires a BPN request identifier that is not associated with an existing BPN. " +
             "At this moment the golden record process does not support creating desired BPNs and ignores this field. ")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val desiredBpn: String?,
     @Schema(description =  "Whether this reference is a BPN or BPN request identifier")
     val referenceType: BpnReferenceTypeV6?

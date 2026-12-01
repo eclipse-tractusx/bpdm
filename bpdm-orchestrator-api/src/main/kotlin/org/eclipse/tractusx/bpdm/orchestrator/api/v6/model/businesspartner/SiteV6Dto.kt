@@ -20,12 +20,18 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
-@Schema(description = "Site information for this business partner data. " +
-        "A site of 'null' means the business partner data has no site.")
+@Schema(
+    description = "Site information for this business partner data. " +
+        "A site of 'null' means the business partner data has no site.",
+    requiredProperties = ["bpnReference", "states", "confidenceCriteria"]
+)
 data class SiteV6Dto(
     val bpnReference: BpnReferenceV6Dto,
     @Schema(description = "The name of this site")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val siteName: String?,
     @Schema(description = "The business state history of this site")
     val states: List<BusinessStateV6Dto>,

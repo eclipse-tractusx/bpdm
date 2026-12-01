@@ -21,12 +21,16 @@ package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task
 
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner.BusinessPartnerV6Dto
 
-@Schema(description = "A step result for a golden record task")
+@Schema(
+    description = "A step result for a golden record task",
+    requiredProperties = ["taskId", "businessPartner"]
+)
 data class TaskStepResultEntryV6Dto(
 
-    @get:Schema(description = "The identifier of the task for which this is a result", required = true)
+    @get:Schema(format = OrchestratorConstraintsV6.UUID_FORMAT, description = "The identifier of the task for which this is a result")
     val taskId: String,
 
     @get:Schema(description = "The actual result in form of business partner data. Maybe null if an error occurred during processing of this task.")

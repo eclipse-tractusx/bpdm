@@ -21,9 +21,12 @@ package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(description = "Address information of this business partner data. " +
+@Schema(
+    description = "Address information of this business partner data. " +
         "The address can be either a legal, site main and/or additional address. " +
-        "This can also refer to address information which is unknown to which type it belongs to.")
+        "This can also refer to address information which is unknown to which type it belongs to.",
+    requiredProperties = ["bpnReference", "identifiers", "states", "confidenceCriteria", "physicalAddress"]
+)
 data class PostalAddressV6Dto(
     override val bpnReference: BpnReferenceV6Dto,
     override val addressName: String?,

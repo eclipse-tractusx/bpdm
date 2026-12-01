@@ -20,17 +20,25 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
-@Schema(description = "Legal entity information for this business partner data. " +
+@Schema(
+    description = "Legal entity information for this business partner data. " +
         "Every business partner either is a legal entity or belongs to a legal entity." +
-        "There, a legal entity property is not allowed to be 'null'. " )
+        "There, a legal entity property is not allowed to be 'null'. ",
+    requiredProperties = ["bpnReference", "identifiers", "states", "confidenceCriteria", "legalAddress"]
+)
 data class LegalEntityV6Dto(
     val bpnReference: BpnReferenceV6Dto,
     @Schema(description = "The legal name of this legal entity according to official registers")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val legalName: String?,
     @Schema(description = "The abbreviated name of this legal entity, if it exists")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val legalShortName: String?,
     @Schema(description = "The legal form of this legal entity")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val legalForm: String?,
     @Schema(description = "Identifiers for this legal entity (in addition to the BPNL)")
     val identifiers: List<IdentifierV6Dto>,

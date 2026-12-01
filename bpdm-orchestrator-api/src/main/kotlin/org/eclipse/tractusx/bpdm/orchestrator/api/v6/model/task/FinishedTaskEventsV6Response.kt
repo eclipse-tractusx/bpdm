@@ -19,9 +19,12 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task
 
+import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import org.eclipse.tractusx.bpdm.common.dto.IPageDto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
+@Schema(requiredProperties = ["totalElements", "totalPages", "page", "contentSize", "content"])
 data class FinishedTaskEventsV6Response(
     override val totalElements: Long,
     override val totalPages: Int,
@@ -29,9 +32,11 @@ data class FinishedTaskEventsV6Response(
     override val contentSize: Int,
     override val content: Collection<Event>
 ): IPageDto<FinishedTaskEventsV6Response.Event>{
+    @Schema(requiredProperties = ["timestamp", "resultState", "taskId"])
     data class Event(
         val timestamp: Instant,
         val resultState: ResultStateV6,
+        @get:Schema(format = OrchestratorConstraintsV6.UUID_FORMAT)
         val taskId: String
     )
 }

@@ -9,11 +9,6 @@
     "url" : "http://localhost:8085",
     "description" : "Generated server url"
   } ],
-  "security" : [ {
-    "open_id_scheme" : [ ]
-  }, {
-    "bearer_scheme" : [ ]
-  } ],
   "paths" : {
     "/v7/sharing-member-records" : {
       "get" : {
@@ -776,28 +771,41 @@
             "$ref" : "#/components/schemas/GeoCoordinateV6Dto"
           },
           "country" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel1" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceType" : {
             "type" : [ "string", "null" ],
             "enum" : [ "PO_BOX", "PRIVATE_BAG", "BOITE_POSTALE" ]
           },
           "deliveryServiceQualifier" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceNumber" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "geographicCoordinates" ]
       },
       "AlternativeAddressV7Dto" : {
         "type" : "object",
@@ -848,10 +856,14 @@
         "description" : "A reference to a BPN for the corresponding business partner data. Either this reference contains an existing BPN or a BPN request identifier. The golden record process makes sure that the each unique BPN request identifier is associated to a unique BPN. For a new BPN request identifier the golden record process creates a new BPN (and golden record) and associates it with the BPN request identifier. Known BPN request identifiers are resolved to the BPN and the corresponding golden record is updated with the business partner data. This makes it possible for duplication check services to reference unique business partners by their own BPN request identifiers instead of needing to rely on BPNs for identification.",
         "properties" : {
           "referenceValue" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "desiredBpn" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "referenceType" : {
             "type" : [ "string", "null" ],
@@ -922,7 +934,9 @@
             }
           },
           "owningCompany" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "uncategorized" : {
             "$ref" : "#/components/schemas/UncategorizedPropertiesV6Dto"
@@ -949,7 +963,8 @@
             "description" : "The recognized golden record type this business partner data contains.\n* `Legal Entity`: The business partner data only contains legal entity and legal address information.\n* `Site`: The business partner data contains site, site main address and its parent legal entity information.\n* `Additional Address`: The business partner data contains an additional address, (optional) parent site and parent legal entity information.\n* `Null`: No clear type determined, undecided. The golden record process will not create golden record from this business partner data.",
             "enum" : [ "LegalEntity", "Site", "Address" ]
           }
-        }
+        },
+        "required" : [ "legalEntity", "nameParts", "uncategorized" ]
       },
       "BusinessPartnerV7Dto" : {
         "type" : "object",
@@ -1103,12 +1118,14 @@
         "type" : "object",
         "properties" : {
           "taskId" : {
-            "type" : "string"
+            "type" : "string",
+            "format" : "uuid"
           },
           "recordId" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "recordId", "taskId" ]
       },
       "Event" : {
         "type" : "object",
@@ -1122,9 +1139,11 @@
             "enum" : [ "Pending", "Success", "Error" ]
           },
           "taskId" : {
-            "type" : "string"
+            "type" : "string",
+            "format" : "uuid"
           }
-        }
+        },
+        "required" : [ "resultState", "taskId", "timestamp" ]
       },
       "FinishedTaskEventV7Dto" : {
         "type" : "object",
@@ -1174,7 +1193,8 @@
               "$ref" : "#/components/schemas/Event"
             }
           }
-        }
+        },
+        "required" : [ "content", "contentSize", "page", "totalElements", "totalPages" ]
       },
       "FinishedTaskEventsV7Response" : {
         "type" : "object",
@@ -1251,15 +1271,21 @@
         "properties" : {
           "value" : {
             "type" : [ "string", "null" ],
-            "description" : "Value of the identifier"
+            "description" : "Value of the identifier",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "type" : {
             "type" : [ "string", "null" ],
-            "description" : "The type of identifier"
+            "description" : "The type of identifier",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "issuingBody" : {
             "type" : [ "string", "null" ],
-            "description" : "The organisation that issued this identifier"
+            "description" : "The organisation that issued this identifier",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -1340,13 +1366,19 @@
             "$ref" : "#/components/schemas/BpnReferenceV6Dto"
           },
           "legalName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalShortName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalForm" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "identifiers" : {
             "type" : "array",
@@ -1372,7 +1404,8 @@
           "catenaXMemberData" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "bpnReference", "confidenceCriteria", "identifiers", "legalAddress", "states" ]
       },
       "LegalEntityV7Dto" : {
         "type" : "object",
@@ -1453,14 +1486,17 @@
         "description" : "A categorized name part for this business partner data",
         "properties" : {
           "name" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "type" : {
             "type" : "string",
             "description" : "NamePartType:\n* `LegalName` - Value is part of the legal entities' legal name\n* `ShortName` - Value is part of the legal entities' short name\n* `LegalForm` - Value is part of the legal entities' legal form name\n* `SiteName` - Value is part of the site's name\n* `AddressName` - Value is part of the address name\n",
             "enum" : [ "LegalName", "ShortName", "LegalForm", "SiteName", "AddressName" ]
           }
-        }
+        },
+        "required" : [ "name", "type" ]
       },
       "NamePartV7Dto" : {
         "type" : "object",
@@ -1559,48 +1595,75 @@
             "$ref" : "#/components/schemas/GeoCoordinateV6Dto"
           },
           "country" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel1" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel2" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel3" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "district" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "street" : {
             "$ref" : "#/components/schemas/StreetV6Dto"
           },
           "companyPostalCode" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "industrialZone" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "building" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "floor" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "door" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "taxJurisdictionCode" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "geographicCoordinates", "street" ]
       },
       "PhysicalAddressV7Dto" : {
         "type" : "object",
@@ -1736,7 +1799,9 @@
           },
           "addressName" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of this address"
+            "description" : "The name of this address",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "identifiers" : {
             "type" : "array",
@@ -1770,7 +1835,8 @@
             "deprecated" : true,
             "description" : "Whether this address information differs from its golden record counterpart in the Pool.Currently deprecated and ignored by the golden record creation and update process."
           }
-        }
+        },
+        "required" : [ "bpnReference", "confidenceCriteria", "identifiers", "physicalAddress", "states" ]
       },
       "PostalAddressV7Dto" : {
         "type" : "object",
@@ -1996,7 +2062,9 @@
             "$ref" : "#/components/schemas/BpnReferenceV6Dto"
           },
           "siteName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -2021,7 +2089,8 @@
             "type" : "boolean",
             "description" : "This site's main address is the legal address of the legal entity. The address information therefore is stored in the legal address."
           }
-        }
+        },
+        "required" : [ "bpnReference", "confidenceCriteria", "states" ]
       },
       "SiteV7Dto" : {
         "type" : "object",
@@ -2117,31 +2186,49 @@
         "description" : "The street of the physical postal address, synonyms: road, avenue, lane, boulevard, highway",
         "properties" : {
           "name" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "houseNumber" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "houseNumberSupplement" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "milestone" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "direction" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "namePrefix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNamePrefix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameSuffix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNameSuffix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -2223,10 +2310,12 @@
         "description" : "The golden record task's processing state together with optional business partner data in case processing is done",
         "properties" : {
           "taskId" : {
-            "type" : "string"
+            "type" : "string",
+            "format" : "uuid"
           },
           "recordId" : {
             "type" : "string",
+            "format" : "uuid",
             "description" : "The identifier of the gate record for which this task has been created"
           },
           "businessPartnerResult" : {
@@ -2236,7 +2325,7 @@
             "$ref" : "#/components/schemas/TaskProcessingStateV6Dto"
           }
         },
-        "required" : [ "processingState", "recordId", "taskId" ]
+        "required" : [ "businessPartnerResult", "processingState", "recordId", "taskId" ]
       },
       "TaskClientStateV7Dto" : {
         "type" : "object",
@@ -2313,13 +2402,15 @@
         "properties" : {
           "recordId" : {
             "type" : [ "string", "null" ],
+            "format" : "uuid",
             "description" : "The unique identifier for this record which was previously issued by the Orchestrator"
           },
           "businessPartner" : {
             "$ref" : "#/components/schemas/BusinessPartnerV6Dto",
             "description" : "The business partner data to be processed"
           }
-        }
+        },
+        "required" : [ "businessPartner" ]
       },
       "TaskCreateRequestEntryV7Dto" : {
         "type" : "object",
@@ -2350,10 +2441,11 @@
             "description" : "The list of tasks to create",
             "items" : {
               "$ref" : "#/components/schemas/TaskCreateRequestEntryV6Dto"
-            }
+            },
+            "maxItems" : 100
           }
         },
-        "required" : [ "mode" ]
+        "required" : [ "mode", "requests" ]
       },
       "TaskCreateV6Response" : {
         "type" : "object",
@@ -2365,7 +2457,8 @@
               "$ref" : "#/components/schemas/TaskClientStateV6Dto"
             }
           }
-        }
+        },
+        "required" : [ "createdTasks" ]
       },
       "TaskCreateV7Request" : {
         "type" : "object",
@@ -2411,7 +2504,9 @@
           },
           "description" : {
             "type" : "string",
-            "description" : "The free text, detailed description of the error"
+            "description" : "The free text, detailed description of the error",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         },
         "required" : [ "description", "type" ]
@@ -2522,7 +2617,7 @@
             "description" : "The timestamp until the task is removed from the Orchestrator"
           }
         },
-        "required" : [ "createdAt", "errors", "modifiedAt", "resultState", "step", "stepState" ]
+        "required" : [ "createdAt", "errors", "modifiedAt", "resultState", "step", "stepState", "timeout" ]
       },
       "TaskProcessingStateV7Dto" : {
         "type" : "object",
@@ -2689,10 +2784,12 @@
           "taskIds" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "format" : "uuid"
             }
           }
-        }
+        },
+        "required" : [ "taskIds" ]
       },
       "TaskResultStateSearchV6Response" : {
         "type" : "object",
@@ -2704,7 +2801,8 @@
               "enum" : [ "Pending", "Success", "Error" ]
             }
           }
-        }
+        },
+        "required" : [ "resultStates" ]
       },
       "TaskResultStateSearchV7Request" : {
         "type" : "object",
@@ -2755,7 +2853,8 @@
               "$ref" : "#/components/schemas/Entry"
             }
           }
-        }
+        },
+        "required" : [ "entries" ]
       },
       "TaskStateV6Response" : {
         "type" : "object",
@@ -2767,7 +2866,8 @@
               "$ref" : "#/components/schemas/TaskClientStateV6Dto"
             }
           }
-        }
+        },
+        "required" : [ "tasks" ]
       },
       "TaskStateV7Request" : {
         "type" : "object",
@@ -2801,20 +2901,20 @@
         "properties" : {
           "taskId" : {
             "type" : "string",
+            "format" : "uuid",
             "description" : "The identifier of the reserved task"
           },
           "recordId" : {
             "type" : "string",
+            "format" : "uuid",
             "description" : "The identifier of the gate record for which this task has been created"
           },
           "businessPartner" : {
             "$ref" : "#/components/schemas/BusinessPartnerV6Dto",
             "description" : "The business partner data to process"
-          },
-          "requestKey" : {
-            "type" : "string"
           }
-        }
+        },
+        "required" : [ "businessPartner", "recordId", "taskId" ]
       },
       "TaskStepReservationEntryV7Dto" : {
         "type" : "object",
@@ -2844,7 +2944,9 @@
           "amount" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "The maximum number of tasks to reserve. Can be fewer if queue is not full enough."
+            "description" : "The maximum number of tasks to reserve. Can be fewer if queue is not full enough.",
+            "maximum" : 100,
+            "minimum" : 1
           },
           "step" : {
             "type" : "string",
@@ -2852,7 +2954,7 @@
             "enum" : [ "CleanAndSync", "PoolSync", "Clean" ]
           }
         },
-        "required" : [ "amount", "step" ]
+        "required" : [ "step" ]
       },
       "TaskStepReservationV6Response" : {
         "type" : "object",
@@ -2871,7 +2973,8 @@
             "deprecated" : true,
             "description" : "The timestamp until the reservation is valid and results are accepted"
           }
-        }
+        },
+        "required" : [ "reservedTasks", "timeout" ]
       },
       "TaskStepReservationV7Request" : {
         "type" : "object",
@@ -2918,6 +3021,7 @@
         "properties" : {
           "taskId" : {
             "type" : "string",
+            "format" : "uuid",
             "description" : "The identifier of the task for which this is a result"
           },
           "businessPartner" : {
@@ -2932,7 +3036,7 @@
             }
           }
         },
-        "required" : [ "taskId" ]
+        "required" : [ "businessPartner", "taskId" ]
       },
       "TaskStepResultEntryV7Dto" : {
         "type" : "object",
@@ -2970,10 +3074,11 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TaskStepResultEntryV6Dto"
-            }
+            },
+            "maxItems" : 100
           }
         },
-        "required" : [ "step" ]
+        "required" : [ "results", "step" ]
       },
       "TaskStepResultV7Request" : {
         "type" : "object",
@@ -3000,8 +3105,10 @@
         "properties" : {
           "nameParts" : {
             "type" : "array",
+            "description" : "The plain uncategorized name of the business partner how it appears in the sharing member system",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "identifiers" : {
@@ -3023,7 +3130,8 @@
               "type" : "null"
             } ]
           }
-        }
+        },
+        "required" : [ "identifiers", "nameParts", "states" ]
       },
       "UncategorizedPropertiesV7Dto" : {
         "type" : "object",
@@ -3084,28 +3192,6 @@
           }
         },
         "required" : [ "nameParts", "scriptCode" ]
-      }
-    },
-    "securitySchemes" : {
-      "open_id_scheme" : {
-        "type" : "oauth2",
-        "flows" : {
-          "clientCredentials" : {
-            "tokenUrl" : "http://localhost:8180/realms/BPDM/protocol/openid-connect/token",
-            "scopes" : { }
-          },
-          "authorizationCode" : {
-            "authorizationUrl" : "http://localhost:8180/realms/BPDM/protocol/openid-connect/auth",
-            "tokenUrl" : "http://localhost:8180/realms/BPDM/protocol/openid-connect/token",
-            "refreshUrl" : "http://localhost:8180/realms/BPDM/protocol/openid-connect/token",
-            "scopes" : { }
-          }
-        }
-      },
-      "bearer_scheme" : {
-        "type" : "http",
-        "scheme" : "bearer",
-        "bearerFormat" : "JWT"
       }
     }
   }

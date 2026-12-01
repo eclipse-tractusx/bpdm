@@ -19,11 +19,19 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
-@Schema(description = "Business partner data that has not yet or can not be categorized")
+@Schema(
+    description = "Business partner data that has not yet or can not be categorized",
+    requiredProperties = ["nameParts", "identifiers", "states"]
+)
 data class UncategorizedPropertiesV6Dto(
-    @Schema(description = "The plain uncategorized name of the business partner how it appears in the sharing member system",)
+    @get:ArraySchema(
+        arraySchema = Schema(description = "The plain uncategorized name of the business partner how it appears in the sharing member system"),
+        schema = Schema(maxLength = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
+    )
     val nameParts: List<String>,
     @Schema(description = "Identifiers for which it is unknown whether they belong to the legal entity, site or any address")
     val identifiers: List<IdentifierV6Dto>,

@@ -20,17 +20,23 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
-@Schema(description = "Generic business partner data for golden record processing. " +
+@Schema(
+    description = "Generic business partner data for golden record processing. " +
         "Typically a sharing member shares incomplete and/or uncategorized business partner data to the golden record process. " +
         "The golden record process categorizes and completes the data in order to create and update the resulting golden records. " +
         "The golden records are found in the legalEntity, site and additionalAddress fields. " +
         "The business partner data needs to contain the full golden record parent relationship. " +
-        "This means, if an additional address is specified in the business partner data, also its legal entity and also its site parent (if a site exists) needs to be specified. ")
+        "This means, if an additional address is specified in the business partner data, also its legal entity and also its site parent (if a site exists) needs to be specified. ",
+    requiredProperties = ["nameParts", "uncategorized", "legalEntity"]
+)
 data class BusinessPartnerV6Dto(
     @Schema(description = "Fully categorized and cleaned name parts based on the uncategorized name parts provided")
     val nameParts: List<NamePartV6Dto>,
     @Schema(description = "The BPNL of the legal entity to which this business partner data belongs to")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val owningCompany: String?,
     val uncategorized: UncategorizedPropertiesV6Dto,
     val legalEntity: LegalEntityV6Dto,

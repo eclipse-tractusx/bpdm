@@ -20,25 +20,36 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
-@Schema(description = PostalAddressDescription.headerAlternative)
+@Schema(
+    description = PostalAddressDescription.headerAlternative,
+    requiredProperties = ["geographicCoordinates"]
+)
 data class AlternativeAddressV6Dto(
     val geographicCoordinates: GeoCoordinateV6Dto,
     @Schema(description = PostalAddressDescription.country)
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val country: String?,
     @Schema(description = PostalAddressDescription.administrativeAreaLevel1)
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val administrativeAreaLevel1: String?,
     @Schema(description = PostalAddressDescription.postalCode)
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val postalCode: String?,
     @Schema(description = PostalAddressDescription.city)
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val city: String?,
     @Schema(description = PostalAddressDescription.deliveryServiceType)
     val deliveryServiceType: DeliveryServiceType?,
     @Schema(description = PostalAddressDescription.deliveryServiceQualifier)
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val deliveryServiceQualifier: String?,
     @Schema(description = PostalAddressDescription.deliveryServiceNumber)
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val deliveryServiceNumber: String?
 ){
     companion object{

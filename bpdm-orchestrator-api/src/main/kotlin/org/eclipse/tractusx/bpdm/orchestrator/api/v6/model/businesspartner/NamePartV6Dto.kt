@@ -20,10 +20,16 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.OrchestratorConstraintsV6
 
-@Schema(description = "A categorized name part for this business partner data")
+@Schema(
+    description = "A categorized name part for this business partner data",
+    requiredProperties = ["name", "type"]
+)
 data class NamePartV6Dto(
     @Schema(description = "The name part value")
+    @get:Size(max = OrchestratorConstraintsV6.TEXT_MAX_LENGTH)
     val name: String,
     @get:Schema(description = "NamePartType:\n" +
             "* `LegalName` - Value is part of the legal entities' legal name\n" +
