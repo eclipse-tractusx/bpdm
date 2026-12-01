@@ -20,8 +20,13 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 
-@Schema(description = "Describes an error that happened during processing of a task \n")
+@Schema(
+    description = "Describes an error that happened during processing of a task \n",
+    requiredProperties = ["type", "description"]
+)
 data class TaskErrorV7Dto(
 
     @get:Schema(description = "The type of error that occurred. \n" +
@@ -30,9 +35,10 @@ data class TaskErrorV7Dto(
             "* `BpnErrorTooManyOptions`: The provided record can not link to a clear legal entity.\n" +
             "* `MandatoryFieldValidationFailed`: The provided record does not fulfill mandatory validation rules.\n" +
             "* `BlacklistCountryPresent`: The provided record is part of a country that is not allowed to be processed by the GR process (example: Brazil).\n" +
-            "* `UnknownSpecialCharacters`: The provided record contains unallowed special characters.\n" , required = true)
+            "* `UnknownSpecialCharacters`: The provided record contains unallowed special characters.\n" )
     val type: TaskErrorTypeV7,
 
-    @get:Schema(description = "The free text, detailed description of the error", required = true)
+    @get:Schema(description = "The free text, detailed description of the error")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val description: String
 )

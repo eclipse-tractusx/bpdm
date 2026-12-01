@@ -24,10 +24,13 @@ import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.AddressGoldenRecordRelationV7Dto
 
-@Schema(description = "The additional address information of this business partner data. " +
+@Schema(
+    description = "The additional address information of this business partner data. " +
         "An additional address is an address that is distinct from the legal and site main address. " +
         "The additional address is either an additional address of the legal entity (site is null) or of the site (site is not null). " +
-        "An additional address of 'Null' means the business partner data has no additional address")
+        "An additional address of 'Null' means the business partner data has no additional address",
+    requiredProperties = ["bpnReference", "identifiers", "states", "confidenceCriteria", "physicalAddress", "scriptVariants"]
+)
 data class PostalAddressWithScriptVariantsV7Dto(
     @field:JsonUnwrapped
     val postalProperties: PostalAddressV7Dto,

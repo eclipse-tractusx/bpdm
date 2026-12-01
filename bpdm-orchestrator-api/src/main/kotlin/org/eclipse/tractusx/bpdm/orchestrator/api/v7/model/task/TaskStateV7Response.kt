@@ -21,7 +21,10 @@ package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task
 
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(description = "Response object for giving a list of task states")
+@Schema(
+    description = "Response object for giving a list of task states",
+    requiredProperties = ["tasks"]
+)
 data class TaskStateV7Response(
 
     val tasks: List<TaskClientStateV7Dto>

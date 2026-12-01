@@ -20,19 +20,22 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
 
-@Schema(description = "The golden record task's processing state together with optional business partner relationship data in case processing is done")
+@Schema(
+    description = "The golden record task's processing state together with optional business partner relationship data in case processing is done",
+    requiredProperties = ["taskId", "recordId", "businessPartnerRelationsResult", "processingState"]
+)
 data class TaskClientRelationsStateV7Dto(
 
-    @get:Schema(required = true)
+    @get:Schema(format = OrchestratorConstraintsV7.UUID_FORMAT)
     val taskId: String,
 
-    @get:Schema(required = true, description = "The identifier of the gate record for which this task has been created")
+    @get:Schema(format = OrchestratorConstraintsV7.UUID_FORMAT, description = "The identifier of the gate record for which this task has been created")
     val recordId: String,
 
     val businessPartnerRelationsResult: BusinessPartnerRelationsV7Dto,
 
-    @get:Schema(required = true)
     val processingState: TaskProcessingRelationsStateV7Dto
 )

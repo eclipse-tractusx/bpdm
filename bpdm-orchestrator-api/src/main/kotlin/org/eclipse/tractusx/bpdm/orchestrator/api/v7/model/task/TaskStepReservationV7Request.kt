@@ -20,13 +20,18 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Min
 
-@Schema(description = "Request object for reserving a number of tasks waiting in a step queue.")
+@Schema(
+    description = "Request object for reserving a number of tasks waiting in a step queue.",
+    requiredProperties = ["step"]
+)
 data class TaskStepReservationV7Request(
 
-    @get:Schema(description = "The maximum number of tasks to reserve. Can be fewer if queue is not full enough.", required = true)
+    @get:Schema(description = "The maximum number of tasks to reserve. Can be fewer if queue is not full enough.")
+    @get:Min(1)
     val amount: Int = 10,
 
-    @get:Schema(description = "The step queue to reserve from", required = true)
+    @get:Schema(description = "The step queue to reserve from")
     val step: TaskStepV7
 )

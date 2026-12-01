@@ -20,8 +20,13 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 
+@Schema(requiredProperties = ["scriptCode", "physicalAddress"])
 data class PostalAddressScriptVariantWithScriptCodeV7Dto(
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val scriptCode: String,
     @field:JsonUnwrapped
     val postalProperties: PostalAddressScriptVariantV7Dto

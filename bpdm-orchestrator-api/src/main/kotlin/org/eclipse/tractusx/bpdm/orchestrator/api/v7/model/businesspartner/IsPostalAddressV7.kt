@@ -20,12 +20,15 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import java.time.Instant
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.AddressGoldenRecordRelationV7Dto
 
 interface IsPostalAddressV7{
     val bpnReference: BpnReferenceV7Dto
     @get:Schema( description = "The name of this address")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val addressName: String?
     @get:Schema(description = "Identifiers for this address (in addition to the BPNA)")
     val identifiers: List<IdentifierV7Dto>

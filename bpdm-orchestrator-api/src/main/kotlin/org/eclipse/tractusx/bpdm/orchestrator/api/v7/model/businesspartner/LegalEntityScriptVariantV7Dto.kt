@@ -19,9 +19,17 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
+
+@Schema(requiredProperties = ["scriptCode", "legalAddress"])
 data class LegalEntityScriptVariantV7Dto(
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val scriptCode: String,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val legalName: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val legalShortName: String?,
     val legalAddress: PostalAddressScriptVariantV7Dto
 )

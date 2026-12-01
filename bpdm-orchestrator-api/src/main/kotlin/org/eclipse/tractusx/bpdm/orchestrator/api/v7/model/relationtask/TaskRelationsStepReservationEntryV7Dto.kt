@@ -20,15 +20,19 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
 
-@Schema(description = "Task reservation entry")
+@Schema(
+    description = "Task reservation entry",
+    requiredProperties = ["taskId", "recordId", "businessPartnerRelations"]
+)
 data class TaskRelationsStepReservationEntryV7Dto(
 
-    @get:Schema(description = "The identifier of the reserved task")
+    @get:Schema(format = OrchestratorConstraintsV7.UUID_FORMAT, description = "The identifier of the reserved task")
     val taskId: String,
 
-    @get:Schema(description = "The identifier of the gate record for which this task has been created")
+    @get:Schema(format = OrchestratorConstraintsV7.UUID_FORMAT, description = "The identifier of the gate record for which this task has been created")
     val recordId: String,
 
     @get:Schema(description = "The business partner relations data to process")

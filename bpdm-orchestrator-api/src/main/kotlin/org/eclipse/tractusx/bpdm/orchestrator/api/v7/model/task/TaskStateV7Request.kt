@@ -20,13 +20,19 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 
-@Schema(description = "Request object for giving a list of task identifiers to search for the state of tasks")
+@Schema(
+    description = "Request object for giving a list of task identifiers to search for the state of tasks",
+    requiredProperties = ["entries"]
+)
 data class TaskStateV7Request(
 
     val entries: List<Entry>
 ){
+    @Schema(name = "TaskStateEntryV7Dto", requiredProperties = ["taskId", "recordId"])
     data class Entry(
+        @get:Schema(format = OrchestratorConstraintsV7.UUID_FORMAT)
         val taskId: String,
         val recordId: String
     )

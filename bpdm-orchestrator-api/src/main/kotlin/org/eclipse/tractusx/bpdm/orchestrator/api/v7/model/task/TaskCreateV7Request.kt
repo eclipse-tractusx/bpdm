@@ -22,10 +22,13 @@ package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(description = "Request object to specify for which business partner data tasks should be created and in which mode")
+@Schema(
+    description = "Request object to specify for which business partner data tasks should be created and in which mode",
+    requiredProperties = ["mode", "requests"]
+)
 data class TaskCreateV7Request(
 
-    @get:Schema(required = true, description = "The mode affecting which processing steps the business partner goes through")
+    @get:Schema(description = "The mode affecting which processing steps the business partner goes through")
     val mode: TaskModeV7,
 
     @get:ArraySchema(arraySchema = Schema(description = "The list of tasks to create"))

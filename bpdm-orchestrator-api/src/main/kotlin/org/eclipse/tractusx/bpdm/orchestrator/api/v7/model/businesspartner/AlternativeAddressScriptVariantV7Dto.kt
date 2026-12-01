@@ -19,6 +19,10 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
+
 data class AlternativeAddressScriptVariantV7Dto(
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val city: String?
 )

@@ -20,10 +20,12 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner.BusinessPartnerV7Dto
 
+@Schema(requiredProperties = ["businessPartner"])
 data class TaskCreateRequestEntryV7Dto(
-    @get:Schema(description = "The unique identifier for this record which was previously issued by the Orchestrator")
+    @get:Schema(format = OrchestratorConstraintsV7.UUID_FORMAT, description = "The unique identifier for this record which was previously issued by the Orchestrator")
     val recordId: String?,
     @get:Schema(description = "The business partner data to be processed")
     val businessPartner: BusinessPartnerV7Dto

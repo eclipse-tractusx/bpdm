@@ -19,12 +19,22 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 
-@Schema(description = "Uncategorized name parts of this business partner data written in a particular script")
+@Schema(
+    description = "Uncategorized name parts of this business partner data written in a particular script",
+    requiredProperties = ["scriptCode", "nameParts"]
+)
 data class UncategorizedScriptVariantV7Dto(
     @Schema(description = "The code of the script these name parts are written in")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val scriptCode: String,
-    @Schema(description = "The uncategorized name parts written in the script")
+    @get:ArraySchema(
+        arraySchema = Schema(description = "The uncategorized name parts written in the script"),
+        schema = Schema(maxLength = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
+    )
     val nameParts: List<String>
 )

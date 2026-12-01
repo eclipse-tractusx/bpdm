@@ -510,6 +510,10 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
+      required:
+        - bpnReference
     AddressGoldenRecordRelationV7Dto:
       type: object
       description: "A golden record relation between addresses, pointing from a source BPNA to a target BPNA"
@@ -520,8 +524,16 @@ components:
             - IsReplacedBy
         sourceBpn:
           type: string
+          maxLength: 255
+          minLength: 0
         targetBpn:
           type: string
+          maxLength: 255
+          minLength: 0
+      required:
+        - relationType
+        - sourceBpn
+        - targetBpn
     AlternativeAddressScriptVariantV7Dto:
       type: object
       properties:
@@ -529,6 +541,8 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
     AlternativeAddressV6Dto:
       type: object
       description: An alternative postal address describes an alternative way of delivery for example if the goods are to be picked up somewhere else.
@@ -577,18 +591,26 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         administrativeAreaLevel1:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         postalCode:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         city:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         deliveryServiceType:
           type:
             - string
@@ -601,10 +623,16 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         deliveryServiceNumber:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
+      required:
+        - geographicCoordinates
     BpnReferenceV6Dto:
       type: object
       description: A reference to a BPN for the corresponding business partner data. Either this reference contains an existing BPN or a BPN request identifier. The golden record process makes sure that the each unique BPN request identifier is associated to a unique BPN. For a new BPN request identifier the golden record process creates a new BPN (and golden record) and associates it with the BPN request identifier. Known BPN request identifiers are resolved to the BPN and the corresponding golden record is updated with the business partner data. This makes it possible for duplication check services to reference unique business partners by their own BPN request identifiers instead of needing to rely on BPNs for identification.
@@ -632,10 +660,14 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         desiredBpn:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         referenceType:
           type:
             - string
@@ -656,8 +688,12 @@ components:
             - IsReplacedBy
         businessPartnerSourceBpn:
           type: string
+          maxLength: 255
+          minLength: 0
         businessPartnerTargetBpn:
           type: string
+          maxLength: 255
+          minLength: 0
         validityPeriods:
           type: array
           items:
@@ -666,6 +702,13 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
+      required:
+        - businessPartnerSourceBpn
+        - businessPartnerTargetBpn
+        - relationType
+        - validityPeriods
     BusinessPartnerV6Dto:
       type: object
       description: "Generic business partner data for golden record processing. Typically a sharing member shares incomplete and/or uncategorized business partner data to the golden record process. The golden record process categorizes and completes the data in order to create and update the resulting golden records. The golden records are found in the legalEntity, site and additionalAddress fields. The business partner data needs to contain the full golden record parent relationship. This means, if an additional address is specified in the business partner data, also its legal entity and also its site parent (if a site exists) needs to be specified. "
@@ -716,6 +759,8 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         uncategorized:
           $ref: "#/components/schemas/UncategorizedPropertiesV7Dto"
         legalEntity:
@@ -747,6 +792,10 @@ components:
             - LegalEntity
             - Site
             - Address
+      required:
+        - legalEntity
+        - nameParts
+        - uncategorized
     BusinessStateV6Dto:
       type: object
       description: The business state information for the corresponding business partner
@@ -880,6 +929,25 @@ components:
             - Error
         taskId:
           type: string
+    FinishedTaskEventV7Dto:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        resultState:
+          type: string
+          enum:
+            - Pending
+            - Success
+            - Error
+        taskId:
+          type: string
+          format: uuid
+      required:
+        - resultState
+        - taskId
+        - timestamp
     FinishedTaskEventsV6Response:
       type: object
       properties:
@@ -927,7 +995,13 @@ components:
           type: array
           description: Collection of results in the page
           items:
-            $ref: "#/components/schemas/Event"
+            $ref: "#/components/schemas/FinishedTaskEventV7Dto"
+      required:
+        - content
+        - contentSize
+        - page
+        - totalElements
+        - totalPages
     GeoCoordinateV6Dto:
       type: object
       description: "The exact location of the physical postal address in latitude, longitude, and altitude."
@@ -994,16 +1068,22 @@ components:
             - string
             - "null"
           description: Value of the identifier
+          maxLength: 255
+          minLength: 0
         type:
           type:
             - string
             - "null"
           description: The type of identifier
+          maxLength: 255
+          minLength: 0
         issuingBody:
           type:
             - string
             - "null"
           description: The organisation that issued this identifier
+          maxLength: 255
+          minLength: 0
     LegalEntityGoldenRecordRelationV7Dto:
       type: object
       description: "A golden record relation between legal entities, pointing from a source BPNL to a target BPNL"
@@ -1017,23 +1097,40 @@ components:
             - IsReplacedBy
         sourceBpn:
           type: string
+          maxLength: 255
+          minLength: 0
         targetBpn:
           type: string
+          maxLength: 255
+          minLength: 0
+      required:
+        - relationType
+        - sourceBpn
+        - targetBpn
     LegalEntityScriptVariantV7Dto:
       type: object
       properties:
         scriptCode:
           type: string
+          maxLength: 255
+          minLength: 0
         legalName:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         legalShortName:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         legalAddress:
           $ref: "#/components/schemas/PostalAddressScriptVariantV7Dto"
+      required:
+        - legalAddress
+        - scriptCode
     LegalEntityV6Dto:
       type: object
       description: "Legal entity information for this business partner data. Every business partner either is a legal entity or belongs to a legal entity.There, a legal entity property is not allowed to be 'null'. "
@@ -1080,14 +1177,20 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         legalShortName:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         legalForm:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         identifiers:
           type: array
           items:
@@ -1110,6 +1213,8 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         legalAddress:
           $ref: "#/components/schemas/PostalAddressV7Dto"
         scriptVariants:
@@ -1130,6 +1235,13 @@ components:
             - boolean
             - "null"
           description: Indicates whether the legal entity is a data space participant or is managed by one.
+      required:
+        - bpnReference
+        - confidenceCriteria
+        - identifiers
+        - legalAddress
+        - scriptVariants
+        - states
     NamePartV6Dto:
       type: object
       description: A categorized name part for this business partner data
@@ -1157,6 +1269,8 @@ components:
       properties:
         name:
           type: string
+          maxLength: 255
+          minLength: 0
         type:
           type: string
           description: |
@@ -1172,6 +1286,9 @@ components:
             - LegalForm
             - SiteName
             - AddressName
+      required:
+        - name
+        - type
     PageDtoSharingMemberRecordV7Dto:
       type: object
       description: Paginated collection of results
@@ -1204,28 +1321,42 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         district:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         street:
           $ref: "#/components/schemas/StreetScriptVariantV7Dto"
         industrialZone:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         building:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         floor:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         door:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
+      required:
+        - street
     PhysicalAddressV6Dto:
       type: object
       description: "A physical postal address describes the physical location of an office, warehouse, gate, etc."
@@ -1296,56 +1427,85 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         administrativeAreaLevel1:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         administrativeAreaLevel2:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         administrativeAreaLevel3:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         postalCode:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         city:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         district:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         street:
           $ref: "#/components/schemas/StreetV7Dto"
         companyPostalCode:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         industrialZone:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         building:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         floor:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         door:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         taxJurisdictionCode:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
+      required:
+        - geographicCoordinates
+        - street
     PostalAddressScriptVariantV7Dto:
       type: object
       properties:
@@ -1353,27 +1513,38 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         physicalAddress:
           $ref: "#/components/schemas/PhysicalAddressScriptVariantV7Dto"
         alternativeAddress:
           oneOf:
             - $ref: "#/components/schemas/AlternativeAddressScriptVariantV7Dto"
             - type: "null"
+      required:
+        - physicalAddress
     PostalAddressScriptVariantWithScriptCodeV7Dto:
       type: object
       properties:
         scriptCode:
           type: string
+          maxLength: 255
+          minLength: 0
         addressName:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         physicalAddress:
           $ref: "#/components/schemas/PhysicalAddressScriptVariantV7Dto"
         alternativeAddress:
           oneOf:
             - $ref: "#/components/schemas/AlternativeAddressScriptVariantV7Dto"
             - type: "null"
+      required:
+        - physicalAddress
+        - scriptCode
     PostalAddressV6Dto:
       type: object
       description: "Address information of this business partner data. The address can be either a legal, site main and/or additional address. This can also refer to address information which is unknown to which type it belongs to."
@@ -1420,6 +1591,8 @@ components:
             - string
             - "null"
           description: The name of this address
+          maxLength: 255
+          minLength: 0
         identifiers:
           type: array
           description: Identifiers for this address (in addition to the BPNA)
@@ -1455,6 +1628,12 @@ components:
             - "null"
           format: date-time
           description: Timestamp when this address was last updated in the source system
+      required:
+        - bpnReference
+        - confidenceCriteria
+        - identifiers
+        - physicalAddress
+        - states
     PostalAddressWithScriptVariantsV7Dto:
       type: object
       description: The additional address information of this business partner data. An additional address is an address that is distinct from the legal and site main address. The additional address is either an additional address of the legal entity (site is null) or of the site (site is not null). An additional address of 'Null' means the business partner data has no additional address
@@ -1466,6 +1645,8 @@ components:
             - string
             - "null"
           description: The name of this address
+          maxLength: 255
+          minLength: 0
         identifiers:
           type: array
           description: Identifiers for this address (in addition to the BPNA)
@@ -1505,6 +1686,13 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PostalAddressScriptVariantWithScriptCodeV7Dto"
+      required:
+        - bpnReference
+        - confidenceCriteria
+        - identifiers
+        - physicalAddress
+        - scriptVariants
+        - states
     RelationValidityPeriodV7Dto:
       type: object
       properties:
@@ -1518,18 +1706,25 @@ components:
             - "null"
           format: date
           description: The last date on which the relation is valid (inclusive).
+      required:
+        - validFrom
     SharingMemberRecordUpdateV7Request:
       type: object
       properties:
         recordId:
           type: string
+          format: uuid
         isGoldenRecordCounted:
           type: boolean
+      required:
+        - isGoldenRecordCounted
+        - recordId
     SharingMemberRecordV7Dto:
       type: object
       properties:
         recordId:
           type: string
+          format: uuid
         createdAt:
           type: string
           format: date-time
@@ -1540,6 +1735,10 @@ components:
           type:
             - boolean
             - "null"
+      required:
+        - createdAt
+        - recordId
+        - updatedAt
     SiteGoldenRecordRelationV7Dto:
       type: object
       description: "A golden record relation between sites, pointing from a source BPNS to a target BPNS"
@@ -1550,17 +1749,33 @@ components:
             - IsReplacedBy
         sourceBpn:
           type: string
+          maxLength: 255
+          minLength: 0
         targetBpn:
           type: string
+          maxLength: 255
+          minLength: 0
+      required:
+        - relationType
+        - sourceBpn
+        - targetBpn
     SiteScriptVariantV7Dto:
       type: object
       properties:
         scriptCode:
           type: string
+          maxLength: 255
+          minLength: 0
         siteName:
           type: string
+          maxLength: 255
+          minLength: 0
         mainAddress:
           $ref: "#/components/schemas/PostalAddressScriptVariantV7Dto"
+      required:
+        - mainAddress
+        - scriptCode
+        - siteName
     SiteV6Dto:
       type: object
       description: Site information for this business partner data. A site of 'null' means the business partner data has no site.
@@ -1598,6 +1813,8 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         states:
           type: array
           items:
@@ -1628,6 +1845,11 @@ components:
         siteMainIsLegalAddress:
           type: boolean
           description: This site's main address is the legal address of the legal entity. The address information therefore is stored in the legal address.
+      required:
+        - bpnReference
+        - confidenceCriteria
+        - scriptVariants
+        - states
     StreetScriptVariantV7Dto:
       type: object
       properties:
@@ -1635,26 +1857,38 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         direction:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         namePrefix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         additionalNamePrefix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         nameSuffix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         additionalNameSuffix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
     StreetV6Dto:
       type: object
       description: "The street of the physical postal address, synonyms: road, avenue, lane, boulevard, highway"
@@ -1703,52 +1937,73 @@ components:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         houseNumber:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         houseNumberSupplement:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         milestone:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         direction:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         namePrefix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         additionalNamePrefix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         nameSuffix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
         additionalNameSuffix:
           type:
             - string
             - "null"
+          maxLength: 255
+          minLength: 0
     TaskClientRelationsStateV7Dto:
       type: object
       description: The golden record task's processing state together with optional business partner relationship data in case processing is done
       properties:
         taskId:
           type: string
+          format: uuid
         recordId:
           type: string
+          format: uuid
           description: The identifier of the gate record for which this task has been created
         businessPartnerRelationsResult:
           $ref: "#/components/schemas/BusinessPartnerRelationsV7Dto"
         processingState:
           $ref: "#/components/schemas/TaskProcessingRelationsStateV7Dto"
       required:
+        - businessPartnerRelationsResult
         - processingState
         - recordId
         - taskId
@@ -1775,14 +2030,17 @@ components:
       properties:
         taskId:
           type: string
+          format: uuid
         recordId:
           type: string
+          format: uuid
           description: The identifier of the gate record for which this task has been created
         businessPartnerResult:
           $ref: "#/components/schemas/BusinessPartnerV7Dto"
         processingState:
           $ref: "#/components/schemas/TaskProcessingStateV7Dto"
       required:
+        - businessPartnerResult
         - processingState
         - recordId
         - taskId
@@ -1793,10 +2051,13 @@ components:
           type:
             - string
             - "null"
+          format: uuid
           description: The unique identifier for this record which was previously issued by the Orchestrator
         businessPartnerRelations:
           $ref: "#/components/schemas/BusinessPartnerRelationsV7Dto"
           description: The business partner relationship data to be processed
+      required:
+        - businessPartnerRelations
     TaskCreateRelationsV7Request:
       type: object
       description: Request object to specify for which business partner relationship data tasks should be created and in which mode
@@ -1812,8 +2073,10 @@ components:
           description: The list of tasks to create
           items:
             $ref: "#/components/schemas/TaskCreateRelationsRequestEntryV7Dto"
+          maxItems: 100
       required:
         - mode
+        - requests
     TaskCreateRelationsV7Response:
       type: object
       description: Response object for giving a list of created tasks
@@ -1822,6 +2085,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaskClientRelationsStateV7Dto"
+      required:
+        - createdTasks
     TaskCreateRequestEntryV6Dto:
       type: object
       properties:
@@ -1840,10 +2105,13 @@ components:
           type:
             - string
             - "null"
+          format: uuid
           description: The unique identifier for this record which was previously issued by the Orchestrator
         businessPartner:
           $ref: "#/components/schemas/BusinessPartnerV7Dto"
           description: The business partner data to be processed
+      required:
+        - businessPartner
     TaskCreateV6Request:
       type: object
       description: Request object to specify for which business partner data tasks should be created and in which mode
@@ -1884,8 +2152,10 @@ components:
           description: The list of tasks to create
           items:
             $ref: "#/components/schemas/TaskCreateRequestEntryV7Dto"
+          maxItems: 100
       required:
         - mode
+        - requests
     TaskCreateV7Response:
       type: object
       description: Response object for giving a list of created tasks
@@ -1894,6 +2164,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaskClientStateV7Dto"
+      required:
+        - createdTasks
     TaskErrorV6Dto:
       type: object
       description: "Describes an error that happened during processing of a task \n"
@@ -1935,6 +2207,8 @@ components:
         description:
           type: string
           description: "The free text, detailed description of the error"
+          maxLength: 255
+          minLength: 0
       required:
         - description
         - type
@@ -1989,6 +2263,7 @@ components:
         - resultState
         - step
         - stepState
+        - timeout
     TaskProcessingStateV6Dto:
       type: object
       description: Contains detailed information about the current processing state of a golden record task
@@ -2091,6 +2366,7 @@ components:
         - resultState
         - step
         - stepState
+        - timeout
     TaskRelationsErrorV7Dto:
       type: object
       description: "Describes an error that happened during processing of a task \n"
@@ -2104,6 +2380,8 @@ components:
         description:
           type: string
           description: "The free text, detailed description of the error"
+          maxLength: 255
+          minLength: 0
       required:
         - description
         - type
@@ -2115,19 +2393,27 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaskClientRelationsStateV7Dto"
+      required:
+        - tasks
     TaskRelationsStepReservationEntryV7Dto:
       type: object
       description: Task reservation entry
       properties:
         taskId:
           type: string
+          format: uuid
           description: The identifier of the reserved task
         recordId:
           type: string
+          format: uuid
           description: The identifier of the gate record for which this task has been created
         businessPartnerRelations:
           $ref: "#/components/schemas/BusinessPartnerRelationsV7Dto"
           description: The business partner relations data to process
+      required:
+        - businessPartnerRelations
+        - recordId
+        - taskId
     TaskRelationsStepReservationV7Response:
       type: object
       description: Response object for giving a list of reserved tasks
@@ -2142,12 +2428,16 @@ components:
           format: date-time
           deprecated: true
           description: The timestamp until the reservation is valid and results are accepted
+      required:
+        - reservedTasks
+        - timeout
     TaskRelationsStepResultEntryV7Dto:
       type: object
       description: A step result for a relations golden record task
       properties:
         taskId:
           type: string
+          format: uuid
           description: The identifier of the task for which this is a result
         businessPartnerRelations:
           $ref: "#/components/schemas/BusinessPartnerRelationsV7Dto"
@@ -2158,6 +2448,7 @@ components:
           items:
             $ref: "#/components/schemas/TaskRelationsErrorV7Dto"
       required:
+        - businessPartnerRelations
         - taskId
     TaskRelationsStepResultV7Request:
       type: object
@@ -2174,7 +2465,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaskRelationsStepResultEntryV7Dto"
+          maxItems: 100
       required:
+        - results
         - step
     TaskResultStateSearchV6Request:
       type: object
@@ -2201,6 +2494,9 @@ components:
           type: array
           items:
             type: string
+            format: uuid
+      required:
+        - taskIds
     TaskResultStateSearchV7Response:
       type: object
       properties:
@@ -2212,6 +2508,19 @@ components:
               - Pending
               - Success
               - Error
+      required:
+        - resultStates
+    TaskStateEntryV7Dto:
+      type: object
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        recordId:
+          type: string
+      required:
+        - recordId
+        - taskId
     TaskStateV6Request:
       type: object
       description: Request object for giving a list of task identifiers to search for the state of tasks
@@ -2235,7 +2544,9 @@ components:
         entries:
           type: array
           items:
-            $ref: "#/components/schemas/Entry"
+            $ref: "#/components/schemas/TaskStateEntryV7Dto"
+      required:
+        - entries
     TaskStateV7Response:
       type: object
       description: Response object for giving a list of task states
@@ -2244,6 +2555,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaskClientStateV7Dto"
+      required:
+        - tasks
     TaskStepReservationEntryV6Dto:
       type: object
       description: Task reservation entry
@@ -2265,15 +2578,19 @@ components:
       properties:
         taskId:
           type: string
+          format: uuid
           description: The identifier of the reserved task
         recordId:
           type: string
+          format: uuid
           description: The identifier of the gate record for which this task has been created
         businessPartner:
           $ref: "#/components/schemas/BusinessPartnerV7Dto"
           description: The business partner data to process
-        requestKey:
-          type: string
+      required:
+        - businessPartner
+        - recordId
+        - taskId
     TaskStepReservationV6Request:
       type: object
       description: Request object for reserving a number of tasks waiting in a step queue.
@@ -2314,6 +2631,8 @@ components:
           type: integer
           format: int32
           description: The maximum number of tasks to reserve. Can be fewer if queue is not full enough.
+          maximum: 100
+          minimum: 1
         step:
           type: string
           description: The step queue to reserve from
@@ -2322,7 +2641,6 @@ components:
             - PoolSync
             - Clean
       required:
-        - amount
         - step
     TaskStepReservationV7Response:
       type: object
@@ -2338,6 +2656,9 @@ components:
           format: date-time
           deprecated: true
           description: The timestamp until the reservation is valid and results are accepted
+      required:
+        - reservedTasks
+        - timeout
     TaskStepResultEntryV6Dto:
       type: object
       description: A step result for a golden record task
@@ -2361,6 +2682,7 @@ components:
       properties:
         taskId:
           type: string
+          format: uuid
           description: The identifier of the task for which this is a result
         businessPartner:
           $ref: "#/components/schemas/BusinessPartnerV7Dto"
@@ -2371,6 +2693,7 @@ components:
           items:
             $ref: "#/components/schemas/TaskErrorV7Dto"
       required:
+        - businessPartner
         - taskId
     TaskStepResultV6Request:
       type: object
@@ -2404,7 +2727,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TaskStepResultEntryV7Dto"
+          maxItems: 100
       required:
+        - results
         - step
     UncategorizedPropertiesV6Dto:
       type: object
@@ -2432,8 +2757,10 @@ components:
       properties:
         nameParts:
           type: array
+          description: The plain uncategorized name of the business partner how it appears in the sharing member system
           items:
             type: string
+            maxLength: 255
         identifiers:
           type: array
           items:
@@ -2450,16 +2777,27 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/UncategorizedScriptVariantV7Dto"
+      required:
+        - identifiers
+        - nameParts
+        - states
     UncategorizedScriptVariantV7Dto:
       type: object
       description: Uncategorized name parts of this business partner data written in a particular script
       properties:
         scriptCode:
           type: string
+          maxLength: 255
+          minLength: 0
         nameParts:
           type: array
+          description: The uncategorized name parts written in the script
           items:
             type: string
+            maxLength: 255
+      required:
+        - nameParts
+        - scriptCode
   securitySchemes:
     open_id_scheme:
       type: oauth2

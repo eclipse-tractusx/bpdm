@@ -20,20 +20,28 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationValidityPeriodDescription
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 
-@Schema(description = "The business partner relations data to be processed ")
+@Schema(
+    description = "The business partner relations data to be processed ",
+    requiredProperties = ["relationType", "businessPartnerSourceBpn", "businessPartnerTargetBpn", "validityPeriods"]
+)
 data class BusinessPartnerRelationsV7Dto(
     @Schema(description = "The type of relation between the business partners")
     val relationType: RelationTypeV7,
     @Schema(description = "The business partner from which the relation emerges (the source)")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val businessPartnerSourceBpn: String,
     @Schema(description = "The business partner to which this relation goes (the target)")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val businessPartnerTargetBpn: String,
     @Schema(description = RelationValidityPeriodDescription.header)
     val validityPeriods : Collection<RelationValidityPeriodV7Dto>,
     @Schema(description = RelationDescription.reasonCode)
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val reasonCode: String?,
 ) {
     companion object {

@@ -19,13 +19,24 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
+
+@Schema(requiredProperties = ["street"])
 data class PhysicalAddressScriptVariantV7Dto(
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val city: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val district: String?,
     val street: StreetScriptVariantV7Dto,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val industrialZone: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val building: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val floor: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val door: String?,
 ){
     companion object{

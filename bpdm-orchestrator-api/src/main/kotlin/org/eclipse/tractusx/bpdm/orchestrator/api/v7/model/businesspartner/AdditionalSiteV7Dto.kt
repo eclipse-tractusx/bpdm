@@ -20,12 +20,18 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 
-@Schema(description = "A further site an address belongs to. " +
+@Schema(
+    description = "A further site an address belongs to. " +
         "It carries only what identifies the site, because it is never the subject of the business partner data it appears in: " +
-        "the address it belongs to is the one stated by the surrounding business partner data.")
+        "the address it belongs to is the one stated by the surrounding business partner data.",
+    requiredProperties = ["bpnReference"]
+)
 data class AdditionalSiteV7Dto(
     val bpnReference: BpnReferenceV7Dto,
     @Schema(description = "The name of this site")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val siteName: String?
 )

@@ -20,19 +20,27 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import java.time.Instant
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.LegalEntityGoldenRecordRelationV7Dto
 
-@Schema(description = "Legal entity information for this business partner data. " +
+@Schema(
+    description = "Legal entity information for this business partner data. " +
         "Every business partner either is a legal entity or belongs to a legal entity." +
-        "There, a legal entity property is not allowed to be 'null'. " )
+        "There, a legal entity property is not allowed to be 'null'. ",
+    requiredProperties = ["bpnReference", "identifiers", "states", "confidenceCriteria", "legalAddress", "scriptVariants"]
+)
 data class LegalEntityV7Dto(
     val bpnReference: BpnReferenceV7Dto,
     @Schema(description = "The legal name of this legal entity according to official registers")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val legalName: String?,
     @Schema(description = "The abbreviated name of this legal entity, if it exists")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val legalShortName: String?,
     @Schema(description = "The legal form of this legal entity")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val legalForm: String?,
     @Schema(description = "Identifiers for this legal entity (in addition to the BPNL)")
     val identifiers: List<IdentifierV7Dto>,
@@ -50,6 +58,7 @@ data class LegalEntityV7Dto(
     val ownershipUltimate: Boolean? = null,
     @Schema(description = "The BPNL of the ultimate owner in the ownership chain. " +
             "This value is persisted by the Pool and remains empty in this feature.")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val ultimateOwnerBpnl: String? = null,
     val legalAddress: PostalAddressV7Dto,
     val scriptVariants: List<LegalEntityScriptVariantV7Dto>,

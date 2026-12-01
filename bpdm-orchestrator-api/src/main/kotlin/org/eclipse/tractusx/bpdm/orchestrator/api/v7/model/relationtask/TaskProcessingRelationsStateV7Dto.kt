@@ -25,29 +25,31 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.ResultStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
 
-@Schema(description = "Contains detailed information about the current processing state of a relations golden record task")
+@Schema(
+    description = "Contains detailed information about the current processing state of a relations golden record task",
+    requiredProperties = ["resultState", "step", "stepState", "errors", "createdAt", "modifiedAt", "timeout"]
+)
 data class TaskProcessingRelationsStateV7Dto(
 
-    @get:Schema(description = "The processing result of the task, can also still be pending", required = true)
+    @get:Schema(description = "The processing result of the task, can also still be pending")
     val resultState: ResultStateV7,
 
-    @get:Schema(description = "The last step this task has entered", required = true)
+    @get:Schema(description = "The last step this task has entered")
     val step: TaskStepV7,
 
-    @get:Schema(description = "Whether the task is queued or already reserved for the latest step", required = true)
+    @get:Schema(description = "Whether the task is queued or already reserved for the latest step")
     val stepState: StepStateV7,
 
     @get:Schema(
         description = "The actual errors that happened during processing if the task has an error result state. " +
-                "The errors refer to the latest step.",
-        required = true
+                "The errors refer to the latest step."
     )
     val errors: List<TaskRelationsErrorV7Dto> = emptyList(),
 
-    @get:Schema(description = "When the task has been created", required = true)
+    @get:Schema(description = "When the task has been created")
     val createdAt: Instant,
 
-    @get:Schema(description = "When the task has last been modified", required = true)
+    @get:Schema(description = "When the task has last been modified")
     val modifiedAt: Instant,
 
     @get:Schema(description = "The timestamp until the task is removed from the Orchestrator", deprecated = true)

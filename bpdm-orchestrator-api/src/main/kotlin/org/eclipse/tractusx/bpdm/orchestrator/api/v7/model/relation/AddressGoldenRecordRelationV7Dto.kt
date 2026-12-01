@@ -20,13 +20,20 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 
-@Schema(description = "A golden record relation between addresses, pointing from a source BPNA to a target BPNA")
+@Schema(
+    description = "A golden record relation between addresses, pointing from a source BPNA to a target BPNA",
+    requiredProperties = ["relationType", "sourceBpn", "targetBpn"]
+)
 data class AddressGoldenRecordRelationV7Dto(
     @Schema(description = "The type of this relation")
     val relationType: AddressGoldenRecordRelationTypeV7,
     @Schema(description = "The BPNA of the source address")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val sourceBpn: String,
     @Schema(description = "The BPNA of the target address")
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val targetBpn: String
 )

@@ -23,7 +23,10 @@ import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 
-@Schema(description = "Response object for giving a list of reserved tasks")
+@Schema(
+    description = "Response object for giving a list of reserved tasks",
+    requiredProperties = ["reservedTasks", "timeout"]
+)
 data class TaskRelationsStepReservationV7Response(
     @get:ArraySchema(arraySchema = Schema(description = "The reserved tasks with their business partner relations data to process"))
     val reservedTasks: List<TaskRelationsStepReservationEntryV7Dto>,

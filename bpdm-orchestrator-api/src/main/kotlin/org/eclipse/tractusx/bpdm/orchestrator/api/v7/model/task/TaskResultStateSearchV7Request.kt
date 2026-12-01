@@ -19,6 +19,12 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task
 
+import io.swagger.v3.oas.annotations.media.ArraySchema
+import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
+
+@Schema(requiredProperties = ["taskIds"])
 data class TaskResultStateSearchV7Request(
+    @get:ArraySchema(schema = Schema(format = OrchestratorConstraintsV7.UUID_FORMAT))
     val taskIds: List<String>
 )

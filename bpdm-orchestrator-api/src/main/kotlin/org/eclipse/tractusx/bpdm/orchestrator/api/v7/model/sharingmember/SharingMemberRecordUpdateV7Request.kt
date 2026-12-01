@@ -20,8 +20,11 @@
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember
 
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
 
+@Schema(requiredProperties = ["recordId", "isGoldenRecordCounted"])
 data class SharingMemberRecordUpdateV7Request(
+    @get:Schema(format = OrchestratorConstraintsV7.UUID_FORMAT)
     val recordId: String,
     @get:Schema(name = "isGoldenRecordCounted")
     val isGoldenRecordCounted: Boolean

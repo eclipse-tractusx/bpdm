@@ -19,12 +19,21 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
+
 data class StreetScriptVariantV7Dto(
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val name: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val direction: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val namePrefix: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val additionalNamePrefix: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val nameSuffix: String?,
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val additionalNameSuffix: String?
 ){
     companion object{

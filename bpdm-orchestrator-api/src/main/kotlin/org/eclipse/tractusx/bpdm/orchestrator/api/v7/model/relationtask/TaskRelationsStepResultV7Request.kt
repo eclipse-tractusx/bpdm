@@ -22,10 +22,13 @@ package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
 
-@Schema(description = "Request object for posting step results of previously reserved tasks")
+@Schema(
+    description = "Request object for posting step results of previously reserved tasks",
+    requiredProperties = ["step", "results"]
+)
 data class TaskRelationsStepResultV7Request(
 
-    @get:Schema(description = "The step queue containing the tasks for which results are posted", required = true)
+    @get:Schema(description = "The step queue containing the tasks for which results are posted")
     val step: TaskStepV7,
 
     val results: List<TaskRelationsStepResultEntryV7Dto>

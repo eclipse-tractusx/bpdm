@@ -23,9 +23,12 @@ import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.AddressGoldenRecordRelationV7Dto
 
-@Schema(description = "Address information of this business partner data. " +
+@Schema(
+    description = "Address information of this business partner data. " +
         "The address can be either a legal, site main and/or additional address. " +
-        "This can also refer to address information which is unknown to which type it belongs to.")
+        "This can also refer to address information which is unknown to which type it belongs to.",
+    requiredProperties = ["bpnReference", "identifiers", "states", "confidenceCriteria", "physicalAddress"]
+)
 data class PostalAddressV7Dto(
     override val bpnReference: BpnReferenceV7Dto,
     override val addressName: String?,

@@ -19,7 +19,13 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.businesspartner
 
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.OrchestratorConstraintsV7
+
+@Schema(requiredProperties = ["physicalAddress"])
 data class PostalAddressScriptVariantV7Dto(
+    @get:Size(max = OrchestratorConstraintsV7.TEXT_MAX_LENGTH)
     val addressName: String?,
     val physicalAddress: PhysicalAddressScriptVariantV7Dto,
     val alternativeAddress: AlternativeAddressScriptVariantV7Dto?,
