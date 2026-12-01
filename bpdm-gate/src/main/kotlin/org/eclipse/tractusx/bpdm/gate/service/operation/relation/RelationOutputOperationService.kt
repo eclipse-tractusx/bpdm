@@ -64,7 +64,7 @@ class RelationOutputOperationService(
                 resultUpdatedAt = now,
                 validityPeriods = validityPeriods.toMutableList(),
                 reasonCode = output.reasonCode
-            )
+            ).apply { resultUpdatedAt = createdAt }
         } else {
             existing.relationType = output.relationType
             existing.sourceBpn = output.sourceBpn
