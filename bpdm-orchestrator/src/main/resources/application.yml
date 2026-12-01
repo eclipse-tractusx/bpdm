@@ -61,17 +61,17 @@ bpdm:
       # Name of permission to read task status and overall results
       readTask: read_task
       reservation:
-          # Name of permission to create reservations for tasks in step 'Clean'
-          clean: create_reservation_clean
-          # Name of permission to create reservations for tasks in step 'PoolSync'
-          poolSync: create_reservation_poolSync
+        # Name of permission to create reservations for tasks in step 'Clean'
+        clean: create_reservation_clean
+        # Name of permission to create reservations for tasks in step 'PoolSync'
+        poolSync: create_reservation_poolSync
       result:
-          # Name of permission to post results for tasks in step 'Clean'
-          clean: create_result_clean
-          # Name of permission to post results for tasks in step 'CleanAndSync'
-          cleanAndSync: create_result_cleanAndSync
-          # Name of permission to post results for tasks in step 'PoolSync'
-          poolSync: create_result_poolSync
+        # Name of permission to post results for tasks in step 'Clean'
+        clean: create_result_clean
+        # Name of permission to post results for tasks in step 'CleanAndSync'
+        cleanAndSync: create_result_cleanAndSync
+        # Name of permission to post results for tasks in step 'PoolSync'
+        poolSync: create_result_poolSync
   datasource:
     # Host name of the used datasource
     host: localhost

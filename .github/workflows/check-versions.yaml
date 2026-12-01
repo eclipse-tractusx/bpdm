@@ -43,16 +43,12 @@ jobs:
           APP_VERSION=$(grep 'appVersion:' ./charts/bpdm/Chart.yaml | head -n1 | awk '{ print $2}' | tr -d '"')
           echo "chartVersion=$CHART_VERSION" >> $GITHUB_OUTPUT
           echo "appVersion=$APP_VERSION" >> $GITHUB_OUTPUT
-      
+
       - name: Check App und Chart Version Match
-        run: |
+        run: |-
           if [[ ${{ steps.getAppVersion.outputs.version }} == ${{ steps.getChartVersions.outputs.appVersion }}  ]]; then
             exit 0;
           else
             exit 1
           fi
-
-
-     
-
 

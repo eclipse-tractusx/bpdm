@@ -19,9 +19,11 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.error
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.pool.api.v7.exception.ErrorCodeV7
 
+@JsonPropertyOrder("entities", "errors", "errorCount", "entityCount")
 open class EntitiesWithErrorsV7<ENTITY, out ERROR : ErrorCodeV7>(
 
     @Schema(description = "Successfully created entities")

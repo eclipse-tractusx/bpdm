@@ -52,10 +52,10 @@ jobs:
           echo "CHART_VERSION: $CHART_VERSION"
           SNAPSHOT=$(echo "$CHART_VERSION" | grep 'SNAPSHOT' || echo "" )
           echo "SNAPSHOT: $SNAPSHOT"
-          if [[ -z "$SNAPSHOT" ]]; then 
-            IS_RELEASE=true 
-          else 
-            IS_RELEASE=false 
+          if [[ -z "$SNAPSHOT" ]]; then
+            IS_RELEASE=true
+          else
+            IS_RELEASE=false
           fi
           echo "IS_RELEASE: $IS_RELEASE"
           echo "isRelease=$IS_RELEASE" >> $GITHUB_OUTPUT

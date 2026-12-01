@@ -77,7 +77,7 @@ jobs:
     uses: ./.github/workflows/docker-build-and-cache-all.yaml
 
   execute-tests:
-    needs:  build-apps
+    needs: build-apps
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -249,7 +249,7 @@ jobs:
       - name: Run helm upgrade
         env:
           UPGRADE_FROM: ${{ inputs.upgrade_from }}
-        run: |
+        run: |-
           helm repo add tractusx-dev https://eclipse-tractusx.github.io/charts/dev
           helm install -f charts/bpdm/ci/test-upgrade-values.yaml  bpdm-test tractusx-dev/bpdm ${UPGRADE_FROM:+--version "$UPGRADE_FROM"}
           helm dependency update charts/bpdm
