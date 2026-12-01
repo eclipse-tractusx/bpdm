@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Pull Request
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7.0.1
 
       - name: Get App Version
         id: getAppVersion
@@ -43,16 +43,11 @@ jobs:
           APP_VERSION=$(grep 'appVersion:' ./charts/bpdm/Chart.yaml | head -n1 | awk '{ print $2}' | tr -d '"')
           echo "chartVersion=$CHART_VERSION" >> $GITHUB_OUTPUT
           echo "appVersion=$APP_VERSION" >> $GITHUB_OUTPUT
-      
+
       - name: Check App und Chart Version Match
-        run: |
+        run: |-
           if [[ ${{ steps.getAppVersion.outputs.version }} == ${{ steps.getChartVersions.outputs.appVersion }}  ]]; then
             exit 0;
           else
             exit 1
           fi
-
-
-     
-
-

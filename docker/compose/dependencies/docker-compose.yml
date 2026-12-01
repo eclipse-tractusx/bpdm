@@ -17,7 +17,6 @@
 # SPDX-License-Identifier: Apache-2.0
 ################################################################################
 
-
 # Can be used to start required services in order to run bpdm with profile `local` for development purposes
 services:
 
@@ -27,7 +26,7 @@ services:
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
     healthcheck:
-      test: [ 'CMD-SHELL', 'pg_isready -U bpdm' ]
+      test: ['CMD-SHELL', 'pg_isready -U bpdm']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -48,7 +47,7 @@ services:
       - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
     command: start-dev --import-realm
     ports:
-        - "8180:8080"
+      - "8180:8080"
     depends_on:
       - postgres
     volumes:
