@@ -43,6 +43,7 @@ The rules live in the [.yamlfmt](../../.yamlfmt) configuration in the repository
 
 - Indentation of two spaces, with sequences indented below their parent key
 - At most one blank line in a row
+- Two spaces between a value and its inline comment
 - No trailing whitespace, and a single newline at the end of the file
 - No `---` document start marker
 - No automatic line wrapping

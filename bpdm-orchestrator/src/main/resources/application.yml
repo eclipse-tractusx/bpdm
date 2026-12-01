@@ -148,4 +148,3 @@ springdoc:
     path: /ui/swagger-ui
     # Show validation specific information for properties (pattern, minimum, maximum, etc...)
     show-common-extensions: true
-

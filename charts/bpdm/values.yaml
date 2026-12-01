@@ -120,7 +120,7 @@ keycloak:
   enabled: true
   nameOverride: bpdm-keycloak
   keycloak:
-    production: false # dev mode: relaxes the TLS/hostname requirements; do not use in production
+    production: false  # dev mode: relaxes the TLS/hostname requirements; do not use in production
   realm:
     # Enables `--import-realm`. The realm Secret itself is mounted via extraVolumes below, NOT via
     # realm.existingSecret: that field is not rendered through `tpl`, so it could only hold a static
