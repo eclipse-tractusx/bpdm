@@ -1,8 +1,7 @@
 openapi: 3.1.0
 info:
   title: Business Partner Data Management Orchestrator
-  description: Orchestrator component acts as a passive component and offers for each
-    processing steps individual endpoints
+  description: Orchestrator component acts as a passive component and offers for each processing steps individual endpoints
   version: 7.7.0-SNAPSHOT
 servers:
   - url: http://localhost:8085
@@ -68,15 +67,8 @@ paths:
     post:
       tags:
         - Task Client
-      summary: Create new golden record relations tasks for given business partner
-        relationship data
-      description: "Create golden record tasks for given business partner relationship\
-        \ data in given mode. The mode decides through which processing steps the\
-        \ given business partner relationship data will go through. The response contains\
-        \ the states of the created tasks in the order of given business partner relationship\
-        \ data.If there is an error in the request no tasks are created (all or nothing).\
-        \ For a single request, the maximum number of business partners in the request\
-        \ is limited to 100 entries."
+      summary: Create new golden record relations tasks for given business partner relationship data
+      description: "Create golden record tasks for given business partner relationship data in given mode. The mode decides through which processing steps the given business partner relationship data will go through. The response contains the states of the created tasks in the order of given business partner relationship data.If there is an error in the request no tasks are created (all or nothing). For a single request, the maximum number of business partners in the request is limited to 100 entries."
       operationId: createTasks
       requestBody:
         content:
@@ -86,8 +78,7 @@ paths:
         required: true
       responses:
         "200":
-          description: The states of successfully created tasks including the task
-            identifier for tracking purposes.
+          description: The states of successfully created tasks including the task identifier for tracking purposes.
           content:
             application/json:
               schema:
@@ -98,15 +89,8 @@ paths:
     post:
       tags:
         - Task Worker
-      summary: Post step results for reserved relations golden record tasks in the
-        given step queue
-      description: "Post business partner relations step results for the given tasks\
-        \ in the given step queue. In order to post a result for a task it needs to\
-        \ be reserved first, has to currently be in the given step queue and the time\
-        \ limit is not exceeded. The number of results you can post at a time does\
-        \ not need to match the original number of reserved tasks. Results are accepted\
-        \ via strategy 'all or nothing'. For a single request, the maximum number\
-        \ of postable results is limited to 100."
+      summary: Post step results for reserved relations golden record tasks in the given step queue
+      description: "Post business partner relations step results for the given tasks in the given step queue. In order to post a result for a task it needs to be reserved first, has to currently be in the given step queue and the time limit is not exceeded. The number of results you can post at a time does not need to match the original number of reserved tasks. Results are accepted via strategy 'all or nothing'. For a single request, the maximum number of postable results is limited to 100."
       operationId: resolveStepResults
       requestBody:
         content:
@@ -118,18 +102,13 @@ paths:
         "204":
           description: If the results could be processed
         "400":
-          description: "On malformed requests, reaching upsert limit or posting results\
-            \ for tasks which are missing or in the wrong step queue"
+          description: "On malformed requests, reaching upsert limit or posting results for tasks which are missing or in the wrong step queue"
   /v7/relations/golden-record-tasks/step-reservations:
     post:
       tags:
         - Task Worker
-      summary: Reserve the next relations golden record tasks waiting in the given
-        step queue
-      description: "Reserve up to a given number of relations golden record tasks\
-        \ in the given step queue. The response entries contain the business partner\
-        \ relations data. The reservation has a time limit which is returned. For\
-        \ a single request, the maximum number of reservable tasks is limited to 100."
+      summary: Reserve the next relations golden record tasks waiting in the given step queue
+      description: "Reserve up to a given number of relations golden record tasks in the given step queue. The response entries contain the business partner relations data. The reservation has a time limit which is returned. For a single request, the maximum number of reservable tasks is limited to 100."
       operationId: reserveTasksForStep
       requestBody:
         content:
@@ -139,8 +118,7 @@ paths:
         required: true
       responses:
         "200":
-          description: The reserved tasks with their business partner relations data
-            to process.
+          description: The reserved tasks with their business partner relations data to process.
           content:
             application/json:
               schema:
@@ -152,8 +130,7 @@ paths:
       tags:
         - Task Client
       summary: Search for the state of relations golden record tasks by task identifiers
-      description: Returns the state of relations golden record tasks based on the
-        provided task identifiers. Unknown task identifiers are ignored.
+      description: Returns the state of relations golden record tasks based on the provided task identifiers. Unknown task identifiers are ignored.
       operationId: searchTaskStates
       requestBody:
         content:
@@ -184,8 +161,7 @@ paths:
         required: true
       responses:
         "200":
-          description: The list of corresponding result states in the same order as
-            has been received. A null indicates that a task could not be found.
+          description: The list of corresponding result states in the same order as has been received. A null indicates that a task could not be found.
           content:
             application/json:
               schema:
@@ -197,13 +173,7 @@ paths:
       tags:
         - Task Client
       summary: Create new golden record tasks for given business partner data
-      description: "Create golden record tasks for given business partner data in\
-        \ given mode. The mode decides through which processing steps the given business\
-        \ partner data will go through. The response contains the states of the created\
-        \ tasks in the order of given business partner data.If there is an error in\
-        \ the request no tasks are created (all or nothing). For a single request,\
-        \ the maximum number of business partners in the request is limited to 100\
-        \ entries."
+      description: "Create golden record tasks for given business partner data in given mode. The mode decides through which processing steps the given business partner data will go through. The response contains the states of the created tasks in the order of given business partner data.If there is an error in the request no tasks are created (all or nothing). For a single request, the maximum number of business partners in the request is limited to 100 entries."
       operationId: createTasks_1
       requestBody:
         content:
@@ -213,8 +183,7 @@ paths:
         required: true
       responses:
         "200":
-          description: The states of successfully created tasks including the task
-            identifier for tracking purposes.
+          description: The states of successfully created tasks including the task identifier for tracking purposes.
           content:
             application/json:
               schema:
@@ -225,15 +194,8 @@ paths:
     post:
       tags:
         - Task Worker
-      summary: Post step results for reserved golden record tasks in the given step
-        queue
-      description: "Post business partner step results for the given tasks in the\
-        \ given step queue. In order to post a result for a task it needs to be reserved\
-        \ first, has to currently be in the given step queue and the time limit is\
-        \ not exceeded. The number of results you can post at a time does not need\
-        \ to match the original number of reserved tasks. Results are accepted via\
-        \ strategy 'all or nothing'. For a single request, the maximum number of postable\
-        \ results is limited to 100."
+      summary: Post step results for reserved golden record tasks in the given step queue
+      description: "Post business partner step results for the given tasks in the given step queue. In order to post a result for a task it needs to be reserved first, has to currently be in the given step queue and the time limit is not exceeded. The number of results you can post at a time does not need to match the original number of reserved tasks. Results are accepted via strategy 'all or nothing'. For a single request, the maximum number of postable results is limited to 100."
       operationId: resolveStepResults_1
       requestBody:
         content:
@@ -245,18 +207,13 @@ paths:
         "204":
           description: If the results could be processed
         "400":
-          description: "On malformed requests, reaching upsert limit or posting results\
-            \ for tasks which are missing or in the wrong step queue"
+          description: "On malformed requests, reaching upsert limit or posting results for tasks which are missing or in the wrong step queue"
   /v7/business-partners/golden-record-tasks/step-reservations:
     post:
       tags:
         - Task Worker
       summary: Reserve the next golden record tasks waiting in the given step queue
-      description: "Reserve up to a given number of golden record tasks in the given\
-        \ step queue. The response entries contain the business partner data to process\
-        \ which consists of the generic and L/S/A data. The reservation has a time\
-        \ limit which is returned. For a single request, the maximum number of reservable\
-        \ tasks is limited to 100."
+      description: "Reserve up to a given number of golden record tasks in the given step queue. The response entries contain the business partner data to process which consists of the generic and L/S/A data. The reservation has a time limit which is returned. For a single request, the maximum number of reservable tasks is limited to 100."
       operationId: reserveTasksForStep_1
       requestBody:
         content:
@@ -278,8 +235,7 @@ paths:
       tags:
         - Task Client
       summary: Search for the state of golden record tasks by task identifiers
-      description: Returns the state of golden record tasks based on the provided
-        task identifiers. Unknown task identifiers are ignored.
+      description: Returns the state of golden record tasks based on the provided task identifiers. Unknown task identifiers are ignored.
       operationId: searchTaskStates_1
       requestBody:
         content:
@@ -310,8 +266,7 @@ paths:
         required: true
       responses:
         "200":
-          description: The list of corresponding result states in the same order as
-            has been received. A null indicates that a task could not be found.
+          description: The list of corresponding result states in the same order as has been received. A null indicates that a task could not be found.
           content:
             application/json:
               schema:
@@ -323,13 +278,7 @@ paths:
       tags:
         - Task Client
       summary: Create new golden record tasks for given business partner data
-      description: "Create golden record tasks for given business partner data in\
-        \ given mode. The mode decides through which processing steps the given business\
-        \ partner data will go through. The response contains the states of the created\
-        \ tasks in the order of given business partner data.If there is an error in\
-        \ the request no tasks are created (all or nothing). For a single request,\
-        \ the maximum number of business partners in the request is limited to 100\
-        \ entries."
+      description: "Create golden record tasks for given business partner data in given mode. The mode decides through which processing steps the given business partner data will go through. The response contains the states of the created tasks in the order of given business partner data.If there is an error in the request no tasks are created (all or nothing). For a single request, the maximum number of business partners in the request is limited to 100 entries."
       operationId: createTasks_2
       requestBody:
         content:
@@ -339,8 +288,7 @@ paths:
         required: true
       responses:
         "200":
-          description: The states of successfully created tasks including the task
-            identifier for tracking purposes.
+          description: The states of successfully created tasks including the task identifier for tracking purposes.
           content:
             application/json:
               schema:
@@ -351,15 +299,8 @@ paths:
     post:
       tags:
         - Task Worker
-      summary: Post step results for reserved golden record tasks in the given step
-        queue
-      description: "Post business partner step results for the given tasks in the\
-        \ given step queue. In order to post a result for a task it needs to be reserved\
-        \ first, has to currently be in the given step queue and the time limit is\
-        \ not exceeded. The number of results you can post at a time does not need\
-        \ to match the original number of reserved tasks. Results are accepted via\
-        \ strategy 'all or nothing'. For a single request, the maximum number of postable\
-        \ results is limited to 100."
+      summary: Post step results for reserved golden record tasks in the given step queue
+      description: "Post business partner step results for the given tasks in the given step queue. In order to post a result for a task it needs to be reserved first, has to currently be in the given step queue and the time limit is not exceeded. The number of results you can post at a time does not need to match the original number of reserved tasks. Results are accepted via strategy 'all or nothing'. For a single request, the maximum number of postable results is limited to 100."
       operationId: resolveStepResults_2
       requestBody:
         content:
@@ -371,18 +312,13 @@ paths:
         "204":
           description: If the results could be processed
         "400":
-          description: "On malformed requests, reaching upsert limit or posting results\
-            \ for tasks which are missing or in the wrong step queue"
+          description: "On malformed requests, reaching upsert limit or posting results for tasks which are missing or in the wrong step queue"
   /v6/golden-record-tasks/step-reservations:
     post:
       tags:
         - Task Worker
       summary: Reserve the next golden record tasks waiting in the given step queue
-      description: "Reserve up to a given number of golden record tasks in the given\
-        \ step queue. The response entries contain the business partner data to process\
-        \ which consists of the generic and L/S/A data. The reservation has a time\
-        \ limit which is returned. For a single request, the maximum number of reservable\
-        \ tasks is limited to 100."
+      description: "Reserve up to a given number of golden record tasks in the given step queue. The response entries contain the business partner data to process which consists of the generic and L/S/A data. The reservation has a time limit which is returned. For a single request, the maximum number of reservable tasks is limited to 100."
       operationId: reserveTasksForStep_2
       requestBody:
         content:
@@ -404,8 +340,7 @@ paths:
       tags:
         - Task Client
       summary: Search for the state of golden record tasks by task identifiers
-      description: Returns the state of golden record tasks based on the provided
-        task identifiers. Unknown task identifiers are ignored.
+      description: Returns the state of golden record tasks based on the provided task identifiers. Unknown task identifiers are ignored.
       operationId: searchTaskStates_2
       requestBody:
         content:
@@ -436,8 +371,7 @@ paths:
         required: true
       responses:
         "200":
-          description: The list of corresponding result states in the same order as
-            has been received. A null indicates that a task could not be found.
+          description: The list of corresponding result states in the same order as has been received. A null indicates that a task could not be found.
           content:
             application/json:
               schema:
@@ -449,10 +383,7 @@ paths:
       tags:
         - Task Client
       summary: Get event log of relations golden record tasks that have finished processing
-      description: 'The event log contains all events of when relations golden record
-        tasks finish processing. These events are helpful for the task creator to
-        check whether created tasks have finished processing. A paginated list of
-        events that happened after a given time is returned. '
+      description: 'The event log contains all events of when relations golden record tasks finish processing. These events are helpful for the task creator to check whether created tasks have finished processing. A paginated list of events that happened after a given time is returned. '
       operationId: getRelationsEvents
       parameters:
         - name: timestamp
@@ -492,10 +423,7 @@ paths:
       tags:
         - Task Client
       summary: Get event log of golden record tasks that have finished processing
-      description: 'The event log contains all events of when golden record tasks
-        finish processing. These events are helpful for the task creator to check
-        whether created tasks have finished processing. A paginated list of events
-        that happened after a given time is returned. '
+      description: 'The event log contains all events of when golden record tasks finish processing. These events are helpful for the task creator to check whether created tasks have finished processing. A paginated list of events that happened after a given time is returned. '
       operationId: getEvents
       parameters:
         - name: timestamp
@@ -535,10 +463,7 @@ paths:
       tags:
         - Task Client
       summary: Get event log of golden record tasks that have finished processing
-      description: 'The event log contains all events of when golden record tasks
-        finish processing. These events are helpful for the task creator to check
-        whether created tasks have finished processing. A paginated list of events
-        that happened after a given time is returned. '
+      description: 'The event log contains all events of when golden record tasks finish processing. These events are helpful for the task creator to check whether created tasks have finished processing. A paginated list of events that happened after a given time is returned. '
       operationId: getEvents_1
       parameters:
         - name: timestamp
@@ -577,10 +502,7 @@ components:
   schemas:
     AdditionalSite:
       type: object
-      description: "A further site an address belongs to. It carries only what identifies\
-        \ the site, because it is never the subject of the business partner data it\
-        \ appears in: the address it belongs to is the one stated by the surrounding\
-        \ business partner data."
+      description: "A further site an address belongs to. It carries only what identifies the site, because it is never the subject of the business partner data it appears in: the address it belongs to is the one stated by the surrounding business partner data."
       properties:
         bpnReference:
           $ref: "#/components/schemas/BpnReference"
@@ -590,8 +512,7 @@ components:
             - "null"
     AddressGoldenRecordRelation:
       type: object
-      description: "A golden record relation between addresses, pointing from a source\
-        \ BPNA to a target BPNA"
+      description: "A golden record relation between addresses, pointing from a source BPNA to a target BPNA"
       properties:
         relationType:
           type: string
@@ -603,8 +524,7 @@ components:
           type: string
     AlternativeAddress:
       type: object
-      description: An alternative postal address describes an alternative way of delivery
-        for example if the goods are to be picked up somewhere else.
+      description: An alternative postal address describes an alternative way of delivery for example if the goods are to be picked up somewhere else.
       properties:
         geographicCoordinates:
           $ref: "#/components/schemas/GeoCoordinate"
@@ -649,8 +569,7 @@ components:
             - "null"
     AlternativeAddressV6:
       type: object
-      description: An alternative postal address describes an alternative way of delivery
-        for example if the goods are to be picked up somewhere else.
+      description: An alternative postal address describes an alternative way of delivery for example if the goods are to be picked up somewhere else.
       properties:
         geographicCoordinates:
           $ref: "#/components/schemas/GeoCoordinateV6"
@@ -688,16 +607,7 @@ components:
             - "null"
     BpnReference:
       type: object
-      description: A reference to a BPN for the corresponding business partner data.
-        Either this reference contains an existing BPN or a BPN request identifier.
-        The golden record process makes sure that the each unique BPN request identifier
-        is associated to a unique BPN. For a new BPN request identifier the golden
-        record process creates a new BPN (and golden record) and associates it with
-        the BPN request identifier. Known BPN request identifiers are resolved to
-        the BPN and the corresponding golden record is updated with the business partner
-        data. This makes it possible for duplication check services to reference unique
-        business partners by their own BPN request identifiers instead of needing
-        to rely on BPNs for identification.
+      description: A reference to a BPN for the corresponding business partner data. Either this reference contains an existing BPN or a BPN request identifier. The golden record process makes sure that the each unique BPN request identifier is associated to a unique BPN. For a new BPN request identifier the golden record process creates a new BPN (and golden record) and associates it with the BPN request identifier. Known BPN request identifiers are resolved to the BPN and the corresponding golden record is updated with the business partner data. This makes it possible for duplication check services to reference unique business partners by their own BPN request identifiers instead of needing to rely on BPNs for identification.
       properties:
         referenceValue:
           type:
@@ -716,16 +626,7 @@ components:
             - BpnRequestIdentifier
     BpnReferenceV6:
       type: object
-      description: A reference to a BPN for the corresponding business partner data.
-        Either this reference contains an existing BPN or a BPN request identifier.
-        The golden record process makes sure that the each unique BPN request identifier
-        is associated to a unique BPN. For a new BPN request identifier the golden
-        record process creates a new BPN (and golden record) and associates it with
-        the BPN request identifier. Known BPN request identifiers are resolved to
-        the BPN and the corresponding golden record is updated with the business partner
-        data. This makes it possible for duplication check services to reference unique
-        business partners by their own BPN request identifiers instead of needing
-        to rely on BPNs for identification.
+      description: A reference to a BPN for the corresponding business partner data. Either this reference contains an existing BPN or a BPN request identifier. The golden record process makes sure that the each unique BPN request identifier is associated to a unique BPN. For a new BPN request identifier the golden record process creates a new BPN (and golden record) and associates it with the BPN request identifier. Known BPN request identifiers are resolved to the BPN and the corresponding golden record is updated with the business partner data. This makes it possible for duplication check services to reference unique business partners by their own BPN request identifiers instead of needing to rely on BPNs for identification.
       properties:
         referenceValue:
           type:
@@ -744,15 +645,7 @@ components:
             - BpnRequestIdentifier
     BusinessPartner:
       type: object
-      description: "Generic business partner data for golden record processing. Typically\
-        \ a sharing member shares incomplete and/or uncategorized business partner\
-        \ data to the golden record process. The golden record process categorizes\
-        \ and completes the data in order to create and update the resulting golden\
-        \ records. The golden records are found in the legalEntity, site and additionalAddress\
-        \ fields. The business partner data needs to contain the full golden record\
-        \ parent relationship. This means, if an additional address is specified in\
-        \ the business partner data, also its legal entity and also its site parent\
-        \ (if a site exists) needs to be specified. "
+      description: "Generic business partner data for golden record processing. Typically a sharing member shares incomplete and/or uncategorized business partner data to the golden record process. The golden record process categorizes and completes the data in order to create and update the resulting golden records. The golden records are found in the legalEntity, site and additionalAddress fields. The business partner data needs to contain the full golden record parent relationship. This means, if an additional address is specified in the business partner data, also its legal entity and also its site parent (if a site exists) needs to be specified. "
       properties:
         nameParts:
           type: array
@@ -776,17 +669,7 @@ components:
             - type: "null"
         additionalSites:
           type: array
-          description: "The further sites the address of this business partner data\
-            \ belongs to, next to the site in 'site'. Together with 'site' this states\
-            \ the address's complete site membership: a site the address currently\
-            \ belongs to but this field leaves out is unlinked from it. Consolidating\
-            \ the records that share an address into that complete list is the golden\
-            \ record process's responsibility, not the Pool's. An entry that resolves\
-            \ to an existing site links that site to the address; an entry that does\
-            \ not resolve creates a new site with this address as its main address.\
-            \ An already existing site is never updated through this field. A site\
-            \ the address is the main address of cannot be unlinked and has to be\
-            \ stated."
+          description: "The further sites the address of this business partner data belongs to, next to the site in 'site'. Together with 'site' this states the address's complete site membership: a site the address currently belongs to but this field leaves out is unlinked from it. Consolidating the records that share an address into that complete list is the golden record process's responsibility, not the Pool's. An entry that resolves to an existing site links that site to the address; an entry that does not resolve creates a new site with this address as its main address. An already existing site is never updated through this field. A site the address is the main address of cannot be unlinked and has to be stated."
           items:
             $ref: "#/components/schemas/AdditionalSite"
         type:
@@ -828,15 +711,7 @@ components:
             - "null"
     BusinessPartnerV6:
       type: object
-      description: "Generic business partner data for golden record processing. Typically\
-        \ a sharing member shares incomplete and/or uncategorized business partner\
-        \ data to the golden record process. The golden record process categorizes\
-        \ and completes the data in order to create and update the resulting golden\
-        \ records. The golden records are found in the legalEntity, site and additionalAddress\
-        \ fields. The business partner data needs to contain the full golden record\
-        \ parent relationship. This means, if an additional address is specified in\
-        \ the business partner data, also its legal entity and also its site parent\
-        \ (if a site exists) needs to be specified. "
+      description: "Generic business partner data for golden record processing. Typically a sharing member shares incomplete and/or uncategorized business partner data to the golden record process. The golden record process categorizes and completes the data in order to create and update the resulting golden records. The golden records are found in the legalEntity, site and additionalAddress fields. The business partner data needs to contain the full golden record parent relationship. This means, if an additional address is specified in the business partner data, also its legal entity and also its site parent (if a site exists) needs to be specified. "
       properties:
         nameParts:
           type: array
@@ -922,9 +797,7 @@ components:
             - INACTIVE
     ConfidenceCriteria:
       type: object
-      description: Contains information to evaluate how good or verified the information
-        in the attached business partner data is. This information will be directly
-        written in the matched golden record's confidence criteria.
+      description: Contains information to evaluate how good or verified the information in the attached business partner data is. This information will be directly written in the matched golden record's confidence criteria.
       properties:
         sharedByOwner:
           type:
@@ -956,9 +829,7 @@ components:
           format: int32
     ConfidenceCriteriaV6:
       type: object
-      description: Contains information to evaluate how good or verified the information
-        in the attached business partner data is. This information will be directly
-        written in the matched golden record's confidence criteria.
+      description: Contains information to evaluate how good or verified the information in the attached business partner data is. This information will be directly written in the matched golden record's confidence criteria.
       properties:
         sharedByOwner:
           type:
@@ -1059,8 +930,7 @@ components:
             $ref: "#/components/schemas/Event"
     GeoCoordinate:
       type: object
-      description: "The exact location of the physical postal address in latitude,\
-        \ longitude, and altitude."
+      description: "The exact location of the physical postal address in latitude, longitude, and altitude."
       properties:
         longitude:
           type:
@@ -1079,8 +949,7 @@ components:
           format: double
     GeoCoordinateV6:
       type: object
-      description: "The exact location of the physical postal address in latitude,\
-        \ longitude, and altitude."
+      description: "The exact location of the physical postal address in latitude, longitude, and altitude."
       properties:
         longitude:
           type:
@@ -1099,8 +968,7 @@ components:
           format: double
     Identifier:
       type: object
-      description: The additional identifiers of this business partner (excluding
-        the BPN)
+      description: The additional identifiers of this business partner (excluding the BPN)
       properties:
         value:
           type:
@@ -1119,8 +987,7 @@ components:
           description: The organisation that issued this identifier
     IdentifierV6:
       type: object
-      description: The additional identifiers of this business partner (excluding
-        the BPN)
+      description: The additional identifiers of this business partner (excluding the BPN)
       properties:
         value:
           type:
@@ -1139,9 +1006,7 @@ components:
           description: The organisation that issued this identifier
     LegalEntity:
       type: object
-      description: "Legal entity information for this business partner data. Every\
-        \ business partner either is a legal entity or belongs to a legal entity.There,\
-        \ a legal entity property is not allowed to be 'null'. "
+      description: "Legal entity information for this business partner data. Every business partner either is a legal entity or belongs to a legal entity.There, a legal entity property is not allowed to be 'null'. "
       properties:
         bpnReference:
           $ref: "#/components/schemas/BpnReference"
@@ -1198,12 +1063,10 @@ components:
           type:
             - boolean
             - "null"
-          description: Indicates whether the legal entity is a data space participant
-            or is managed by one.
+          description: Indicates whether the legal entity is a data space participant or is managed by one.
     LegalEntityGoldenRecordRelation:
       type: object
-      description: "A golden record relation between legal entities, pointing from\
-        \ a source BPNL to a target BPNL"
+      description: "A golden record relation between legal entities, pointing from a source BPNL to a target BPNL"
       properties:
         relationType:
           type: string
@@ -1233,9 +1096,7 @@ components:
           $ref: "#/components/schemas/PostalAddressScriptVariant"
     LegalEntityV6:
       type: object
-      description: "Legal entity information for this business partner data. Every\
-        \ business partner either is a legal entity or belongs to a legal entity.There,\
-        \ a legal entity property is not allowed to be 'null'. "
+      description: "Legal entity information for this business partner data. Every business partner either is a legal entity or belongs to a legal entity.There, a legal entity property is not allowed to be 'null'. "
       properties:
         bpnReference:
           $ref: "#/components/schemas/BpnReferenceV6"
@@ -1338,8 +1199,7 @@ components:
             $ref: "#/components/schemas/SharingMemberRecord"
     PhysicalAddress:
       type: object
-      description: "A physical postal address describes the physical location of an\
-        \ office, warehouse, gate, etc."
+      description: "A physical postal address describes the physical location of an office, warehouse, gate, etc."
       properties:
         geographicCoordinates:
           $ref: "#/components/schemas/GeoCoordinate"
@@ -1428,8 +1288,7 @@ components:
             - "null"
     PhysicalAddressV6:
       type: object
-      description: "A physical postal address describes the physical location of an\
-        \ office, warehouse, gate, etc."
+      description: "A physical postal address describes the physical location of an office, warehouse, gate, etc."
       properties:
         geographicCoordinates:
           $ref: "#/components/schemas/GeoCoordinateV6"
@@ -1489,9 +1348,7 @@ components:
             - "null"
     PostalAddress:
       type: object
-      description: "Address information of this business partner data. The address\
-        \ can be either a legal, site main and/or additional address. This can also\
-        \ refer to address information which is unknown to which type it belongs to."
+      description: "Address information of this business partner data. The address can be either a legal, site main and/or additional address. This can also refer to address information which is unknown to which type it belongs to."
       properties:
         bpnReference:
           $ref: "#/components/schemas/BpnReference"
@@ -1523,9 +1380,7 @@ components:
             - boolean
             - "null"
           deprecated: true
-          description: Whether this address information differs from its golden record
-            counterpart in the Pool.Currently deprecated and ignored by the golden
-            record creation and update process.
+          description: Whether this address information differs from its golden record counterpart in the Pool.Currently deprecated and ignored by the golden record creation and update process.
         goldenRecordRelations:
           type: array
           description: Golden record relations belonging to this address
@@ -1536,8 +1391,7 @@ components:
             - string
             - "null"
           format: date-time
-          description: Timestamp when this address was last updated in the source
-            system
+          description: Timestamp when this address was last updated in the source system
     PostalAddressScriptVariant:
       type: object
       properties:
@@ -1568,9 +1422,7 @@ components:
             - type: "null"
     PostalAddressV6:
       type: object
-      description: "Address information of this business partner data. The address\
-        \ can be either a legal, site main and/or additional address. This can also\
-        \ refer to address information which is unknown to which type it belongs to."
+      description: "Address information of this business partner data. The address can be either a legal, site main and/or additional address. This can also refer to address information which is unknown to which type it belongs to."
       properties:
         bpnReference:
           $ref: "#/components/schemas/BpnReferenceV6"
@@ -1602,16 +1454,10 @@ components:
             - boolean
             - "null"
           deprecated: true
-          description: Whether this address information differs from its golden record
-            counterpart in the Pool.Currently deprecated and ignored by the golden
-            record creation and update process.
+          description: Whether this address information differs from its golden record counterpart in the Pool.Currently deprecated and ignored by the golden record creation and update process.
     PostalAddressWithScriptVariants:
       type: object
-      description: The additional address information of this business partner data.
-        An additional address is an address that is distinct from the legal and site
-        main address. The additional address is either an additional address of the
-        legal entity (site is null) or of the site (site is not null). An additional
-        address of 'Null' means the business partner data has no additional address
+      description: The additional address information of this business partner data. An additional address is an address that is distinct from the legal and site main address. The additional address is either an additional address of the legal entity (site is null) or of the site (site is not null). An additional address of 'Null' means the business partner data has no additional address
       properties:
         bpnReference:
           $ref: "#/components/schemas/BpnReference"
@@ -1643,9 +1489,7 @@ components:
             - boolean
             - "null"
           deprecated: true
-          description: Whether this address information differs from its golden record
-            counterpart in the Pool.Currently deprecated and ignored by the golden
-            record creation and update process.
+          description: Whether this address information differs from its golden record counterpart in the Pool.Currently deprecated and ignored by the golden record creation and update process.
         goldenRecordRelations:
           type: array
           description: Golden record relations belonging to this address
@@ -1656,8 +1500,7 @@ components:
             - string
             - "null"
           format: date-time
-          description: Timestamp when this address was last updated in the source
-            system
+          description: Timestamp when this address was last updated in the source system
         scriptVariants:
           type: array
           items:
@@ -1699,8 +1542,7 @@ components:
           type: boolean
     Site:
       type: object
-      description: Site information for this business partner data. A site of 'null'
-        means the business partner data has no site.
+      description: Site information for this business partner data. A site of 'null' means the business partner data has no site.
       properties:
         bpnReference:
           $ref: "#/components/schemas/BpnReference"
@@ -1737,12 +1579,10 @@ components:
           format: date-time
         siteMainIsLegalAddress:
           type: boolean
-          description: This site's main address is the legal address of the legal
-            entity. The address information therefore is stored in the legal address.
+          description: This site's main address is the legal address of the legal entity. The address information therefore is stored in the legal address.
     SiteGoldenRecordRelation:
       type: object
-      description: "A golden record relation between sites, pointing from a source\
-        \ BPNS to a target BPNS"
+      description: "A golden record relation between sites, pointing from a source BPNS to a target BPNS"
       properties:
         relationType:
           type: string
@@ -1763,8 +1603,7 @@ components:
           $ref: "#/components/schemas/PostalAddressScriptVariant"
     SiteV6:
       type: object
-      description: Site information for this business partner data. A site of 'null'
-        means the business partner data has no site.
+      description: Site information for this business partner data. A site of 'null' means the business partner data has no site.
       properties:
         bpnReference:
           $ref: "#/components/schemas/BpnReferenceV6"
@@ -1788,12 +1627,10 @@ components:
             - type: "null"
         siteMainIsLegalAddress:
           type: boolean
-          description: This site's main address is the legal address of the legal
-            entity. The address information therefore is stored in the legal address.
+          description: This site's main address is the legal address of the legal entity. The address information therefore is stored in the legal address.
     Street:
       type: object
-      description: "The street of the physical postal address, synonyms: road, avenue,\
-        \ lane, boulevard, highway"
+      description: "The street of the physical postal address, synonyms: road, avenue, lane, boulevard, highway"
       properties:
         name:
           type:
@@ -1860,8 +1697,7 @@ components:
             - "null"
     StreetV6:
       type: object
-      description: "The street of the physical postal address, synonyms: road, avenue,\
-        \ lane, boulevard, highway"
+      description: "The street of the physical postal address, synonyms: road, avenue, lane, boulevard, highway"
       properties:
         name:
           type:
@@ -1901,15 +1737,13 @@ components:
             - "null"
     TaskClientRelationsStateDto:
       type: object
-      description: The golden record task's processing state together with optional
-        business partner relationship data in case processing is done
+      description: The golden record task's processing state together with optional business partner relationship data in case processing is done
       properties:
         taskId:
           type: string
         recordId:
           type: string
-          description: The identifier of the gate record for which this task has been
-            created
+          description: The identifier of the gate record for which this task has been created
         businessPartnerRelationsResult:
           $ref: "#/components/schemas/BusinessPartnerRelations"
         processingState:
@@ -1920,15 +1754,13 @@ components:
         - taskId
     TaskClientStateDto:
       type: object
-      description: The golden record task's processing state together with optional
-        business partner data in case processing is done
+      description: The golden record task's processing state together with optional business partner data in case processing is done
       properties:
         taskId:
           type: string
         recordId:
           type: string
-          description: The identifier of the gate record for which this task has been
-            created
+          description: The identifier of the gate record for which this task has been created
         businessPartnerResult:
           $ref: "#/components/schemas/BusinessPartner"
         processingState:
@@ -1939,15 +1771,13 @@ components:
         - taskId
     TaskClientStateDtoV6:
       type: object
-      description: The golden record task's processing state together with optional
-        business partner data in case processing is done
+      description: The golden record task's processing state together with optional business partner data in case processing is done
       properties:
         taskId:
           type: string
         recordId:
           type: string
-          description: The identifier of the gate record for which this task has been
-            created
+          description: The identifier of the gate record for which this task has been created
         businessPartnerResult:
           $ref: "#/components/schemas/BusinessPartnerV6"
         processingState:
@@ -1958,13 +1788,11 @@ components:
         - taskId
     TaskCreateRelationsRequest:
       type: object
-      description: Request object to specify for which business partner relationship
-        data tasks should be created and in which mode
+      description: Request object to specify for which business partner relationship data tasks should be created and in which mode
       properties:
         mode:
           type: string
-          description: The mode affecting which processing steps the business partner
-            relation goes through
+          description: The mode affecting which processing steps the business partner relation goes through
           enum:
             - UpdateFromSharingMember
             - UpdateFromPool
@@ -1982,8 +1810,7 @@ components:
           type:
             - string
             - "null"
-          description: The unique identifier for this record which was previously
-            issued by the Orchestrator
+          description: The unique identifier for this record which was previously issued by the Orchestrator
         businessPartnerRelations:
           $ref: "#/components/schemas/BusinessPartnerRelations"
           description: The business partner relationship data to be processed
@@ -1997,13 +1824,11 @@ components:
             $ref: "#/components/schemas/TaskClientRelationsStateDto"
     TaskCreateRequest:
       type: object
-      description: Request object to specify for which business partner data tasks
-        should be created and in which mode
+      description: Request object to specify for which business partner data tasks should be created and in which mode
       properties:
         mode:
           type: string
-          description: The mode affecting which processing steps the business partner
-            goes through
+          description: The mode affecting which processing steps the business partner goes through
           enum:
             - UpdateFromSharingMember
             - UpdateFromPool
@@ -2021,8 +1846,7 @@ components:
           type:
             - string
             - "null"
-          description: The unique identifier for this record which was previously
-            issued by the Orchestrator
+          description: The unique identifier for this record which was previously issued by the Orchestrator
         businessPartner:
           $ref: "#/components/schemas/BusinessPartner"
           description: The business partner data to be processed
@@ -2033,20 +1857,17 @@ components:
           type:
             - string
             - "null"
-          description: The unique identifier for this record which was previously
-            issued by the Orchestrator
+          description: The unique identifier for this record which was previously issued by the Orchestrator
         businessPartner:
           $ref: "#/components/schemas/BusinessPartnerV6"
           description: The business partner data to be processed
     TaskCreateRequestV6:
       type: object
-      description: Request object to specify for which business partner data tasks
-        should be created and in which mode
+      description: Request object to specify for which business partner data tasks should be created and in which mode
       properties:
         mode:
           type: string
-          description: The mode affecting which processing steps the business partner
-            goes through
+          description: The mode affecting which processing steps the business partner goes through
           enum:
             - UpdateFromSharingMember
             - UpdateFromPool
@@ -2079,15 +1900,7 @@ components:
       properties:
         type:
           type: string
-          description: "The type of error that occurred. \n* `NaturalPersonError`:\
-            \ The provided record contains natural person information.\n* `BpnErrorNotFound`:\
-            \ The provided record can not be matched to a legal entity or an address.\n\
-            * `BpnErrorTooManyOptions`: The provided record can not link to a clear\
-            \ legal entity.\n* `MandatoryFieldValidationFailed`: The provided record\
-            \ does not fulfill mandatory validation rules.\n* `BlacklistCountryPresent`:\
-            \ The provided record is part of a country that is not allowed to be processed\
-            \ by the GR process (example: Brazil).\n* `UnknownSpecialCharacters`:\
-            \ The provided record contains unallowed special characters.\n"
+          description: "The type of error that occurred. \n* `NaturalPersonError`: The provided record contains natural person information.\n* `BpnErrorNotFound`: The provided record can not be matched to a legal entity or an address.\n* `BpnErrorTooManyOptions`: The provided record can not link to a clear legal entity.\n* `MandatoryFieldValidationFailed`: The provided record does not fulfill mandatory validation rules.\n* `BlacklistCountryPresent`: The provided record is part of a country that is not allowed to be processed by the GR process (example: Brazil).\n* `UnknownSpecialCharacters`: The provided record contains unallowed special characters.\n"
           enum:
             - Timeout
             - Unspecified
@@ -2109,15 +1922,7 @@ components:
       properties:
         type:
           type: string
-          description: "The type of error that occurred. \n* `NaturalPersonError`:\
-            \ The provided record contains natural person information.\n* `BpnErrorNotFound`:\
-            \ The provided record can not be matched to a legal entity or an address.\n\
-            * `BpnErrorTooManyOptions`: The provided record can not link to a clear\
-            \ legal entity.\n* `MandatoryFieldValidationFailed`: The provided record\
-            \ does not fulfill mandatory validation rules.\n* `BlacklistCountryPresent`:\
-            \ The provided record is part of a country that is not allowed to be processed\
-            \ by the GR process (example: Brazil).\n* `UnknownSpecialCharacters`:\
-            \ The provided record contains unallowed special characters.\n"
+          description: "The type of error that occurred. \n* `NaturalPersonError`: The provided record contains natural person information.\n* `BpnErrorNotFound`: The provided record can not be matched to a legal entity or an address.\n* `BpnErrorTooManyOptions`: The provided record can not link to a clear legal entity.\n* `MandatoryFieldValidationFailed`: The provided record does not fulfill mandatory validation rules.\n* `BlacklistCountryPresent`: The provided record is part of a country that is not allowed to be processed by the GR process (example: Brazil).\n* `UnknownSpecialCharacters`: The provided record contains unallowed special characters.\n"
           enum:
             - Timeout
             - Unspecified
@@ -2135,8 +1940,7 @@ components:
         - type
     TaskProcessingRelationsStateDto:
       type: object
-      description: Contains detailed information about the current processing state
-        of a relations golden record task
+      description: Contains detailed information about the current processing state of a relations golden record task
       properties:
         resultState:
           type: string
@@ -2154,8 +1958,7 @@ components:
             - Clean
         stepState:
           type: string
-          description: Whether the task is queued or already reserved for the latest
-            step
+          description: Whether the task is queued or already reserved for the latest step
           enum:
             - Queued
             - Reserved
@@ -2163,8 +1966,7 @@ components:
             - Error
         errors:
           type: array
-          description: The actual errors that happened during processing if the task
-            has an error result state. The errors refer to the latest step.
+          description: The actual errors that happened during processing if the task has an error result state. The errors refer to the latest step.
           items:
             $ref: "#/components/schemas/TaskRelationsErrorDto"
         createdAt:
@@ -2189,8 +1991,7 @@ components:
         - stepState
     TaskProcessingStateDto:
       type: object
-      description: Contains detailed information about the current processing state
-        of a golden record task
+      description: Contains detailed information about the current processing state of a golden record task
       properties:
         resultState:
           type: string
@@ -2208,8 +2009,7 @@ components:
             - Clean
         stepState:
           type: string
-          description: Whether the task is queued or already reserved for the latest
-            step
+          description: Whether the task is queued or already reserved for the latest step
           enum:
             - Queued
             - Reserved
@@ -2217,8 +2017,7 @@ components:
             - Error
         errors:
           type: array
-          description: The actual errors that happened during processing if the task
-            has an error result state. The errors refer to the latest step.
+          description: The actual errors that happened during processing if the task has an error result state. The errors refer to the latest step.
           items:
             $ref: "#/components/schemas/TaskErrorDto"
         createdAt:
@@ -2243,8 +2042,7 @@ components:
         - stepState
     TaskProcessingStateDtoV6:
       type: object
-      description: Contains detailed information about the current processing state
-        of a golden record task
+      description: Contains detailed information about the current processing state of a golden record task
       properties:
         resultState:
           type: string
@@ -2262,8 +2060,7 @@ components:
             - Clean
         stepState:
           type: string
-          description: Whether the task is queued or already reserved for the latest
-            step
+          description: Whether the task is queued or already reserved for the latest step
           enum:
             - Queued
             - Reserved
@@ -2271,8 +2068,7 @@ components:
             - Error
         errors:
           type: array
-          description: The actual errors that happened during processing if the task
-            has an error result state. The errors refer to the latest step.
+          description: The actual errors that happened during processing if the task has an error result state. The errors refer to the latest step.
           items:
             $ref: "#/components/schemas/TaskErrorDtoV6"
         createdAt:
@@ -2328,8 +2124,7 @@ components:
           description: The identifier of the reserved task
         recordId:
           type: string
-          description: The identifier of the gate record for which this task has been
-            created
+          description: The identifier of the gate record for which this task has been created
         businessPartnerRelations:
           $ref: "#/components/schemas/BusinessPartnerRelations"
           description: The business partner relations data to process
@@ -2339,16 +2134,14 @@ components:
       properties:
         reservedTasks:
           type: array
-          description: The reserved tasks with their business partner relations data
-            to process
+          description: The reserved tasks with their business partner relations data to process
           items:
             $ref: "#/components/schemas/TaskRelationsStepReservationEntryDto"
         timeout:
           type: string
           format: date-time
           deprecated: true
-          description: The timestamp until the reservation is valid and results are
-            accepted
+          description: The timestamp until the reservation is valid and results are accepted
     TaskRelationsStepResultEntryDto:
       type: object
       description: A step result for a relations golden record task
@@ -2358,8 +2151,7 @@ components:
           description: The identifier of the task for which this is a result
         businessPartnerRelations:
           $ref: "#/components/schemas/BusinessPartnerRelations"
-          description: The actual result in form of business partner relations data.
-            Maybe null if an error occurred during processing of this task.
+          description: The actual result in form of business partner relations data. Maybe null if an error occurred during processing of this task.
         errors:
           type: array
           description: Errors that occurred during processing of this task
@@ -2369,8 +2161,7 @@ components:
         - taskId
     TaskRelationsStepResultRequest:
       type: object
-      description: Request object for posting step results of previously reserved
-        tasks
+      description: Request object for posting step results of previously reserved tasks
       properties:
         step:
           type: string
@@ -2423,8 +2214,7 @@ components:
               - Error
     TaskStateRequest:
       type: object
-      description: Request object for giving a list of task identifiers to search
-        for the state of tasks
+      description: Request object for giving a list of task identifiers to search for the state of tasks
       properties:
         entries:
           type: array
@@ -2432,8 +2222,7 @@ components:
             $ref: "#/components/schemas/Entry"
     TaskStateRequestV6:
       type: object
-      description: Request object for giving a list of task identifiers to search
-        for the state of tasks
+      description: Request object for giving a list of task identifiers to search for the state of tasks
       properties:
         entries:
           type: array
@@ -2464,8 +2253,7 @@ components:
           description: The identifier of the reserved task
         recordId:
           type: string
-          description: The identifier of the gate record for which this task has been
-            created
+          description: The identifier of the gate record for which this task has been created
         businessPartner:
           $ref: "#/components/schemas/BusinessPartner"
           description: The business partner data to process
@@ -2480,8 +2268,7 @@ components:
           description: The identifier of the reserved task
         recordId:
           type: string
-          description: The identifier of the gate record for which this task has been
-            created
+          description: The identifier of the gate record for which this task has been created
         businessPartner:
           $ref: "#/components/schemas/BusinessPartnerV6"
           description: The business partner data to process
@@ -2489,14 +2276,12 @@ components:
           type: string
     TaskStepReservationRequest:
       type: object
-      description: Request object for reserving a number of tasks waiting in a step
-        queue.
+      description: Request object for reserving a number of tasks waiting in a step queue.
       properties:
         amount:
           type: integer
           format: int32
-          description: The maximum number of tasks to reserve. Can be fewer if queue
-            is not full enough.
+          description: The maximum number of tasks to reserve. Can be fewer if queue is not full enough.
         step:
           type: string
           description: The step queue to reserve from
@@ -2509,14 +2294,12 @@ components:
         - step
     TaskStepReservationRequestV6:
       type: object
-      description: Request object for reserving a number of tasks waiting in a step
-        queue.
+      description: Request object for reserving a number of tasks waiting in a step queue.
       properties:
         amount:
           type: integer
           format: int32
-          description: The maximum number of tasks to reserve. Can be fewer if queue
-            is not full enough.
+          description: The maximum number of tasks to reserve. Can be fewer if queue is not full enough.
         step:
           type: string
           description: The step queue to reserve from
@@ -2540,8 +2323,7 @@ components:
           type: string
           format: date-time
           deprecated: true
-          description: The timestamp until the reservation is valid and results are
-            accepted
+          description: The timestamp until the reservation is valid and results are accepted
     TaskStepReservationResponseV6:
       type: object
       description: Response object for giving a list of reserved tasks
@@ -2555,8 +2337,7 @@ components:
           type: string
           format: date-time
           deprecated: true
-          description: The timestamp until the reservation is valid and results are
-            accepted
+          description: The timestamp until the reservation is valid and results are accepted
     TaskStepResultEntryDto:
       type: object
       description: A step result for a golden record task
@@ -2566,8 +2347,7 @@ components:
           description: The identifier of the task for which this is a result
         businessPartner:
           $ref: "#/components/schemas/BusinessPartner"
-          description: The actual result in form of business partner data. Maybe null
-            if an error occurred during processing of this task.
+          description: The actual result in form of business partner data. Maybe null if an error occurred during processing of this task.
         errors:
           type: array
           description: Errors that occurred during processing of this task
@@ -2584,8 +2364,7 @@ components:
           description: The identifier of the task for which this is a result
         businessPartner:
           $ref: "#/components/schemas/BusinessPartnerV6"
-          description: The actual result in form of business partner data. Maybe null
-            if an error occurred during processing of this task.
+          description: The actual result in form of business partner data. Maybe null if an error occurred during processing of this task.
         errors:
           type: array
           description: Errors that occurred during processing of this task
@@ -2595,8 +2374,7 @@ components:
         - taskId
     TaskStepResultRequest:
       type: object
-      description: Request object for posting step results of previously reserved
-        tasks
+      description: Request object for posting step results of previously reserved tasks
       properties:
         step:
           type: string
@@ -2613,8 +2391,7 @@ components:
         - step
     TaskStepResultRequestV6:
       type: object
-      description: Request object for posting step results of previously reserved
-        tasks
+      description: Request object for posting step results of previously reserved tasks
       properties:
         step:
           type: string
@@ -2675,8 +2452,7 @@ components:
             - type: "null"
     UncategorizedScriptVariant:
       type: object
-      description: Uncategorized name parts of this business partner data written
-        in a particular script
+      description: Uncategorized name parts of this business partner data written in a particular script
       properties:
         scriptCode:
           type: string

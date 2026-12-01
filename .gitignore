@@ -13,6 +13,8 @@
 !/.idea/copyright
 # keep custom scopes
 !/.idea/scopes
+# keep the yamlfmt file watcher
+!/.idea/watcherTasks.xml
 *.iml
 #created artifacts
 target

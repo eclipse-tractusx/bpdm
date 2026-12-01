@@ -50,7 +50,7 @@ bpdm:
   golden-record-process:
     step: CleanAndSync
     dependencyCheck:
-       # How often the golden record connection dependencies should be checked for being healthy
+      # How often the golden record connection dependencies should be checked for being healthy
       cron: '*/30 * * * * *'
     relationCleaning:
       # When and how often the cleaning service should poll for relation tasks in the orchestrator
