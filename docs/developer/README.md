@@ -8,6 +8,7 @@ Documentation here concerns developers who want to contribute to this repository
   * [Code Documentation Guide](#code-documentation-guide)
   * [Testing Guide](#testing-guide)
   * [Logging Guide](#logging-guide)
+  * [YAML Formatting](#yaml-formatting)
   * [Apps and Charts](#apps-and-charts)
   * [License Check](#license-check)
   * [Branching Strategy](#branching-strategy)
@@ -34,6 +35,38 @@ Our in-depth [testing guide](testing-guide.md) how our testing setup works and w
 ## Logging Guide
 
 Our [logging guide](logging-guide.md) defines what we log at which level. INFO is reserved for persisted changes, startup configuration and process lifecycle; everything else is DEBUG. Read it before adding or changing a log statement.
+
+## YAML Formatting
+
+All YAML files in the repository are formatted with [yamlfmt](https://github.com/google/yamlfmt).
+The rules live in the [.yamlfmt](../../.yamlfmt) configuration in the repository root:
+
+- Indentation of two spaces, with sequences indented below their parent key
+- At most one blank line in a row
+- Two spaces between a value and its inline comment
+- No trailing whitespace, and a single newline at the end of the file
+- No `---` document start marker
+- No automatic line wrapping
+
+Helm templates (`charts/**/templates/**`) are excluded because they are Go templates rather than YAML.
+
+The [YAML lint workflow](../../.github/workflows/yaml-lint.yaml) checks the formatting on every pull request and fails if any file deviates.
+Install yamlfmt in the version pinned in that workflow and run it from the repository root before pushing:
+
+```bash
+# Format all YAML files in place
+yamlfmt
+
+# Only check, as the pull request workflow does
+yamlfmt -lint
+```
+
+IntelliJ picks up the same rules from the repository:
+
+- The shared project code style and the [.editorconfig](../../.editorconfig) make Reformat Code follow the indentation, spacing, trailing whitespace and final newline rules.
+  IntelliJ's own formatter cannot apply every yamlfmt rule (for example, it keeps several blank lines in a row), so treat it as an approximation.
+- The shared `yamlfmt` [file watcher](https://www.jetbrains.com/help/idea/using-file-watchers.html) runs yamlfmt on every YAML file you save, which gives exactly the result the workflow checks.
+  It needs the File Watchers plugin and yamlfmt on your `PATH`; IntelliJ then shows the watcher under *Settings | Tools | File Watchers*.
 
 ## Apps and Charts
 
@@ -173,7 +206,9 @@ You can obtain the generated Open-API documents from the running apps at these s
 - JSON: /docs/api-docs/docs
 - YAML: /docs/api-docs.yaml/docs
 
-Please use the formatting as-is when updating the corresponding documents in the api documentation folder.
+Copy the JSON document as-is.
+Copy the YAML document as a whole and then run `yamlfmt` from the repository root (see [YAML Formatting](#yaml-formatting)).
+This brings it into the repository's YAML format, so the diff only shows actual changes to the API.
 
 ## Deny Requests on Unsecured Endpoints By Default
 

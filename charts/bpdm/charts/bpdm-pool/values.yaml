@@ -1,4 +1,3 @@
----
 ################################################################################
 # Copyright (c) 2021 Contributors to the Eclipse Foundation
 #
@@ -129,11 +128,11 @@ startupProbe:
 # loaded as additional, lower-precedence application config sources. Entries are applied in list
 # order (later entries override earlier ones); the chart's own applicationConfig still wins.
 externalApplicationConfig: []
-  # - # Full name of the existing Secret. When set, it is used as-is.
-  #   fullname:
-  #   # Name of the existing Secret. When 'fullname' is empty, the actual Secret name is
-  #   # calculated from the release name and this value (like the chart fullname calculation).
-  #   name:
+# - # Full name of the existing Secret. When set, it is used as-is.
+#   fullname:
+#   # Name of the existing Secret. When 'fullname' is empty, the actual Secret name is
+#   # calculated from the release name and this value (like the chart fullname calculation).
+#   name:
 
 applicationConfig:
 

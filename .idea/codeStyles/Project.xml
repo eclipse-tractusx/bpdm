@@ -31,9 +31,22 @@
     <codeStyleSettings language="kotlin">
       <option name="CODE_STYLE_DEFAULTS" value="KOTLIN_OFFICIAL" />
     </codeStyleSettings>
+    <YAMLCodeStyleSettings>
+      <option name="ALIGN_VALUES_PROPERTIES" value="0" />
+      <option name="INDENT_SEQUENCE_VALUE" value="true" />
+      <option name="SEQUENCE_ON_NEW_LINE" value="false" />
+      <option name="BLOCK_MAPPING_ON_NEW_LINE" value="false" />
+      <option name="SPACE_BEFORE_COLON" value="false" />
+    </YAMLCodeStyleSettings>
     <codeStyleSettings language="yaml">
       <option name="SPACE_WITHIN_BRACKETS" value="false" />
       <option name="SPACE_WITHIN_BRACES" value="false" />
+      <indentOptions>
+        <option name="INDENT_SIZE" value="2" />
+        <option name="CONTINUATION_INDENT_SIZE" value="2" />
+        <option name="TAB_SIZE" value="2" />
+        <option name="USE_TAB_CHARACTER" value="false" />
+      </indentOptions>
     </codeStyleSettings>
   </code_scheme>
 </component>
