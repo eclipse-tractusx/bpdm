@@ -19,11 +19,13 @@
 
 package org.eclipse.tractusx.bpdm.gate.v7.util
 
+import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
 import org.eclipse.tractusx.bpdm.gate.api.v7.client.GateV7Client
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.BusinessPartnerInputV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.BusinessPartnerInputV7Request
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.BusinessPartnerOutputV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.sharingstate.PostSharingStateReadyV7Request
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.sharingstate.SharingStateTypeV7
 import org.eclipse.tractusx.bpdm.gate.service.application.GoldenRecordConsistencyCheckApplicationService
 import org.eclipse.tractusx.bpdm.gate.service.application.GoldenRecordCountedSyncApplicationService
 import org.eclipse.tractusx.bpdm.gate.service.application.GoldenRecordTaskCreationApplicationService
@@ -68,10 +70,15 @@ class BusinessPartnerTestDataClientV7(
     }
 
     /** Runs an alternative worker's successful result through the real Gate API. */
-    fun refineAlternatively(input: BusinessPartnerInputV7Dto, process: String): BusinessPartnerOutputV7Dto =
-        gateClient.businessParters.upsertBusinessPartnersOutput(
+    fun refineAlternatively(input: BusinessPartnerInputV7Dto, process: String): BusinessPartnerOutputV7Dto {
+        val state = gateClient.sharingState.getSharingStates(
+            PaginationRequest(), listOf(input.externalId), processes = listOf(process)
+        ).content.single().sharingStateType
+        if (state == SharingStateTypeV7.Initial) setStateToReady(input.externalId)
+        return gateClient.businessParters.upsertBusinessPartnersOutput(
             listOf(testDataFactory.businessPartner.output.alternativeRequest(input, process))
         ).single()
+    }
 
     /** Marks a record picked up without invoking any golden record task. */
     fun setAlternativeStateToPending(externalId: String, process: String) {

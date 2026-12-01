@@ -35,6 +35,14 @@ class UpsertBusinessPartnerOutputV7IT : UnscheduledGateTestBaseV7() {
             )
         )
 
+        // WHEN / THEN
+        assertThrows<WebClientResponseException.BadRequest> {
+            gateClient.businessParters.upsertBusinessPartnersOutput(listOf(request))
+        }
+        assertThat(gateClient.businessParters.getBusinessPartnersOutput(listOf(input.externalId), processes = listOf(process)).content).isEmpty()
+
+        testDataClient.businessPartner.setStateToReady(input.externalId)
+
         // WHEN
         val actual = gateClient.businessParters.upsertBusinessPartnersOutput(listOf(request))
 
@@ -93,6 +101,7 @@ class UpsertBusinessPartnerOutputV7IT : UnscheduledGateTestBaseV7() {
     fun `reject site without a name instead of dropping its content`() {
         // GIVEN
         val input = testDataClient.businessPartner.upsertInput(testName, process)
+        testDataClient.businessPartner.setStateToReady(input.externalId)
         val valid = testData.businessPartner.output.alternativeRequest(input, process)
         val request = valid.copy(site = valid.site!!.copy(name = null))
 
@@ -110,6 +119,7 @@ class UpsertBusinessPartnerOutputV7IT : UnscheduledGateTestBaseV7() {
         val invalidInput = testDataClient.businessPartner.upsertInput("$testName invalid", process)
         val namelessInput = testDataClient.businessPartner.upsertInput("$testName nameless", process)
         val unknownExternalId = "$testName unknown"
+        listOf(input, invalidInput, namelessInput).forEach { testDataClient.businessPartner.setStateToReady(it.externalId) }
         val valid = testData.businessPartner.output.alternativeRequest(input, process)
         val nameless = testData.businessPartner.output.alternativeRequest(namelessInput, process)
             .let { it.copy(site = it.site!!.copy(name = null)) }

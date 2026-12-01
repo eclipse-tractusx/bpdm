@@ -24,6 +24,7 @@ class UpdateAlternativeSharingStateV7IT : UnscheduledGateTestBaseV7() {
     fun `mark alternative partner pending without a missing task error`() {
         // GIVEN
         val input = testDataClient.businessPartner.upsertInput(testName, process)
+        testDataClient.businessPartner.setStateToReady(input.externalId)
 
         // WHEN
         testDataClient.businessPartner.setAlternativeStateToPending(input.externalId, process)
@@ -42,6 +43,7 @@ class UpdateAlternativeSharingStateV7IT : UnscheduledGateTestBaseV7() {
     fun `fail alternative partner with provider message`() {
         // GIVEN
         val input = testDataClient.businessPartner.upsertInput(testName, process)
+        testDataClient.businessPartner.setStateToReady(input.externalId)
 
         // WHEN
         gateClient.sharingState.postSharingStateError(PostSharingStateErrorV7Request(listOf(input.externalId), process, "Cannot refine"))
@@ -52,6 +54,22 @@ class UpdateAlternativeSharingStateV7IT : UnscheduledGateTestBaseV7() {
             input.externalId, SharingStateTypeV7.Error, BusinessPartnerSharingErrorV7.SharingProcessError, "Cannot refine",
             sharingProcessStarted = actual.content.single().sharingProcessStarted, updatedAt = Instant.MIN, process = process
         ))))
+    }
+
+    @Test
+    fun `reject provider sharing state updates while partner is initial`() {
+        // GIVEN
+        val input = testDataClient.businessPartner.upsertInput(testName, process)
+
+        // WHEN / THEN
+        assertThrows<WebClientResponseException.BadRequest> {
+            testDataClient.businessPartner.setAlternativeStateToPending(input.externalId, process)
+        }
+        assertThrows<WebClientResponseException.BadRequest> {
+            gateClient.sharingState.postSharingStateError(PostSharingStateErrorV7Request(listOf(input.externalId), process, "Cannot refine"))
+        }
+        assertThat(gateClient.sharingState.getSharingStates(PaginationRequest(), listOf(input.externalId), processes = listOf(process))
+            .content.single().sharingStateType).isEqualTo(SharingStateTypeV7.Initial)
     }
 
     @Test

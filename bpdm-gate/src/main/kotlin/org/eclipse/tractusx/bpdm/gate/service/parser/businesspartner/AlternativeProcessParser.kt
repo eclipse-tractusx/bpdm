@@ -12,6 +12,7 @@ import org.eclipse.tractusx.bpdm.gate.entity.SharingStateDb
 import org.eclipse.tractusx.bpdm.gate.model.parsed.businesspartner.AlternativeOutputParsed
 import org.eclipse.tractusx.bpdm.gate.model.parsed.businesspartner.AlternativeProcessError
 import org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner.AlternativeOutputRaw
+import org.eclipse.tractusx.bpdm.gate.model.raw.sharingstate.SharingStateType
 import org.eclipse.tractusx.bpdm.gate.repository.SharingStateRepository
 import org.eclipse.tractusx.bpdm.gate.repository.generic.BusinessPartnerRepository
 import org.springframework.stereotype.Service
@@ -35,6 +36,8 @@ class AlternativeProcessParser(
                 state == null -> errors.add(AlternativeProcessError.BusinessPartnerNotFound(externalId))
                 process.isNullOrBlank() || state.process == null || state.process != process ->
                     errors.add(AlternativeProcessError.ProcessMismatch(externalId, process))
+                state.sharingStateType == SharingStateType.Initial ->
+                    errors.add(AlternativeProcessError.InvalidSharingState(externalId, state.sharingStateType))
             }
         }
         return if (errors.isNotEmpty()) ParseResult.Failure(errors)

@@ -68,11 +68,11 @@ data class BusinessPartnerOutputV7Dto(
 
 @Schema(
     description = "Legal Entity properties of business partner output data",
-    requiredProperties = ["legalEntityBpn", "confidenceCriteria", "states", "goldenRecordRelations"]
+    requiredProperties = ["confidenceCriteria", "states", "goldenRecordRelations"]
 )
 data class LegalEntityRepresentationOutputV7Dto(
     @get:Pattern(regexp = GateConstraintsV7.BPNL_PATTERN)
-    override val legalEntityBpn: String,
+    override val legalEntityBpn: String?,
     @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val legalName: String? = null,
     @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
@@ -94,11 +94,11 @@ data class LegalEntityRepresentationOutputV7Dto(
 
 @Schema(
     description = "Site properties of business partner output data",
-    requiredProperties = ["siteBpn", "confidenceCriteria", "states", "goldenRecordRelations"]
+    requiredProperties = ["confidenceCriteria", "states", "goldenRecordRelations"]
 )
 data class SiteRepresentationOutputV7Dto(
     @get:Pattern(regexp = GateConstraintsV7.BPNS_PATTERN)
-    override val siteBpn: String,
+    override val siteBpn: String?,
     @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val name: String? = null,
     val confidenceCriteria: ConfidenceCriteriaV7Dto? = null,
@@ -124,11 +124,11 @@ data class AdditionalSiteOutputV7Dto(
 
 @Schema(
     description = "Address properties of business partner output data",
-    requiredProperties = ["addressBpn", "physicalPostalAddress", "confidenceCriteria", "states", "identifiers", "goldenRecordRelations"]
+    requiredProperties = ["physicalPostalAddress", "confidenceCriteria", "states", "identifiers", "goldenRecordRelations"]
 )
 data class AddressComponentOutputV7Dto(
     @get:Pattern(regexp = GateConstraintsV7.BPNA_PATTERN)
-    override val addressBpn: String,
+    override val addressBpn: String?,
     @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val name: String? = null,
     override val addressType: AddressType? = null,

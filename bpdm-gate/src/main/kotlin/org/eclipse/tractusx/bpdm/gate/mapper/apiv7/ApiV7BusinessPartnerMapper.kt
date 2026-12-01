@@ -40,6 +40,7 @@ import org.eclipse.tractusx.bpdm.gate.model.raw.goldenrecord.LegalEntityGoldenRe
 import org.eclipse.tractusx.bpdm.gate.model.raw.goldenrecord.SiteGoldenRecordRelationType
 import org.springframework.stereotype.Component
 import java.time.Instant
+import kotlin.let
 
 /**
  * Maps business partner records and errors to their API v7 form.
@@ -315,6 +316,8 @@ class ApiV7BusinessPartnerMapper {
                 "Business partner '${error.externalId}' not found in the caller's tenant"
             is AlternativeProcessError.ProcessMismatch ->
                 "Business partner '${error.externalId}' does not belong to process '${error.process}'"
+            is AlternativeProcessError.InvalidSharingState ->
+                "Business partner '${error.externalId}' is in sharing state '${error.sharingStateType}'; the owner must mark it Ready before the provider can update it"
             is AlternativeProcessError.SiteNameMissing ->
                 "Business partner '${error.externalId}': a site output must have a non-blank name"
             is AlternativeProcessError.InvalidInput -> toMessage(error.error)
