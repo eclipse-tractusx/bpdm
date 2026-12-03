@@ -6,10 +6,30 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
 For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/CHANGELOG.md) of the charts directly.
 
-## [7.6.0] - unreleased
+## [Unreleased]
 
 ### Added
 
+- BPDM Gate: The OpenAPI document of the V6 and V7 APIs now declares the limits behind their existing behaviour: at most 255 characters per text field (20 for `ultimateOwnerBpnl`), at most `bpdm.api.upsert-limit` entries per business partner or relation upsert request, the BPN format of the BPNs in the output, non-negative counts in the statistics and changelog page responses, and the fields every request or response carries as required. The APIs themselves behave as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Pool: The OpenAPI document of the V6 and V7 APIs now declares the limits behind their existing behaviour: maximum text lengths and collection sizes, the country code and BPN formats, and the required fields. The APIs themselves behave as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Orchestrator: The OpenAPI document of the V6 and V7 APIs now declares the limits behind their existing behaviour: at most 255 characters per text field, at most `bpdm.api.upsert-limit` entries per task creation or task result request, a task reservation amount between 1 and `bpdm.api.upsert-limit`, the UUID format of task and record identifiers, and the fields every request or response carries as required. The APIs themselves behave as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Gate: The V7 relation output now carries a `createdAt` field reporting when the relation output was created, as CX-0074 defines for business partner relations. [#1691](https://github.com/eclipse-tractusx/bpdm/issues/1691)
+
+### Fixed
+
+- BPDM Gate: The OpenAPI document of the V6 and V7 APIs no longer lists the non-existent fields `postalAddress`, `bpnL` and `bpnA` as required. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Gate: The OpenAPI document of the V6 and V7 APIs now shows the field descriptions of the relation requests and responses and of the error response, and lists the fields of the error response as required. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Pool: The OpenAPI document of the V6 and V7 APIs no longer lists the non-existent field `requestKey` in the legal entity, site and address create and update requests. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Pool: The OpenAPI document of the V6 API now names the fields `isCatenaXMemberData` of the legal entity requests and `isActive` of the legal forms as they are sent, instead of `catenaXMemberData` and `active`. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Orchestrator: The OpenAPI document of the V6 and V7 APIs no longer lists the `amount` of the task reservation request as required, since it defaults to 10. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Orchestrator: The entries of the V6 and V7 golden record task reservation responses no longer carry the field `requestKey`, a duplicate of `taskId`. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Orchestrator: The OpenAPI document of the V7 API now gives the task state search entry and the finished task event their own schemas `TaskStateEntryV7Dto` and `FinishedTaskEventV7Dto` instead of sharing `Entry` and `Event` with the V6 API. The OpenAPI document of the V6 and V7 APIs shows the descriptions of the uncategorized name parts. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+
+## [7.6.0] - 2026-11-26
+
+### Added
+
+- BPDM Gate: Support sharing business partners through alternative refinement processes [#1949](https://github.com/eclipse-tractusx/bpdm/issues/1949)
 - BPDM Pool: New `/v7/countries` and `/v6/countries` metadata endpoints list the supported country codes with their names and descriptions. They replace the fixed country enumeration in the OpenAPI documents of Pool and Gate [#1862](https://github.com/eclipse-tractusx/bpdm/issues/1862)
 - BPDM Orchestrator: The V7 business partner data gained an additive `uncategorized.scriptVariants` field carrying uncategorized name parts per `scriptCode`, so the Gate's script variant name parts now round-trip through golden record tasks into the business partner output instead of being lost [#1906](https://github.com/eclipse-tractusx/bpdm/issues/1906)
 
@@ -23,6 +43,7 @@ For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/C
 
 ### Fixed
 
+- BPDM Gate: V7 business partner outputs now return the stored address identifiers in `address.identifiers`, which was previously always empty.
 - BPDM Orchestrator: The OpenAPI document of the V6 golden record task API no longer lists V7 fields that V6 never processed (`additionalSites`, script variants, golden record relations, ultimate ownership, `updatedAt` and `isParticipantData`). V6 returned these fields empty or not at all and ignored them on input, so V6 integrations are unaffected. [#1855](https://github.com/eclipse-tractusx/bpdm/issues/1855)
 - BPDM Pool and Gate: A relation's `validTo` is now inclusive, as CX-0010 requires: a relation still holds on its end date, so two validity periods meeting on one date overlap and are rejected, and a period following another starts the day after the other ends. The Gate accepts a validity period that starts and ends on the same date [#1892](https://github.com/eclipse-tractusx/bpdm/issues/1892)
 - BPDM Gate: Upserting input relations through the V7 API enforces the API-wide upsert limit (`bpdm.api.upsert-limit`, 100 by default) and rejects a request that names the same external ID more than once, instead of letting the later entry win. [#1927](https://github.com/eclipse-tractusx/bpdm/issues/1927)

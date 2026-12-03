@@ -19,10 +19,19 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.stats
 
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.PositiveOrZero
+
+@Schema(requiredProperties = ["numberOfBusinessPartnersAverage", "uniqueTotal", "sharedByOwnerTotal", "checkedByExternalDataSourceTotal", "confidenceLevelAverage"])
 data class StatsConfidenceCriteriaV6Response(
+    @get:PositiveOrZero
     val numberOfBusinessPartnersAverage: Float,
+    @get:PositiveOrZero
     val uniqueTotal: Long,
+    @get:PositiveOrZero
     val sharedByOwnerTotal: Long,
+    @get:PositiveOrZero
     val checkedByExternalDataSourceTotal: Long,
+    @get:PositiveOrZero
     val confidenceLevelAverage: Float
 )

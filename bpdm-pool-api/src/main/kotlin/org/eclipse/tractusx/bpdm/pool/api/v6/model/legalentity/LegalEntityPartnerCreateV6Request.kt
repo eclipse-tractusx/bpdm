@@ -19,6 +19,7 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.legalentity
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
@@ -26,7 +27,10 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityDescription
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.LogisticAddressV6Dto
 
-@Schema(description = LegalEntityDescription.headerCreateRequest, deprecated = true)
+@Schema(
+    description = LegalEntityDescription.headerCreateRequest, deprecated = true,
+    requiredProperties = ["legalAddress"]
+)
 data class LegalEntityPartnerCreateV6Request(
 
     @field:JsonUnwrapped
@@ -40,6 +44,7 @@ data class LegalEntityPartnerCreateV6Request(
     val index: String?
 
 ): RequestWithKey {
+    @JsonIgnore
     override fun getRequestKey(): String? {
         return index
     }

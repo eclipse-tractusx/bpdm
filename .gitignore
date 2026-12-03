@@ -13,14 +13,16 @@
 !/.idea/copyright
 # keep custom scopes
 !/.idea/scopes
+# keep the yamlfmt file watcher
+!/.idea/watcherTasks.xml
 *.iml
 #created artifacts
 target
 #local database data
 /db
 #Helm dependencies
-/charts/bpdm/**/Chart.lock
-/charts/bpdm/charts/**/*.tgz
+/charts/**/Chart.lock
+/charts/**/*.tgz
 #Developer application properties
 application-developer.properties
 application-developer.yml

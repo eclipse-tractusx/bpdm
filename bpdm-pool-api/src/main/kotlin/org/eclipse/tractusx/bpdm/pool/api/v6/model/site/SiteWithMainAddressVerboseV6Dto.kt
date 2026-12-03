@@ -24,7 +24,10 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.SiteDescription
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.LogisticAddressVerboseV6Dto
 
-@Schema(description = SiteDescription.header, deprecated = true)
+@Schema(
+    description = SiteDescription.header, deprecated = true,
+    requiredProperties = ["mainAddress"]
+)
 data class SiteWithMainAddressVerboseV6Dto(
 
     @field:JsonUnwrapped

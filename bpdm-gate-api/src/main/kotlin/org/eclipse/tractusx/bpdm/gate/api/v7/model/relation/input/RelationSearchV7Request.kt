@@ -25,14 +25,14 @@ import java.time.Instant
 
 @Schema(description = "Request payload containing search parameters for business partner relations")
 data class RelationSearchV7Request(
-    @Schema(description = "Only show relations with the given external identifiers")
+    @get:Schema(description = "Only show relations with the given external identifiers")
     val externalIds: List<String>? = null,
-    @Schema(description = "Only show relations of the given type")
+    @get:Schema(description = "Only show relations of the given type")
     val relationType: RelationTypeV7? = null,
-    @Schema(description = "Only show relations which have the given business partners as sources")
+    @get:Schema(description = "Only show relations which have the given business partners as sources")
     val businessPartnerSourceExternalIds: List<String>? = null,
-    @Schema(description = "Only show relations which have the given business partners as targets")
+    @get:Schema(description = "Only show relations which have the given business partners as targets")
     val businessPartnerTargetExternalIds: List<String>? = null,
-    @Schema(description = "Only show relations which have been modified after the given time stamp")
+    @get:Schema(description = "Only show relations which have been modified after the given time stamp")
     val updatedAtFrom: Instant? = null,
 )

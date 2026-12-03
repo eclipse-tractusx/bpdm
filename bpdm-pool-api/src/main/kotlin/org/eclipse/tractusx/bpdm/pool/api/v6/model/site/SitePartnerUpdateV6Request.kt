@@ -19,12 +19,16 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.site
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.SiteDescription
 
-@Schema(description = SiteDescription.headerUpdateRequest, deprecated = true)
+@Schema(
+    description = SiteDescription.headerUpdateRequest, deprecated = true,
+    requiredProperties = ["bpns"]
+)
 data class SitePartnerUpdateV6Request(
 
     @Schema(description = SiteDescription.bpns)
@@ -34,6 +38,7 @@ data class SitePartnerUpdateV6Request(
     val site: SiteV6Dto
 
 ): RequestWithKey {
+    @JsonIgnore
     override fun getRequestKey(): String {
         return bpns
     }

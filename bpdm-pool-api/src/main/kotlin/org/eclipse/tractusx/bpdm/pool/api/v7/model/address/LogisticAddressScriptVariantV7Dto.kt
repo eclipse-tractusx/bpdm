@@ -21,10 +21,13 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.address
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import io.swagger.v3.oas.annotations.media.Schema
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 // `address` is unwrapped into this schema, so its own properties carry the requirement, not the wrapper field.
 @Schema(requiredProperties = ["scriptCode"])
 data class LogisticAddressScriptVariantV7Dto(
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val scriptCode: String,
     @field:JsonUnwrapped
     val address: PostalAddressScriptVariantV7Dto

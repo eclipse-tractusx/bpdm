@@ -27,7 +27,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input.RelationPutV7E
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.LogisticAddressVerboseV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity.LegalEntityWithLegalAddressVerboseV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.site.SiteWithMainAddressVerboseV7Dto
-import org.eclipse.tractusx.orchestrator.api.model.BusinessPartnerRelations
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
 
 /**
  * Top-level test data factory for the Gate V7 API.
@@ -81,6 +81,14 @@ class TestDataFactoryGateV7(
         }
 
         inner class OutputFactory {
+            /** Builds a seed-based alternative output request for an existing input. */
+            fun alternativeRequest(input: BusinessPartnerInputV7Dto, process: String, seed: String = input.externalId) =
+                bpOutputDtoFactory.alternativeRequest(input, process, seed)
+
+            /** Builds the expected provider output response, including its process provenance. */
+            fun fromAlternativeRequest(request: org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.BusinessPartnerOutputV7Request) =
+                bpOutputDtoFactory.fromAlternativeRequest(request)
+
             fun fromLegalEntity(
                 input: BusinessPartnerInputV7Dto,
                 legalEntity: LegalEntityWithLegalAddressVerboseV7Dto
@@ -134,7 +142,7 @@ class TestDataFactoryGateV7(
         }
 
         inner class OutputFactory {
-            fun fromGoldenRecord(externalId: String, goldenRecordRelation: BusinessPartnerRelations) =
+            fun fromGoldenRecord(externalId: String, goldenRecordRelation: BusinessPartnerRelationsV7Dto) =
                 relationOutputDtoFactory.fromGoldenRecord(externalId, goldenRecordRelation)
 
             fun fromInput(entry: RelationPutV7Entry) =

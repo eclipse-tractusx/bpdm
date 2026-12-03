@@ -22,7 +22,10 @@ package org.eclipse.tractusx.bpdm.pool.api.v6.model.bpn
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.IdentifierBusinessPartnerTypeV6
 
-@Schema(name = "IdentifiersSearchV6Request", description = "Contains identifiers to search legal entities by", deprecated = true)
+@Schema(
+    name = "IdentifiersSearchV6Request", description = "Contains identifiers to search legal entities by", deprecated = true,
+    requiredProperties = ["businessPartnerType", "idType", "idValues"]
+)
 data class IdentifiersSearchV6Request(
 
     @Schema(description = "Legal entities (L) or addresses (A)")

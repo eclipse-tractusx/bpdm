@@ -19,7 +19,14 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.metadata
 
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+
+@Schema(requiredProperties = ["technicalKey"])
 data class ScriptCodeV7Dto(
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val technicalKey: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val description: String?
 )

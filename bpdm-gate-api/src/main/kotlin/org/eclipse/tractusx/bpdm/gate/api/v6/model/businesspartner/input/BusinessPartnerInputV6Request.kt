@@ -19,8 +19,12 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.input
 
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerRole
+import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.BusinessPartnerIdentifierV6Dto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.BusinessPartnerScriptVariantV6Dto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.BusinessPartnerStateV6Dto
@@ -33,7 +37,12 @@ import java.time.Instant
 )
 data class BusinessPartnerInputV6Request(
 
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val externalId: String,
+    @get:ArraySchema(
+        arraySchema = Schema(description = CommonDescription.nameParts),
+        schema = Schema(maxLength = GateConstraintsV6.TEXT_MAX_LENGTH)
+    )
     override val nameParts: List<String> = emptyList(),
     override val identifiers: Collection<BusinessPartnerIdentifierV6Dto> = emptyList(),
     override val states: Collection<BusinessPartnerStateV6Dto> = emptyList(),

@@ -25,7 +25,10 @@ import org.eclipse.tractusx.bpdm.pool.api.v7.exception.LegalEntityCreateErrorV7
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.error.EntitiesWithErrorsV7
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.error.ErrorInfoV7
 
-@Schema(description = CommonDescription.headerEntityWithErrorsWrapper)
+@Schema(
+    description = CommonDescription.headerEntityWithErrorsWrapper,
+    requiredProperties = ["entities", "errors", "entityCount", "errorCount"]
+)
 data class LegalEntityPartnerCreateV7ResponseWrapper(
     override val entities: Collection<LegalEntityPartnerCreateVerboseV7Dto>,
     override val errors: Collection<ErrorInfoV7<LegalEntityCreateErrorV7>>

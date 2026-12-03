@@ -19,15 +19,21 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.changelog
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Pattern
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerType
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.ChangelogDescription
 import java.time.Instant
 
-@Schema(description = ChangelogDescription.header, deprecated = true)
+@Schema(
+    description = ChangelogDescription.header, deprecated = true,
+    requiredProperties = ["bpn", "businessPartnerType", "timestamp", "changelogType"]
+)
 data class ChangelogEntryVerboseV6Dto(
 
     @get:Schema(description = ChangelogDescription.bpn)
+    @get:Pattern(regexp = PoolConstraintsV6.BPN_PATTERN)
     val bpn: String,
 
     @get:Schema(description = ChangelogDescription.businessPartnerType)

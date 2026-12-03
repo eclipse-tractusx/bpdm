@@ -1,0 +1,50 @@
+################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+################################################################################
+
+name: Lint YAML Formatting
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  YAMLFMT_VERSION: 0.21.0
+  YAMLFMT_SHA256: 1f300d9257b232bb3b541d7fb1b0e6b3c121bcbab381c86cd38cb8722be8a566
+
+jobs:
+  yamlfmt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7.0.1
+
+      - name: Install yamlfmt
+        run: |
+          ARCHIVE="yamlfmt_${YAMLFMT_VERSION}_Linux_x86_64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$ARCHIVE" "https://github.com/google/yamlfmt/releases/download/v${YAMLFMT_VERSION}/${ARCHIVE}"
+          echo "${YAMLFMT_SHA256}  $RUNNER_TEMP/$ARCHIVE" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/yamlfmt"
+          tar -xzf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/yamlfmt" yamlfmt
+          echo "$RUNNER_TEMP/yamlfmt" >> "$GITHUB_PATH"
+
+      - name: Check YAML formatting
+        run: yamlfmt -lint

@@ -27,8 +27,13 @@ import org.eclipse.tractusx.bpdm.common.dto.IBasePhysicalPostalAddressDto
 import org.eclipse.tractusx.bpdm.common.dto.TypeKeyNameVerboseDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.metadata.RegionV7Dto
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = PostalAddressDescription.headerPhysical)
+@Schema(
+    description = PostalAddressDescription.headerPhysical,
+    requiredProperties = ["country", "city"]
+)
 data class PhysicalPostalAddressVerboseV7Dto(
 
     override val geographicCoordinates: GeoCoordinateDto?,
@@ -41,17 +46,28 @@ data class PhysicalPostalAddressVerboseV7Dto(
     @get:Schema(description = PostalAddressDescription.administrativeAreaLevel1)
     val administrativeAreaLevel1Verbose: RegionV7Dto?,
 
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val administrativeAreaLevel2: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val administrativeAreaLevel3: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val postalCode: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val city: String,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val district: String?,
     override val street: StreetV7Dto?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val companyPostalCode: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val industrialZone: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val building: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val floor: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val door: String?,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val taxJurisdictionCode: String?
 
 ) : IBasePhysicalPostalAddressDto {

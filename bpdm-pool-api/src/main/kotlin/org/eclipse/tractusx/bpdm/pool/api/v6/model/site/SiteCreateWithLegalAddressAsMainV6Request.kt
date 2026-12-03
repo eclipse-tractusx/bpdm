@@ -19,12 +19,18 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.site
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.IBaseSiteDto
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.businesspartner.ConfidenceCriteriaV6Dto
 
-@Schema(deprecated = true)
+@Schema(
+    deprecated = true,
+    requiredProperties = ["name", "states", "confidenceCriteria", "bpnLParent"]
+)
 data class SiteCreateWithLegalAddressAsMainV6Request(
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val name: String,
     override val states: Collection<SiteStateV6Dto>,
     override val confidenceCriteria: ConfidenceCriteriaV6Dto,

@@ -1,0 +1,44 @@
+################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+################################################################################
+
+# yamlfmt configuration (https://github.com/google/yamlfmt), run from the repository root.
+match_type: doublestar
+gitignore_excludes: true
+include:
+  - "**/*.{yaml,yml}"
+  - ".tractusx"
+exclude:
+  # Helm templates are Go templates, not YAML
+  - "charts/**/templates/**"
+formatter:
+  type: basic
+  indent: 2
+  # Sequences are indented below their parent key
+  indentless_arrays: false
+  # Keeps single blank lines as separators, collapses runs of them
+  retain_line_breaks_single: true
+  # Keeps the line breaks of folded block scalars (>) as written
+  scan_folded_as_literal: true
+  # Two spaces before an inline comment, as the chart-testing lint (yamllint) requires
+  pad_line_comments: 2
+  trim_trailing_whitespace: true
+  eof_newline: true
+  include_document_start: false
+  # No automatic line wrapping
+  max_line_length: 0

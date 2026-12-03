@@ -97,7 +97,7 @@ That distinction sets the cost ceiling for this guide. We do not build machinery
 - A persisted-change line MUST be emitted by the **write authority** for that subject — the operation service that persists it. This is the same single-authority rule as [`application-code-guide.md` §2.4](application-code-guide.md#24-operation-layer), read as a logging rule.
 - New code MUST log a persisted change by passing a typed `PersistedChange` to `PersistedChangeLogger`, not by writing the INFO line itself. The change carries the subject's identifiers as domain values and renders them once; the logger writes the line after the transaction commits, under the class whose method opened the transaction.
 - A writer MUST log only the aspect it writes. Changes to the same subject within one transaction merge into one entry naming every changed aspect — writing a Gate business partner input and resetting its sharing state read as `Updated 1 business partner: X@BPNL… (input, sharing state)`. The Gate business partner input upsert is the reference.
-- Where the write authority still logs inline, persists one entry at a time and its caller drives the batch, that caller MUST emit the batch line and the write authority MUST report its entry at DEBUG. The Orchestrator's task state machine and its callers are the reference.
+- Where the write authority still logs inline, persists one entry at a time and its caller drives the batch, that caller MUST emit the batch line and the write authority MUST report its entry at DEBUG.
 - Application services MUST NOT log at INFO. They are per API version, so a line there is duplicated across v6 and v7, and they are bypassed entirely by the golden record task path — a line there would miss most production writes.
 - Parsers MUST NOT log at INFO. They decide; they never persist.
 - Every subject MUST log its own persisted-change line, whether or not that write also emits a changelog entry. Business partners, relations, metadata and tasks then all read the same way.
@@ -129,7 +129,6 @@ That distinction sets the cost ceiling for this guide. We do not build machinery
 - **A request id stops at the service boundary.** `RequestLoggingFilter` ignores any inbound header and the BPDM clients send none, so one golden record flow appears under a different id in each service.
 - **Derived sharing member counts are DEBUG.** `SharingMemberConfidenceService` recalculates one address and its legal entity per call, so an INFO line there would be one per entry; the scheduled sync reports the records it changed instead.
 - **Not every write reports a count.** Pool's relation trigger execution returns no number of changes, so its runs stay silent at DEBUG rather than reporting an outcome.
-- **The Orchestrator's v6 task lines are duplicated.** `GoldenRecordTaskLegacyServiceMapper` re-implements task creation and step success instead of delegating to the state machine, so those two lines exist twice.
 - **A batch line names at most twenty subjects.** `joinIdentifiersForLog` counts the remainder rather than listing it, so a large batch names a sample of its identifiers; only subjects with a changelog recover the rest at DEBUG.
 
 ---

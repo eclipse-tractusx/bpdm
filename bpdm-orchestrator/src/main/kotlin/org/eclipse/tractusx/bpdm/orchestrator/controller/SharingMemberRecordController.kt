@@ -21,32 +21,41 @@ package org.eclipse.tractusx.bpdm.orchestrator.controller
 
 import org.eclipse.tractusx.bpdm.common.dto.PageDto
 import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
+import org.eclipse.tractusx.bpdm.common.service.toPageRequest
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorSharingMemberRecordV7Api
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordQueryV7Request
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordUpdateV7Request
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.SharingMemberRecordApplicationV7Service
-import org.eclipse.tractusx.orchestrator.api.SharingMemberRecord
-import org.eclipse.tractusx.orchestrator.api.SharingMemberRecordApi
-import org.eclipse.tractusx.orchestrator.api.model.SharingMemberRecordQueryRequest
-import org.eclipse.tractusx.orchestrator.api.model.SharingMemberRecordUpdateRequest
-
-import org.eclipse.tractusx.orchestrator.api.model.TaskStep
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7InboundMapper
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7SharingMemberRecordMapper
+import org.eclipse.tractusx.bpdm.orchestrator.model.output.sharingmemberrecord.SharingMemberRecordUpdateResult
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.SharingMemberRecordSearchApplicationService
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.SharingMemberRecordUpdateApplicationService
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class SharingMemberRecordController(
-    private val sharingMemberRecordApplicationService: SharingMemberRecordApplicationV7Service
-): SharingMemberRecordApi{
+    private val sharingMemberRecordUpdateApplicationService: SharingMemberRecordUpdateApplicationService,
+    private val sharingMemberRecordSearchApplicationService: SharingMemberRecordSearchApplicationService,
+    private val apiV7InboundMapper: ApiV7InboundMapper,
+    private val apiV7SharingMemberRecordMapper: ApiV7SharingMemberRecordMapper
+): OrchestratorSharingMemberRecordV7Api{
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.CREATE_TASK})")
-    override fun update(request: SharingMemberRecordUpdateRequest): SharingMemberRecord {
-       return sharingMemberRecordApplicationService.updateRecord(request)
-    }
+    override fun update(request: SharingMemberRecordUpdateV7Request): SharingMemberRecordV7Dto =
+        when (val result = sharingMemberRecordUpdateApplicationService.update(apiV7InboundMapper.toSharingMemberRecordUpdateRaw(request))) {
+            is SharingMemberRecordUpdateResult.Updated -> apiV7SharingMemberRecordMapper.toUpdateResponse(result.record)
+            is SharingMemberRecordUpdateResult.Rejected -> throw apiV7SharingMemberRecordMapper.toUpdateException(result.errors)
+        }
 
-    @PreAuthorize("@stepSecurityService.assertHasReservationAuthority(authentication, T(org.eclipse.tractusx.orchestrator.api.model.TaskStep).PoolSync)")
+    @PreAuthorize("@stepSecurityService.assertHasReservationAuthority(authentication, T(org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7).PoolSync)")
     override fun queryRecords(
-        request: SharingMemberRecordQueryRequest,
+        request: SharingMemberRecordQueryV7Request,
         paginationRequest: PaginationRequest
-    ): PageDto<SharingMemberRecord> {
-        return sharingMemberRecordApplicationService.queryRecords(request, paginationRequest)
-    }
+    ): PageDto<SharingMemberRecordV7Dto> =
+        apiV7SharingMemberRecordMapper.toSearchResponse(
+            sharingMemberRecordSearchApplicationService.search(request.timestampAfter, paginationRequest.toPageRequest())
+        )
 }

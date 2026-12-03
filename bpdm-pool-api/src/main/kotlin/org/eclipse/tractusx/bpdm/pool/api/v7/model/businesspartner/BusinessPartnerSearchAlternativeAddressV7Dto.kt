@@ -21,14 +21,24 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner
 
 import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 data class BusinessPartnerSearchAlternativeAddressV7Dto(
     val geographicCoordinates: GeoCoordinateDto? = null,
+    @get:Size(max = PoolConstraintsV7.COUNTRY_CODE_MAX_LENGTH)
+    @get:Pattern(regexp = PoolConstraintsV7.COUNTRY_CODE_PATTERN)
     val country: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val administrativeAreaLevel1: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val postalCode: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val city: String? = null,
     val deliveryServiceType: DeliveryServiceType? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val deliveryServiceQualifier: String? = null,
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val deliveryServiceNumber: String? = null
 )

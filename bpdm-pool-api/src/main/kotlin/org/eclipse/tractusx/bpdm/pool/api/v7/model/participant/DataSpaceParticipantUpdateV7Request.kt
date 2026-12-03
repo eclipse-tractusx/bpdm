@@ -19,7 +19,10 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.participant
 
+import io.swagger.v3.oas.annotations.media.Schema
 
+
+@Schema(requiredProperties = ["participants"])
 data class DataSpaceParticipantUpdateV7Request(
     val participants: List<DataSpaceParticipantV7Dto>
 )

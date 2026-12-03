@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityDescription
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.LogisticAddressV7Dto
 
+@Schema(requiredProperties = ["legalAddress"])
 data class LegalEntityV7Dto(
     @field:JsonUnwrapped
     val header: LegalEntityHeaderV7Dto,

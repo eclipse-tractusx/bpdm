@@ -26,11 +26,26 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.sharingstate.
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.sharingstate.SharingStateV7Dto
 import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity.LegalEntityWithLegalAddressVerboseV7Dto
-import org.eclipse.tractusx.orchestrator.api.model.TaskErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskErrorTypeV7
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
 class FindSharingStatesV7IT : UnscheduledGateTestBaseV7() {
+
+    @Test
+    fun `sharing state searches select exactly the requested process`() {
+        // GIVEN
+        val golden = testDataClient.businessPartner.upsertInput("$testName golden")
+        val alternative = testDataClient.businessPartner.upsertInput("$testName alternative", "provider")
+        testDataClient.businessPartner.upsertInput("$testName another", "another")
+
+        // WHEN / THEN
+        org.assertj.core.api.Assertions.assertThat(gateClient.sharingState.getSharingStates(PaginationRequest(), null).content.map { it.externalId })
+            .containsExactly(golden.externalId)
+        val scoped = gateClient.sharingState.getSharingStates(PaginationRequest(), null, processes = listOf("provider"))
+        org.assertj.core.api.Assertions.assertThat(scoped.content.map { it.externalId }).containsExactly(alternative.externalId)
+        org.assertj.core.api.Assertions.assertThat(scoped.content.single().process).isEqualTo("provider")
+    }
 
     /**
      * GIVEN business partner with external-ID
@@ -177,7 +192,7 @@ class FindSharingStatesV7IT : UnscheduledGateTestBaseV7() {
     fun `find error sharing state`() {
         //GIVEN
         val input = testDataClient.businessPartner.upsertInput(testName)
-        val errorTask = testDataClient.businessPartner.setStateToError(input.externalId, errorType = TaskErrorType.NaturalPersonError)
+        val errorTask = testDataClient.businessPartner.setStateToError(input.externalId, errorType = TaskErrorTypeV7.NaturalPersonError)
 
         //WHEN
         val actualResponse = gateClient.sharingState.getSharingStates(PaginationRequest(), null)

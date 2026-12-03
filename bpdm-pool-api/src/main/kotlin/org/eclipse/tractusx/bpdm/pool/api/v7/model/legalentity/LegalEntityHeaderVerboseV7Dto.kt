@@ -30,16 +30,25 @@ import org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner.ConfidenceCri
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.metadata.LegalFormV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.relation.RelationVerboseV7Dto
 import java.time.Instant
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = LegalEntityDescription.header)
+@Schema(
+    description = LegalEntityDescription.header,
+    requiredProperties = ["bpnl", "legalName", "identifiers", "states", "relations", "currentness", "confidenceCriteria", "isParticipantData", "createdAt", "updatedAt"]
+)
 data class LegalEntityHeaderVerboseV7Dto(
 
     @get:Schema(description = LegalEntityDescription.bpnl)
+    @get:Pattern(regexp = PoolConstraintsV7.BPNL_PATTERN)
     val bpnl: String,
 
     @get:Schema(description = LegalEntityDescription.legalName)
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val legalName: String,
 
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val legalShortName: String? = null,
 
     @field:JsonProperty("legalForm")
@@ -57,7 +66,7 @@ data class LegalEntityHeaderVerboseV7Dto(
 
     override val confidenceCriteria: ConfidenceCriteriaV7Dto,
 
-    @get:Schema(description = "Indicates whether the legal entity is owned and thus provided by a Data Space Participant.", name = "isParticipantData")
+    @get:Schema(description = "Indicates whether the legal entity is a data space participant or is managed by one.", name = "isParticipantData")
     val isParticipantData: Boolean,
 
     @get:Schema(description = CommonDescription.createdAt)
@@ -74,6 +83,7 @@ data class LegalEntityHeaderVerboseV7Dto(
     @get:Schema(description = "The BPNL of the ultimate owner in the ownership chain. " +
             "This field is persisted in the Pool but not resolved in this feature. " +
             "It will be populated by future features that implement ultimate owner resolution.")
+    @get:Pattern(regexp = PoolConstraintsV7.BPNL_PATTERN)
     val ultimateOwnerBpnl: String? = null,
 
     ) : IBaseLegalEntityDto {

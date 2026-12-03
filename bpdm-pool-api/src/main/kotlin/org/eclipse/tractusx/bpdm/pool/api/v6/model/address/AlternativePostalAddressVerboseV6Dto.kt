@@ -19,6 +19,8 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.address
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
@@ -29,7 +31,10 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDesc
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.RegionV6Dto
 
-@Schema(description = PostalAddressDescription.headerAlternative, deprecated = true)
+@Schema(
+    description = PostalAddressDescription.headerAlternative, deprecated = true,
+    requiredProperties = ["country", "city", "deliveryServiceType", "deliveryServiceNumber"]
+)
 data class AlternativePostalAddressVerboseV6Dto(
 
     override val geographicCoordinates: GeoCoordinateDto?,
@@ -42,10 +47,14 @@ data class AlternativePostalAddressVerboseV6Dto(
     @get:Schema(description = PostalAddressDescription.administrativeAreaLevel1)
     val administrativeAreaLevel1Verbose: RegionV6Dto?,
 
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val postalCode: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val city: String,
     override val deliveryServiceType: DeliveryServiceType,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val deliveryServiceQualifier: String?,
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     override val deliveryServiceNumber: String
 
 ) : IBaseAlternativePostalAddressDto {

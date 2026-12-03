@@ -3,13 +3,53 @@
   "info" : {
     "title" : "Business Partner Data Management Gate",
     "description" : "A gate for a member to share business partner data with CatenaX",
-    "version" : "7.6.0-rc1"
+    "version" : "7.7.0-SNAPSHOT"
   },
   "servers" : [ {
     "url" : "http://localhost:8081",
     "description" : "Generated server url"
   } ],
+  "security" : [ {
+    "open_id_scheme" : [ ]
+  }, {
+    "bearer_scheme" : [ ]
+  } ],
   "paths" : {
+    "/v7/output/business-partners" : {
+      "put" : {
+        "tags" : [ "business-partner-controller" ],
+        "summary" : "Write outputs for alternative-process records of the caller's tenant",
+        "operationId" : "upsertBusinessPartnersOutput",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/BusinessPartnerOutputV7Request"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BusinessPartnerOutputV7Dto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v7/input/relations" : {
       "put" : {
         "tags" : [ "relation-controller" ],
@@ -73,7 +113,8 @@
                 "type" : "array",
                 "items" : {
                   "$ref" : "#/components/schemas/BusinessPartnerInputV7Request"
-                }
+                },
+                "maxItems" : 100
               }
             }
           },
@@ -112,7 +153,8 @@
                 "type" : "array",
                 "items" : {
                   "$ref" : "#/components/schemas/BusinessPartnerInputV6Request"
-                }
+                },
+                "maxItems" : 100
               }
             }
           },
@@ -499,6 +541,17 @@
             "maximum" : 100,
             "minimum" : 0
           }
+        }, {
+          "name" : "processes",
+          "in" : "query",
+          "description" : "Only show outputs of these alternative refinement processes. Absent or empty selects only the golden record process.",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -561,7 +614,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ChangelogSearchV7Request"
+                "$ref" : "#/components/schemas/OutputChangelogSearchV7Request"
               }
             }
           },
@@ -881,6 +934,50 @@
           },
           "400" : {
             "description" : "Business partners can't be put into ready state (e.g. external-ID not found, wrong sharing state)"
+          }
+        }
+      }
+    },
+    "/v7/business-partners/sharing-state/pending" : {
+      "post" : {
+        "tags" : [ "sharing-state-controller" ],
+        "summary" : "Mark alternative-process records as picked up",
+        "operationId" : "postSharingStatePending",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PostSharingStatePendingV7Request"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/v7/business-partners/sharing-state/error" : {
+      "post" : {
+        "tags" : [ "sharing-state-controller" ],
+        "summary" : "Fail alternative-process records with SharingProcessError",
+        "operationId" : "postSharingStateError",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PostSharingStateErrorV7Request"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
           }
         }
       }
@@ -1431,6 +1528,17 @@
             "type" : "string",
             "format" : "date-time"
           }
+        }, {
+          "name" : "processes",
+          "in" : "query",
+          "description" : "Only show sharing states of these alternative refinement processes. Absent or empty selects only the golden record process.",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -1615,11 +1723,15 @@
         "properties" : {
           "siteBpn" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNS of the site, if it is known"
+            "description" : "The BPNS of the site, if it is known",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the site"
+            "description" : "The name of the site",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -1629,11 +1741,15 @@
         "properties" : {
           "siteBpn" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNS of the site, if it is known"
+            "description" : "The BPNS of the site, if it is known",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the site"
+            "description" : "The name of the site",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -1643,11 +1759,14 @@
         "properties" : {
           "siteBpn" : {
             "type" : "string",
-            "description" : "The BPNS of the site"
+            "description" : "The BPNS of the site",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the site"
+            "description" : "The name of the site",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         },
         "required" : [ "siteBpn" ]
@@ -1658,11 +1777,14 @@
         "properties" : {
           "addressBpn" : {
             "type" : "string",
-            "description" : "The BPNA of the address, on which the business partner provides a view."
+            "description" : "The BPNA of the address, on which the business partner provides a view.",
+            "pattern" : "^BPNA[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance."
+            "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "addressType" : {
             "type" : [ "string", "null" ],
@@ -1691,19 +1813,22 @@
             }
           }
         },
-        "required" : [ "bpnA" ]
+        "required" : [ "addressBpn", "confidenceCriteria", "physicalPostalAddress", "states" ]
       },
       "AddressComponentOutputV7Dto" : {
         "type" : "object",
         "description" : "Address properties of business partner output data",
         "properties" : {
           "addressBpn" : {
-            "type" : "string",
-            "description" : "The BPNA of the address, on which the business partner provides a view."
+            "type" : [ "string", "null" ],
+            "description" : "The BPNA of the address, on which the business partner provides a view.",
+            "pattern" : "^BPNA[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance."
+            "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "addressType" : {
             "type" : [ "string", "null" ],
@@ -1723,7 +1848,11 @@
             } ]
           },
           "confidenceCriteria" : {
-            "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
           },
           "states" : {
             "type" : "array",
@@ -1749,38 +1878,9 @@
             "description" : "Timestamp when the associated address golden record was last updated"
           }
         },
-        "required" : [ "bpnA" ]
+        "required" : [ "confidenceCriteria", "goldenRecordRelations", "identifiers", "physicalPostalAddress", "states" ]
       },
-      "AddressGoldenRecordRelationV7Dto" : {
-        "type" : "object",
-        "properties" : {
-          "relationType" : {
-            "type" : "string",
-            "enum" : [ "IsReplacedBy" ]
-          },
-          "sourceBpn" : {
-            "type" : "string"
-          },
-          "targetBpn" : {
-            "type" : "string"
-          }
-        }
-      },
-      "AddressIdentifierV7Dto" : {
-        "type" : "object",
-        "description" : "An address identifier (uniquely) identifies the address, such as the Global Location Number (GLN).",
-        "properties" : {
-          "value" : {
-            "type" : "string",
-            "description" : "The value of the identifier like \"0847976000005\"."
-          },
-          "type" : {
-            "type" : "string",
-            "description" : "The type of the identifier."
-          }
-        }
-      },
-      "AddressRepresentationInputV6Dto" : {
+      "AddressComponentOutputV7Request" : {
         "type" : "object",
         "properties" : {
           "addressBpn" : {
@@ -1790,6 +1890,100 @@
           "name" : {
             "type" : [ "string", "null" ],
             "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance."
+          },
+          "addressType" : {
+            "type" : [ "string", "null" ],
+            "description" : "One of the address types: Legal Address, Site Main Address, Legal and Site Main Address, Additional Address. ",
+            "enum" : [ "LegalAndSiteMainAddress", "LegalAddress", "SiteMainAddress", "AdditionalAddress" ]
+          },
+          "physicalPostalAddress" : {
+            "$ref" : "#/components/schemas/PhysicalPostalAddressV7Dto",
+            "description" : "The physical postal address of the address, on which the business partner provides a view, such as an office, warehouse, gate, etc."
+          },
+          "alternativePostalAddress" : {
+            "description" : "The alternative postal address of the address, on which the business partner provides a view, for example if the goods are to be picked up somewhere else.",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AlternativePostalAddressV7Dto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "confidenceCriteria" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "states" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerStateOutputV7Dto"
+            }
+          },
+          "identifiers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AddressIdentifierV7Dto"
+            }
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        }
+      },
+      "AddressGoldenRecordRelationV7Dto" : {
+        "type" : "object",
+        "properties" : {
+          "relationType" : {
+            "type" : "string",
+            "enum" : [ "IsReplacedBy" ]
+          },
+          "sourceBpn" : {
+            "type" : "string",
+            "pattern" : "^BPNA[0-9A-Z]{12}$"
+          },
+          "targetBpn" : {
+            "type" : "string",
+            "pattern" : "^BPNA[0-9A-Z]{12}$"
+          }
+        },
+        "required" : [ "relationType", "sourceBpn", "targetBpn" ]
+      },
+      "AddressIdentifierV7Dto" : {
+        "type" : "object",
+        "description" : "An address identifier (uniquely) identifies the address, such as the Global Location Number (GLN).",
+        "properties" : {
+          "value" : {
+            "type" : "string",
+            "description" : "The value of the identifier like \"0847976000005\".",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "The type of the identifier.",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "type", "value" ]
+      },
+      "AddressRepresentationInputV6Dto" : {
+        "type" : "object",
+        "properties" : {
+          "addressBpn" : {
+            "type" : [ "string", "null" ],
+            "description" : "The BPNA of the address, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : [ "string", "null" ],
+            "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "addressType" : {
             "type" : [ "string", "null" ],
@@ -1821,11 +2015,15 @@
         "properties" : {
           "addressBpn" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNA of the address, on which the business partner provides a view."
+            "description" : "The BPNA of the address, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance."
+            "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "addressType" : {
             "type" : [ "string", "null" ],
@@ -1856,7 +2054,9 @@
         "type" : "object",
         "properties" : {
           "name" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "physicalAddress" : {
             "$ref" : "#/components/schemas/PhysicalAddressScriptVariantV6Dto"
@@ -1874,7 +2074,9 @@
         "type" : "object",
         "properties" : {
           "name" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "physicalAddress" : {
             "$ref" : "#/components/schemas/PhysicalAddressScriptVariantV7Dto"
@@ -1892,7 +2094,9 @@
         "type" : "object",
         "properties" : {
           "city" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -1900,7 +2104,9 @@
         "type" : "object",
         "properties" : {
           "city" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -1917,19 +2123,27 @@
           },
           "country" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1."
+            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel1" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country."
+            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code."
+            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality."
+            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceType" : {
             "type" : [ "string", "null" ],
@@ -1938,11 +2152,15 @@
           },
           "deliveryServiceQualifier" : {
             "type" : [ "string", "null" ],
-            "description" : "The qualifier uniquely identifying the delivery service endpoint of the alternative postal address in conjunction with the delivery service number. In some countries for example, entering a P.O. box number, postal code and city is not sufficient to uniquely identify a P.O. box, because the same P.O. box number is assigned multiple times in some cities."
+            "description" : "The qualifier uniquely identifying the delivery service endpoint of the alternative postal address in conjunction with the delivery service number. In some countries for example, entering a P.O. box number, postal code and city is not sufficient to uniquely identify a P.O. box, because the same P.O. box number is assigned multiple times in some cities.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceNumber" : {
             "type" : [ "string", "null" ],
-            "description" : "The number indicating the delivery service endpoint of the alternative postal address to which the delivery is to be delivered, such as a P.O. box number or a private bag number."
+            "description" : "The number indicating the delivery service endpoint of the alternative postal address to which the delivery is to be delivered, such as a P.O. box number or a private bag number.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -1959,19 +2177,27 @@
           },
           "country" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1."
+            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel1" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country."
+            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code."
+            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality."
+            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceType" : {
             "type" : [ "string", "null" ],
@@ -1980,11 +2206,15 @@
           },
           "deliveryServiceQualifier" : {
             "type" : [ "string", "null" ],
-            "description" : "The qualifier uniquely identifying the delivery service endpoint of the alternative postal address in conjunction with the delivery service number. In some countries for example, entering a P.O. box number, postal code and city is not sufficient to uniquely identify a P.O. box, because the same P.O. box number is assigned multiple times in some cities."
+            "description" : "The qualifier uniquely identifying the delivery service endpoint of the alternative postal address in conjunction with the delivery service number. In some countries for example, entering a P.O. box number, postal code and city is not sufficient to uniquely identify a P.O. box, because the same P.O. box number is assigned multiple times in some cities.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "deliveryServiceNumber" : {
             "type" : [ "string", "null" ],
-            "description" : "The number indicating the delivery service endpoint of the alternative postal address to which the delivery is to be delivered, such as a P.O. box number or a private bag number."
+            "description" : "The number indicating the delivery service endpoint of the alternative postal address to which the delivery is to be delivered, such as a P.O. box number or a private bag number.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -1993,15 +2223,21 @@
         "properties" : {
           "type" : {
             "type" : [ "string", "null" ],
-            "description" : "The type of the identifier."
+            "description" : "The type of the identifier.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "value" : {
             "type" : [ "string", "null" ],
-            "description" : "The value of the identifier like “DE123465789."
+            "description" : "The value of the identifier like “DE123465789.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "issuingBody" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Registergericht and Registerart."
+            "description" : "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Registergericht and Registerart.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -2010,15 +2246,21 @@
         "properties" : {
           "type" : {
             "type" : [ "string", "null" ],
-            "description" : "The type of the identifier."
+            "description" : "The type of the identifier.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "value" : {
             "type" : [ "string", "null" ],
-            "description" : "The value of the identifier like “DE123465789."
+            "description" : "The value of the identifier like “DE123465789.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "issuingBody" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Registergericht and Registerart."
+            "description" : "The name of the official register, where the identifier is registered. For example, a Handelsregisternummer in Germany is only valid with its corresponding Registergericht and Registerart.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -2028,13 +2270,16 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameParts" : {
             "type" : "array",
             "description" : "The list of name parts to accommodate the different number of name fields in different systems.",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "identifiers" : {
@@ -2104,7 +2349,7 @@
             "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
           }
         },
-        "required" : [ "bpnA", "bpnL", "externalId", "postalAddress" ]
+        "required" : [ "additionalSites", "address", "createdAt", "externalId", "identifiers", "isOwnCompanyData", "legalEntity", "nameParts", "roles", "scriptVariants", "site", "states", "updatedAt" ]
       },
       "BusinessPartnerInputV6Request" : {
         "type" : "object",
@@ -2112,13 +2357,16 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameParts" : {
             "type" : "array",
             "description" : "The list of name parts to accommodate the different number of name fields in different systems.",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "identifiers" : {
@@ -2186,13 +2434,16 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameParts" : {
             "type" : "array",
             "description" : "The list of name parts to accommodate the different number of name fields in different systems.",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "identifiers" : {
@@ -2257,12 +2508,16 @@
             "format" : "date-time",
             "description" : "Timestamp when the business partner record was last updated"
           },
+          "process" : {
+            "type" : [ "string", "null" ],
+            "description" : "The alternative refinement process this record belongs to. Absent means the golden record process."
+          },
           "isOwnCompanyData" : {
             "type" : "boolean",
             "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
           }
         },
-        "required" : [ "bpnA", "bpnL", "externalId", "postalAddress" ]
+        "required" : [ "additionalSites", "address", "createdAt", "externalId", "identifiers", "isOwnCompanyData", "legalEntity", "nameParts", "roles", "scriptVariants", "site", "states", "updatedAt" ]
       },
       "BusinessPartnerInputV7Request" : {
         "type" : "object",
@@ -2270,13 +2525,16 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameParts" : {
             "type" : "array",
             "description" : "The list of name parts to accommodate the different number of name fields in different systems.",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "identifiers" : {
@@ -2331,6 +2589,10 @@
               "$ref" : "#/components/schemas/AdditionalSiteInputV7Dto"
             }
           },
+          "process" : {
+            "type" : [ "string", "null" ],
+            "description" : "Alternative refinement process. Absent or blank means the golden record process."
+          },
           "isOwnCompanyData" : {
             "type" : "boolean",
             "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
@@ -2344,13 +2606,16 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameParts" : {
             "type" : "array",
             "description" : "The list of name parts to accommodate the different number of name fields in different systems.",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "identifiers" : {
@@ -2411,7 +2676,7 @@
             "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
           }
         },
-        "required" : [ "externalId" ]
+        "required" : [ "address", "createdAt", "externalId", "identifiers", "isOwnCompanyData", "legalEntity", "nameParts", "roles", "states", "updatedAt" ]
       },
       "BusinessPartnerOutputV7Dto" : {
         "type" : "object",
@@ -2419,13 +2684,16 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameParts" : {
             "type" : "array",
             "description" : "The list of name parts to accommodate the different number of name fields in different systems.",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "identifiers" : {
@@ -2494,23 +2762,109 @@
             "format" : "date-time",
             "description" : "Timestamp when the business partner record was last updated"
           },
+          "process" : {
+            "type" : [ "string", "null" ],
+            "description" : "The alternative refinement process this record belongs to. Absent means the golden record process."
+          },
           "isOwnCompanyData" : {
             "type" : "boolean",
             "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
           }
         },
-        "required" : [ "externalId" ]
+        "required" : [ "additionalSites", "address", "createdAt", "externalId", "identifiers", "isOwnCompanyData", "legalEntity", "nameParts", "roles", "scriptVariants", "states", "updatedAt" ]
+      },
+      "BusinessPartnerOutputV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "externalId" : {
+            "type" : "string",
+            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+          },
+          "process" : {
+            "type" : "string",
+            "description" : "The alternative refinement process this output belongs to. Outputs can only be written for alternative processes; the golden record process writes outputs itself."
+          },
+          "nameParts" : {
+            "type" : "array",
+            "description" : "The list of name parts to accommodate the different number of name fields in different systems.",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "identifiers" : {
+            "type" : "array",
+            "description" : "The list of identifiers of the business partner. Sorted and duplicates removed by the service.",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerIdentifierV7Dto"
+            }
+          },
+          "states" : {
+            "type" : "array",
+            "description" : "The list of (temporary) states of the business partner. Sorted and duplicates removed by the service.",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerStateOutputV7Dto"
+            }
+          },
+          "roles" : {
+            "type" : "array",
+            "description" : "One or more of the roles, the business partner assumes with respect to the sharing member: Supplier, Customer. Sorted and duplicates removed by the service.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "SUPPLIER", "CUSTOMER", "ONE_TIME_SUPPLIER", "ONE_TIME_CUSTOMER" ]
+            }
+          },
+          "legalEntity" : {
+            "$ref" : "#/components/schemas/LegalEntityRepresentationOutputV7Request",
+            "description" : "The legal entity, on which the business partner provides a view."
+          },
+          "site" : {
+            "description" : "The site, on which the business partner provides a view.",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SiteRepresentationOutputV7Request"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "address" : {
+            "$ref" : "#/components/schemas/AddressComponentOutputV7Request",
+            "description" : "The address, on which the business partner provides a view. "
+          },
+          "externalSequenceTimestamp" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "The timestamp indicates the last time point of change from the user side"
+          },
+          "scriptVariants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerScriptVariantV7Dto"
+            }
+          },
+          "additionalSites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdditionalSiteOutputV7Dto"
+            }
+          },
+          "isOwnCompanyData" : {
+            "type" : "boolean",
+            "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
+          }
+        }
       },
       "BusinessPartnerScriptVariantV6Dto" : {
         "type" : "object",
         "properties" : {
           "scriptCode" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameParts" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "legalEntity" : {
@@ -2522,18 +2876,22 @@
           "address" : {
             "$ref" : "#/components/schemas/AddressScriptVariantV6Dto"
           }
-        }
+        },
+        "required" : [ "scriptCode" ]
       },
       "BusinessPartnerScriptVariantV7Dto" : {
         "type" : "object",
         "properties" : {
           "scriptCode" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameParts" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 255
             }
           },
           "legalEntity" : {
@@ -2545,7 +2903,8 @@
           "address" : {
             "$ref" : "#/components/schemas/AddressScriptVariantV7Dto"
           }
-        }
+        },
+        "required" : [ "scriptCode" ]
       },
       "BusinessPartnerStateOutputV6Dto" : {
         "type" : "object",
@@ -2635,7 +2994,9 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The external identifier of the business partner for which the changelog entry was created."
+            "description" : "The external identifier of the business partner for which the changelog entry was created.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "timestamp" : {
             "type" : "string",
@@ -2647,7 +3008,8 @@
             "description" : "One of the actions for which the changelog entry was created: create, update.",
             "enum" : [ "CREATE", "UPDATE" ]
           }
-        }
+        },
+        "required" : [ "changelogType", "externalId", "timestamp" ]
       },
       "ChangelogGateV7Dto" : {
         "type" : "object",
@@ -2655,7 +3017,9 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The external identifier of the business partner for which the changelog entry was created."
+            "description" : "The external identifier of the business partner for which the changelog entry was created.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "timestamp" : {
             "type" : "string",
@@ -2667,7 +3031,8 @@
             "description" : "One of the actions for which the changelog entry was created: create, update.",
             "enum" : [ "CREATE", "UPDATE" ]
           }
-        }
+        },
+        "required" : [ "changelogType", "externalId", "timestamp" ]
       },
       "ChangelogSearchV6Request" : {
         "type" : "object",
@@ -2732,7 +3097,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "checkedByExternalDataSource", "confidenceLevel", "lastConfidenceCheckAt", "nextConfidenceCheckAt", "numberOfSharingMembers", "sharedByOwner" ]
       },
       "ConfidenceCriteriaV7Dto" : {
         "type" : "object",
@@ -2759,7 +3125,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "checkedByExternalDataSource", "confidenceLevel", "lastConfidenceCheckAt", "nextConfidenceCheckAt", "numberOfSharingMembers", "sharedByOwner" ]
       },
       "ErrorInfoV6ChangeLogOutputErrorV6" : {
         "type" : "object",
@@ -2779,6 +3146,7 @@
             "description" : "Key (externalId) of the entity that failed"
           }
         },
+        "required" : [ "errorCode", "message" ],
         "title" : "ErrorInfoV6"
       },
       "ErrorInfoV7ChangeLogOutputErrorV7" : {
@@ -2799,6 +3167,7 @@
             "description" : "Key (externalId) of the entity that failed"
           }
         },
+        "required" : [ "errorCode", "message" ],
         "title" : "ErrorInfoV7"
       },
       "GateErrorV6Response" : {
@@ -2807,22 +3176,27 @@
         "properties" : {
           "timestamp" : {
             "type" : "string",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Timestamp of the error occurrence"
           },
           "status" : {
             "type" : "string",
+            "description" : "HTTP status of the error response",
             "enum" : [ "100 CONTINUE", "101 SWITCHING_PROTOCOLS", "102 PROCESSING", "103 EARLY_HINTS", "200 OK", "201 CREATED", "202 ACCEPTED", "203 NON_AUTHORITATIVE_INFORMATION", "204 NO_CONTENT", "205 RESET_CONTENT", "206 PARTIAL_CONTENT", "207 MULTI_STATUS", "208 ALREADY_REPORTED", "226 IM_USED", "300 MULTIPLE_CHOICES", "301 MOVED_PERMANENTLY", "302 FOUND", "303 SEE_OTHER", "304 NOT_MODIFIED", "307 TEMPORARY_REDIRECT", "308 PERMANENT_REDIRECT", "400 BAD_REQUEST", "401 UNAUTHORIZED", "402 PAYMENT_REQUIRED", "403 FORBIDDEN", "404 NOT_FOUND", "405 METHOD_NOT_ALLOWED", "406 NOT_ACCEPTABLE", "407 PROXY_AUTHENTICATION_REQUIRED", "408 REQUEST_TIMEOUT", "409 CONFLICT", "410 GONE", "411 LENGTH_REQUIRED", "412 PRECONDITION_FAILED", "413 CONTENT_TOO_LARGE", "413 PAYLOAD_TOO_LARGE", "414 URI_TOO_LONG", "415 UNSUPPORTED_MEDIA_TYPE", "416 REQUESTED_RANGE_NOT_SATISFIABLE", "417 EXPECTATION_FAILED", "418 I_AM_A_TEAPOT", "421 MISDIRECTED_REQUEST", "422 UNPROCESSABLE_CONTENT", "422 UNPROCESSABLE_ENTITY", "423 LOCKED", "424 FAILED_DEPENDENCY", "425 TOO_EARLY", "426 UPGRADE_REQUIRED", "428 PRECONDITION_REQUIRED", "429 TOO_MANY_REQUESTS", "431 REQUEST_HEADER_FIELDS_TOO_LARGE", "451 UNAVAILABLE_FOR_LEGAL_REASONS", "500 INTERNAL_SERVER_ERROR", "501 NOT_IMPLEMENTED", "502 BAD_GATEWAY", "503 SERVICE_UNAVAILABLE", "504 GATEWAY_TIMEOUT", "505 HTTP_VERSION_NOT_SUPPORTED", "506 VARIANT_ALSO_NEGOTIATES", "507 INSUFFICIENT_STORAGE", "508 LOOP_DETECTED", "509 BANDWIDTH_LIMIT_EXCEEDED", "510 NOT_EXTENDED", "511 NETWORK_AUTHENTICATION_REQUIRED" ]
           },
           "error" : {
             "type" : "array",
+            "description" : "List of error messages",
             "items" : {
               "type" : "string"
             }
           },
           "path" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "Request path where the error occurred"
           }
-        }
+        },
+        "required" : [ "error", "path", "status", "timestamp" ]
       },
       "GateErrorV7Response" : {
         "type" : "object",
@@ -2830,22 +3204,27 @@
         "properties" : {
           "timestamp" : {
             "type" : "string",
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Timestamp of the error occurrence"
           },
           "status" : {
             "type" : "string",
+            "description" : "HTTP status of the error response",
             "enum" : [ "100 CONTINUE", "101 SWITCHING_PROTOCOLS", "102 PROCESSING", "103 EARLY_HINTS", "200 OK", "201 CREATED", "202 ACCEPTED", "203 NON_AUTHORITATIVE_INFORMATION", "204 NO_CONTENT", "205 RESET_CONTENT", "206 PARTIAL_CONTENT", "207 MULTI_STATUS", "208 ALREADY_REPORTED", "226 IM_USED", "300 MULTIPLE_CHOICES", "301 MOVED_PERMANENTLY", "302 FOUND", "303 SEE_OTHER", "304 NOT_MODIFIED", "307 TEMPORARY_REDIRECT", "308 PERMANENT_REDIRECT", "400 BAD_REQUEST", "401 UNAUTHORIZED", "402 PAYMENT_REQUIRED", "403 FORBIDDEN", "404 NOT_FOUND", "405 METHOD_NOT_ALLOWED", "406 NOT_ACCEPTABLE", "407 PROXY_AUTHENTICATION_REQUIRED", "408 REQUEST_TIMEOUT", "409 CONFLICT", "410 GONE", "411 LENGTH_REQUIRED", "412 PRECONDITION_FAILED", "413 CONTENT_TOO_LARGE", "413 PAYLOAD_TOO_LARGE", "414 URI_TOO_LONG", "415 UNSUPPORTED_MEDIA_TYPE", "416 REQUESTED_RANGE_NOT_SATISFIABLE", "417 EXPECTATION_FAILED", "418 I_AM_A_TEAPOT", "421 MISDIRECTED_REQUEST", "422 UNPROCESSABLE_CONTENT", "422 UNPROCESSABLE_ENTITY", "423 LOCKED", "424 FAILED_DEPENDENCY", "425 TOO_EARLY", "426 UPGRADE_REQUIRED", "428 PRECONDITION_REQUIRED", "429 TOO_MANY_REQUESTS", "431 REQUEST_HEADER_FIELDS_TOO_LARGE", "451 UNAVAILABLE_FOR_LEGAL_REASONS", "500 INTERNAL_SERVER_ERROR", "501 NOT_IMPLEMENTED", "502 BAD_GATEWAY", "503 SERVICE_UNAVAILABLE", "504 GATEWAY_TIMEOUT", "505 HTTP_VERSION_NOT_SUPPORTED", "506 VARIANT_ALSO_NEGOTIATES", "507 INSUFFICIENT_STORAGE", "508 LOOP_DETECTED", "509 BANDWIDTH_LIMIT_EXCEEDED", "510 NOT_EXTENDED", "511 NETWORK_AUTHENTICATION_REQUIRED" ]
           },
           "error" : {
             "type" : "array",
+            "description" : "List of error messages",
             "items" : {
               "type" : "string"
             }
           },
           "path" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "Request path where the error occurred"
           }
-        }
+        },
+        "required" : [ "error", "path", "status", "timestamp" ]
       },
       "GeoCoordinateDto" : {
         "type" : "object",
@@ -2876,31 +3255,42 @@
             "enum" : [ "IsAlternativeHeadquarterFor", "IsManagedBy", "IsOwnedBy", "IsReplacedBy" ]
           },
           "sourceBpn" : {
-            "type" : "string"
+            "type" : "string",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "targetBpn" : {
-            "type" : "string"
+            "type" : "string",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           }
-        }
+        },
+        "required" : [ "relationType", "sourceBpn", "targetBpn" ]
       },
       "LegalEntityRepresentationInputV6Dto" : {
         "type" : "object",
         "properties" : {
           "legalEntityBpn" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNL of the legal entity, on which the business partner provides a view."
+            "description" : "The BPNL of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalName" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers."
+            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "shortName" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view."
+            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalForm" : {
             "type" : [ "string", "null" ],
-            "description" : "The legal form of the legal entity, on which the business partner provides a view."
+            "description" : "The legal form of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "ownershipUltimate" : {
             "type" : [ "boolean", "null" ],
@@ -2908,7 +3298,9 @@
           },
           "ultimateOwnerBpnl" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNL of the designated ultimate owner up in the ownership chain."
+            "description" : "The BPNL of the designated ultimate owner up in the ownership chain.",
+            "maxLength" : 20,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -2923,19 +3315,27 @@
         "properties" : {
           "legalEntityBpn" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNL of the legal entity, on which the business partner provides a view."
+            "description" : "The BPNL of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalName" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers."
+            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "shortName" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view."
+            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalForm" : {
             "type" : [ "string", "null" ],
-            "description" : "The legal form of the legal entity, on which the business partner provides a view."
+            "description" : "The legal form of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "ownershipUltimate" : {
             "type" : [ "boolean", "null" ],
@@ -2943,7 +3343,9 @@
           },
           "ultimateOwnerBpnl" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNL of the designated ultimate owner up in the ownership chain."
+            "description" : "The BPNL of the designated ultimate owner up in the ownership chain.",
+            "maxLength" : 20,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -2959,19 +3361,26 @@
         "properties" : {
           "legalEntityBpn" : {
             "type" : "string",
-            "description" : "The BPNL of the legal entity, on which the business partner provides a view."
+            "description" : "The BPNL of the legal entity, on which the business partner provides a view.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "legalName" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers."
+            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "shortName" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view."
+            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalForm" : {
             "type" : [ "string", "null" ],
-            "description" : "The legal form of the legal entity, on which the business partner provides a view."
+            "description" : "The legal form of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "confidenceCriteria" : {
             "$ref" : "#/components/schemas/ConfidenceCriteriaV6Dto"
@@ -2983,30 +3392,41 @@
             }
           }
         },
-        "required" : [ "bpnL" ]
+        "required" : [ "confidenceCriteria", "legalEntityBpn", "states" ]
       },
       "LegalEntityRepresentationOutputV7Dto" : {
         "type" : "object",
         "description" : "Legal Entity properties of business partner output data",
         "properties" : {
           "legalEntityBpn" : {
-            "type" : "string",
-            "description" : "The BPNL of the legal entity, on which the business partner provides a view."
+            "type" : [ "string", "null" ],
+            "description" : "The BPNL of the legal entity, on which the business partner provides a view.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "legalName" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers."
+            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "shortName" : {
             "type" : [ "string", "null" ],
-            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view."
+            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "legalForm" : {
             "type" : [ "string", "null" ],
-            "description" : "The legal form of the legal entity, on which the business partner provides a view."
+            "description" : "The legal form of the legal entity, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "confidenceCriteria" : {
-            "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
           },
           "ownershipUltimate" : {
             "type" : [ "boolean", "null" ],
@@ -3014,7 +3434,8 @@
           },
           "ultimateOwnerBpnl" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNL of the designated ultimate owner up in the ownership chain."
+            "description" : "The BPNL of the designated ultimate owner up in the ownership chain.",
+            "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
           "states" : {
             "type" : "array",
@@ -3034,16 +3455,66 @@
             "description" : "Timestamp when the associated legal entity golden record was last updated"
           }
         },
-        "required" : [ "bpnL" ]
+        "required" : [ "confidenceCriteria", "goldenRecordRelations", "states" ]
+      },
+      "LegalEntityRepresentationOutputV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "legalEntityBpn" : {
+            "type" : [ "string", "null" ],
+            "description" : "The BPNL of the legal entity, on which the business partner provides a view."
+          },
+          "legalName" : {
+            "type" : [ "string", "null" ],
+            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers."
+          },
+          "shortName" : {
+            "type" : [ "string", "null" ],
+            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view."
+          },
+          "legalForm" : {
+            "type" : [ "string", "null" ],
+            "description" : "The legal form of the legal entity, on which the business partner provides a view."
+          },
+          "confidenceCriteria" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "ownershipUltimate" : {
+            "type" : [ "boolean", "null" ],
+            "description" : "Designates whether this legal entity is the ultimate owner in an ownership chain."
+          },
+          "ultimateOwnerBpnl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The BPNL of the designated ultimate owner up in the ownership chain."
+          },
+          "states" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerStateOutputV7Dto"
+            }
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        }
       },
       "LegalEntityScriptVariantV6Dto" : {
         "type" : "object",
         "properties" : {
           "legalName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "shortName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -3051,10 +3522,41 @@
         "type" : "object",
         "properties" : {
           "legalName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "shortName" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        }
+      },
+      "OutputChangelogSearchV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "timestampAfter" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Only changelog entries created after this time. Ignored if empty.",
+            "example" : "2023-03-20T10:23:28.194Z"
+          },
+          "externalIds" : {
+            "type" : [ "array", "null" ],
+            "description" : "Only for business partners with the given array of external IDs. Ignored if empty.",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "processes" : {
+            "type" : [ "array", "null" ],
+            "description" : "Restrict output changelog entries to these alternative processes. Absent or empty selects only the golden record process.",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
           }
         }
       },
@@ -3065,22 +3567,26 @@
           "totalElements" : {
             "type" : "integer",
             "format" : "int64",
-            "description" : "Total number of all results in all pages"
+            "description" : "Total number of all results in all pages",
+            "minimum" : 0
           },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Total number pages"
+            "description" : "Total number pages",
+            "minimum" : 0
           },
           "page" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Current page number"
+            "description" : "Current page number",
+            "minimum" : 0
           },
           "contentSize" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Number of results in the page"
+            "description" : "Number of results in the page",
+            "minimum" : 0
           },
           "content" : {
             "type" : "array",
@@ -3103,7 +3609,8 @@
               "$ref" : "#/components/schemas/ErrorInfoV6ChangeLogOutputErrorV6"
             }
           }
-        }
+        },
+        "required" : [ "content", "contentSize", "errors", "invalidEntries", "page", "totalElements", "totalPages" ]
       },
       "PageChangeLogV7DtoChangelogGateV7Dto" : {
         "type" : "object",
@@ -3112,22 +3619,26 @@
           "totalElements" : {
             "type" : "integer",
             "format" : "int64",
-            "description" : "Total number of all results in all pages"
+            "description" : "Total number of all results in all pages",
+            "minimum" : 0
           },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Total number pages"
+            "description" : "Total number pages",
+            "minimum" : 0
           },
           "page" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Current page number"
+            "description" : "Current page number",
+            "minimum" : 0
           },
           "contentSize" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Number of results in the page"
+            "description" : "Number of results in the page",
+            "minimum" : 0
           },
           "content" : {
             "type" : "array",
@@ -3150,7 +3661,8 @@
               "$ref" : "#/components/schemas/ErrorInfoV7ChangeLogOutputErrorV7"
             }
           }
-        }
+        },
+        "required" : [ "content", "contentSize", "errors", "invalidEntries", "page", "totalElements", "totalPages" ]
       },
       "PageDtoBusinessPartnerInputV6Dto" : {
         "type" : "object",
@@ -3486,25 +3998,37 @@
         "type" : "object",
         "properties" : {
           "city" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "district" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "street" : {
             "$ref" : "#/components/schemas/StreetScriptVariantV6Dto"
           },
           "industrialZone" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "building" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "floor" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "door" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -3512,25 +4036,37 @@
         "type" : "object",
         "properties" : {
           "city" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "district" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "street" : {
             "$ref" : "#/components/schemas/StreetScriptVariantV7Dto"
           },
           "industrialZone" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "building" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "floor" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "door" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -3547,31 +4083,45 @@
           },
           "country" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1."
+            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel1" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country."
+            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel2" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the locally regulated secondary country subdivision of the physical postal address, such as county within a country."
+            "description" : "The name of the locally regulated secondary country subdivision of the physical postal address, such as county within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel3" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the locally regulated tertiary country subdivision of the physical address, such as townships within a country."
+            "description" : "The name of the locally regulated tertiary country subdivision of the physical address, such as townships within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code."
+            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality."
+            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "district" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the district of the physical postal address which divides the city in several smaller areas."
+            "description" : "The name of the district of the physical postal address which divides the city in several smaller areas.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "street" : {
             "oneOf" : [ {
@@ -3582,27 +4132,39 @@
           },
           "companyPostalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The company postal code of the physical postal address, which is sometimes required for large companies."
+            "description" : "The company postal code of the physical postal address, which is sometimes required for large companies.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "industrialZone" : {
             "type" : [ "string", "null" ],
-            "description" : "The industrial zone of the physical postal address, designating an area for industrial development, synonym: industrial area."
+            "description" : "The industrial zone of the physical postal address, designating an area for industrial development, synonym: industrial area.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "building" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier of the building addressed by the physical postal address."
+            "description" : "The alphanumeric identifier of the building addressed by the physical postal address.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "floor" : {
             "type" : [ "string", "null" ],
-            "description" : "The number of a floor in the building addressed by the physical postal address, synonym: level."
+            "description" : "The number of a floor in the building addressed by the physical postal address, synonym: level.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "door" : {
             "type" : [ "string", "null" ],
-            "description" : "The number of a door in the building on the respective floor addressed by the physical postal address, synonyms: room, suite."
+            "description" : "The number of a door in the building on the respective floor addressed by the physical postal address, synonyms: room, suite.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "taxJurisdictionCode" : {
             "type" : [ "string", "null" ],
-            "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms."
+            "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -3619,31 +4181,45 @@
           },
           "country" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1."
+            "description" : "The 2-digit country code of the physical postal address according to ISO 3166-1.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel1" : {
             "type" : [ "string", "null" ],
-            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country."
+            "description" : "The 2-digit country subdivision code according to ISO 3166-2, such as a region within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel2" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the locally regulated secondary country subdivision of the physical postal address, such as county within a country."
+            "description" : "The name of the locally regulated secondary country subdivision of the physical postal address, such as county within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "administrativeAreaLevel3" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the locally regulated tertiary country subdivision of the physical address, such as townships within a country."
+            "description" : "The name of the locally regulated tertiary country subdivision of the physical address, such as townships within a country.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "postalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code."
+            "description" : "The alphanumeric identifier (sometimes including spaces or punctuation) of the physical postal address for the purpose of sorting mail, synonyms:postcode, post code, PIN or ZIP code.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "city" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality."
+            "description" : "The name of the city of the physical postal address, synonyms: town, village, municipality.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "district" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the district of the physical postal address which divides the city in several smaller areas."
+            "description" : "The name of the district of the physical postal address which divides the city in several smaller areas.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "street" : {
             "oneOf" : [ {
@@ -3654,27 +4230,75 @@
           },
           "companyPostalCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The company postal code of the physical postal address, which is sometimes required for large companies."
+            "description" : "The company postal code of the physical postal address, which is sometimes required for large companies.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "industrialZone" : {
             "type" : [ "string", "null" ],
-            "description" : "The industrial zone of the physical postal address, designating an area for industrial development, synonym: industrial area."
+            "description" : "The industrial zone of the physical postal address, designating an area for industrial development, synonym: industrial area.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "building" : {
             "type" : [ "string", "null" ],
-            "description" : "The alphanumeric identifier of the building addressed by the physical postal address."
+            "description" : "The alphanumeric identifier of the building addressed by the physical postal address.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "floor" : {
             "type" : [ "string", "null" ],
-            "description" : "The number of a floor in the building addressed by the physical postal address, synonym: level."
+            "description" : "The number of a floor in the building addressed by the physical postal address, synonym: level.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "door" : {
             "type" : [ "string", "null" ],
-            "description" : "The number of a door in the building on the respective floor addressed by the physical postal address, synonyms: room, suite."
+            "description" : "The number of a door in the building on the respective floor addressed by the physical postal address, synonyms: room, suite.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "taxJurisdictionCode" : {
             "type" : [ "string", "null" ],
-            "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms."
+            "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms.",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        }
+      },
+      "PostSharingStateErrorV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "externalIds" : {
+            "type" : "array",
+            "description" : "The external IDs of the business partners to fail",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "process" : {
+            "type" : "string",
+            "description" : "The alternative refinement process the caller works on"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "The provider's error message recorded as sharing error message"
+          }
+        }
+      },
+      "PostSharingStatePendingV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "externalIds" : {
+            "type" : "array",
+            "description" : "The external IDs of the business partners to mark as picked up",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "process" : {
+            "type" : "string",
+            "description" : "The alternative refinement process the caller works on"
           }
         }
       },
@@ -3688,7 +4312,8 @@
               "type" : "string"
             }
           }
-        }
+        },
+        "required" : [ "externalIds" ]
       },
       "PostSharingStateReadyV7Request" : {
         "type" : "object",
@@ -3700,7 +4325,8 @@
               "type" : "string"
             }
           }
-        }
+        },
+        "required" : [ "externalIds" ]
       },
       "RelationOutputSearchV7Request" : {
         "type" : "object",
@@ -3708,29 +4334,34 @@
         "properties" : {
           "externalIds" : {
             "type" : [ "array", "null" ],
+            "description" : "Only show relations with the given external identifiers",
             "items" : {
               "type" : "string"
             }
           },
           "relationType" : {
             "type" : [ "string", "null" ],
+            "description" : "Only show relations of the given type",
             "enum" : [ "IsAlternativeHeadquarterFor", "IsManagedBy", "IsOwnedBy", "IsReplacedBy" ]
           },
           "sourceBpns" : {
             "type" : [ "array", "null" ],
+            "description" : "Only show relations which have the given business partners as sources",
             "items" : {
               "type" : "string"
             }
           },
           "targetBpns" : {
             "type" : [ "array", "null" ],
+            "description" : "Only show relations which have the given business partners as targets",
             "items" : {
               "type" : "string"
             }
           },
           "updatedAtFrom" : {
             "type" : [ "string", "null" ],
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Only show relations which have been modified after the given time stamp"
           }
         }
       },
@@ -3740,7 +4371,9 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The identifier with which to reference this relation"
+            "description" : "The identifier with which to reference this relation",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "relationType" : {
             "type" : "string",
@@ -3749,11 +4382,13 @@
           },
           "sourceBpn" : {
             "type" : "string",
-            "description" : "The business partner from which the relation emerges (the source)"
+            "description" : "The business partner from which the relation emerges (the source)",
+            "pattern" : "^BPN[LSA][0-9A-Z]{12}$"
           },
           "targetBpn" : {
             "type" : "string",
-            "description" : "The business partner to which this relation goes (the target)"
+            "description" : "The business partner to which this relation goes (the target)",
+            "pattern" : "^BPN[LSA][0-9A-Z]{12}$"
           },
           "validityPeriods" : {
             "type" : "array",
@@ -3764,87 +4399,132 @@
           },
           "reasonCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The technical key of the reason code describing why the relation was established. The list of reason codes is available from the golden record Pool."
+            "description" : "The technical key of the reason code describing why the relation was established. The list of reason codes is available from the golden record Pool.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "updatedAt" : {
             "type" : "string",
             "format" : "date-time",
             "description" : "The time when this relation was last modified"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The time when this relation was created"
           }
-        }
+        },
+        "required" : [ "externalId", "relationType", "sourceBpn", "targetBpn", "updatedAt", "validityPeriods" ]
       },
       "RelationPostV6Request" : {
         "type" : "object",
         "description" : "A request to create a new relation between two business partners",
         "properties" : {
           "externalId" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "description" : "The identifier under which the relation will be referenced. If not given a unique identifier will be automatically assigned by the system. A given external identifier needs be unique.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "relationType" : {
             "type" : "string",
+            "description" : "The type of relation that should be created",
             "enum" : [ "IsManagedBy", "IsAlternativeHeadquarterFor", "IsOwnedBy", "IsReplacedBy" ]
           },
           "businessPartnerSourceExternalId" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The external identifier of the business partner from which the relation should emerge (the source)",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "businessPartnerTargetExternalId" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The external identifier of the business partner to which the relation should point (the target)",
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "businessPartnerSourceExternalId", "businessPartnerTargetExternalId", "relationType" ]
       },
       "RelationPutV6Entry" : {
         "type" : "object",
         "description" : "A request to update the content of the given business partner relation",
         "properties" : {
           "externalId" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The external identifier of the business partner relation to update",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "relationType" : {
             "type" : "string",
+            "description" : "The type the relation should be",
             "enum" : [ "IsManagedBy", "IsAlternativeHeadquarterFor", "IsOwnedBy", "IsReplacedBy" ]
           },
           "businessPartnerSourceExternalId" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The external identifier of the business partner from which the relation should emerge (the source)",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "businessPartnerTargetExternalId" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The external identifier of the business partner to which the relation should point (the target)",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "validityPeriods" : {
             "type" : "array",
+            "description" : "A relation validity describes a timeframe in which a relation is active.",
             "items" : {
               "$ref" : "#/components/schemas/RelationValidityPeriodV6Dto"
             }
           }
-        }
+        },
+        "required" : [ "businessPartnerSourceExternalId", "businessPartnerTargetExternalId", "externalId", "relationType" ]
       },
       "RelationPutV7Entry" : {
         "type" : "object",
         "description" : "A request to update the content of the given business partner relation",
         "properties" : {
           "externalId" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The external identifier of the business partner relation to update",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "relationType" : {
             "type" : "string",
+            "description" : "The type the relation should be",
             "enum" : [ "IsManagedBy", "IsAlternativeHeadquarterFor", "IsOwnedBy", "IsReplacedBy" ]
           },
           "businessPartnerSourceExternalId" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The external identifier of the business partner from which the relation should emerge (the source)",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "businessPartnerTargetExternalId" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "The external identifier of the business partner to which the relation should point (the target)",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "reasonCode" : {
             "type" : [ "string", "null" ],
-            "description" : "The technical key of the reason code describing why the relation was established. The list of reason codes is available from the golden record Pool."
+            "description" : "The technical key of the reason code describing why the relation was established. The list of reason codes is available from the golden record Pool.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "validityPeriods" : {
             "type" : "array",
+            "description" : "A relation validity describes a timeframe in which a relation is active.",
             "items" : {
               "$ref" : "#/components/schemas/RelationValidityPeriodV7Dto"
             }
           }
-        }
+        },
+        "required" : [ "businessPartnerSourceExternalId", "businessPartnerTargetExternalId", "externalId", "relationType" ]
       },
       "RelationPutV7Request" : {
         "type" : "object",
@@ -3854,9 +4534,11 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/RelationPutV7Entry"
-            }
+            },
+            "maxItems" : 100
           }
-        }
+        },
+        "required" : [ "relations" ]
       },
       "RelationPutV7Response" : {
         "type" : "object",
@@ -3867,7 +4549,8 @@
               "$ref" : "#/components/schemas/RelationV7Dto"
             }
           }
-        }
+        },
+        "required" : [ "upsertedRelations" ]
       },
       "RelationSearchV7Request" : {
         "type" : "object",
@@ -3875,29 +4558,34 @@
         "properties" : {
           "externalIds" : {
             "type" : [ "array", "null" ],
+            "description" : "Only show relations with the given external identifiers",
             "items" : {
               "type" : "string"
             }
           },
           "relationType" : {
             "type" : [ "string", "null" ],
+            "description" : "Only show relations of the given type",
             "enum" : [ "IsManagedBy", "IsAlternativeHeadquarterFor", "IsOwnedBy", "IsReplacedBy" ]
           },
           "businessPartnerSourceExternalIds" : {
             "type" : [ "array", "null" ],
+            "description" : "Only show relations which have the given business partners as sources",
             "items" : {
               "type" : "string"
             }
           },
           "businessPartnerTargetExternalIds" : {
             "type" : [ "array", "null" ],
+            "description" : "Only show relations which have the given business partners as targets",
             "items" : {
               "type" : "string"
             }
           },
           "updatedAtFrom" : {
             "type" : [ "string", "null" ],
-            "format" : "date-time"
+            "format" : "date-time",
+            "description" : "Only show relations which have been modified after the given time stamp"
           }
         }
       },
@@ -3906,7 +4594,9 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The external identifier of the business partner for which the sharing state entry was created."
+            "description" : "The external identifier of the business partner for which the sharing state entry was created.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "sharingStateType" : {
             "type" : "string",
@@ -3920,53 +4610,33 @@
           },
           "sharingErrorMessage" : {
             "type" : [ "string", "null" ],
-            "description" : "The error message in case the current sharing state type is \"error\"."
+            "description" : "The error message in case the current sharing state type is \"error\".",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "taskId" : {
             "type" : [ "string", "null" ],
-            "description" : "When the sharing state last changed."
+            "description" : "The orchestrator task identifier that was created",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "updatedAt" : {
             "type" : "string",
             "format" : "date-time",
-            "description" : "The orchestrator task identifier that was created"
+            "description" : "When the sharing state last changed."
           }
-        }
+        },
+        "required" : [ "externalId", "sharingStateType", "updatedAt" ]
       },
       "RelationV6Dto" : {
         "type" : "object",
         "description" : "A relation from one business partner (the source) to another business partner (the target). ",
         "properties" : {
           "externalId" : {
-            "type" : "string"
-          },
-          "relationType" : {
             "type" : "string",
-            "enum" : [ "IsManagedBy", "IsAlternativeHeadquarterFor", "IsOwnedBy", "IsReplacedBy" ]
-          },
-          "businessPartnerSourceExternalId" : {
-            "type" : "string"
-          },
-          "businessPartnerTargetExternalId" : {
-            "type" : "string"
-          },
-          "updatedAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "createdAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          }
-        }
-      },
-      "RelationV7Dto" : {
-        "type" : "object",
-        "description" : "A relation from one business partner (the source) to another business partner (the target).",
-        "properties" : {
-          "externalId" : {
-            "type" : "string",
-            "description" : "The identifier with which to reference this relation"
+            "description" : "The identifier with which to reference this relation",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "relationType" : {
             "type" : "string",
@@ -3975,21 +4645,15 @@
           },
           "businessPartnerSourceExternalId" : {
             "type" : "string",
-            "description" : "The business partner from which the relation emerges (the source)"
+            "description" : "The business partner from which the relation emerges (the source)",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "businessPartnerTargetExternalId" : {
             "type" : "string",
-            "description" : "The business partner to which this relation goes (the target)"
-          },
-          "validityPeriods" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/RelationValidityPeriodV7Dto"
-            }
-          },
-          "reasonCode" : {
-            "type" : [ "string", "null" ],
-            "description" : "The technical key of the reason code describing why the relation was established. The list of reason codes is available from the golden record Pool."
+            "description" : "The business partner to which this relation goes (the target)",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "updatedAt" : {
             "type" : "string",
@@ -4001,7 +4665,61 @@
             "format" : "date-time",
             "description" : "The time when this relation was created"
           }
-        }
+        },
+        "required" : [ "businessPartnerSourceExternalId", "businessPartnerTargetExternalId", "createdAt", "externalId", "relationType", "updatedAt" ]
+      },
+      "RelationV7Dto" : {
+        "type" : "object",
+        "description" : "A relation from one business partner (the source) to another business partner (the target).",
+        "properties" : {
+          "externalId" : {
+            "type" : "string",
+            "description" : "The identifier with which to reference this relation",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "relationType" : {
+            "type" : "string",
+            "description" : "The type of relation between the business partners",
+            "enum" : [ "IsManagedBy", "IsAlternativeHeadquarterFor", "IsOwnedBy", "IsReplacedBy" ]
+          },
+          "businessPartnerSourceExternalId" : {
+            "type" : "string",
+            "description" : "The business partner from which the relation emerges (the source)",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "businessPartnerTargetExternalId" : {
+            "type" : "string",
+            "description" : "The business partner to which this relation goes (the target)",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "validityPeriods" : {
+            "type" : "array",
+            "description" : "A relation validity describes a timeframe in which a relation is active.",
+            "items" : {
+              "$ref" : "#/components/schemas/RelationValidityPeriodV7Dto"
+            }
+          },
+          "reasonCode" : {
+            "type" : [ "string", "null" ],
+            "description" : "The technical key of the reason code describing why the relation was established. The list of reason codes is available from the golden record Pool.",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The time when this relation was last modified"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The time when this relation was created"
+          }
+        },
+        "required" : [ "businessPartnerSourceExternalId", "businessPartnerTargetExternalId", "createdAt", "externalId", "relationType", "updatedAt", "validityPeriods" ]
       },
       "RelationValidityPeriodV6Dto" : {
         "type" : "object",
@@ -4016,7 +4734,8 @@
             "format" : "date",
             "description" : "The last date on which the relation is valid (inclusive)."
           }
-        }
+        },
+        "required" : [ "validFrom" ]
       },
       "RelationValidityPeriodV7Dto" : {
         "type" : "object",
@@ -4031,14 +4750,17 @@
             "format" : "date",
             "description" : "The last date on which the relation is valid (inclusive)."
           }
-        }
+        },
+        "required" : [ "validFrom" ]
       },
       "SharingStateV6Dto" : {
         "type" : "object",
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The external identifier of the business partner for which the sharing state entry was created."
+            "description" : "The external identifier of the business partner for which the sharing state entry was created.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "sharingStateType" : {
             "type" : "string",
@@ -4052,7 +4774,9 @@
           },
           "sharingErrorMessage" : {
             "type" : [ "string", "null" ],
-            "description" : "The error message in case the current sharing state type is \"error\"."
+            "description" : "The error message in case the current sharing state type is \"error\".",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "sharingProcessStarted" : {
             "type" : [ "string", "null" ],
@@ -4061,9 +4785,12 @@
           },
           "taskId" : {
             "type" : [ "string", "null" ],
-            "description" : "The orchestrator task identifier that was created"
+            "description" : "The orchestrator task identifier that was created",
+            "maxLength" : 255,
+            "minLength" : 0
           }
-        }
+        },
+        "required" : [ "externalId", "sharingStateType" ]
       },
       "SharingStateV7Dto" : {
         "type" : "object",
@@ -4071,7 +4798,9 @@
         "properties" : {
           "externalId" : {
             "type" : "string",
-            "description" : "The external identifier of the business partner for which the sharing state entry was created."
+            "description" : "The external identifier of the business partner for which the sharing state entry was created.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "sharingStateType" : {
             "type" : "string",
@@ -4085,7 +4814,9 @@
           },
           "sharingErrorMessage" : {
             "type" : [ "string", "null" ],
-            "description" : "The error message in case the current sharing state type is \"error\"."
+            "description" : "The error message in case the current sharing state type is \"error\".",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "sharingProcessStarted" : {
             "type" : [ "string", "null" ],
@@ -4094,14 +4825,21 @@
           },
           "taskId" : {
             "type" : [ "string", "null" ],
-            "description" : "The orchestrator task identifier that was created"
+            "description" : "The orchestrator task identifier that was created",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "updatedAt" : {
             "type" : "string",
             "format" : "date-time",
             "description" : "The time when the sharing state has been last updated"
+          },
+          "process" : {
+            "type" : [ "string", "null" ],
+            "description" : "The alternative refinement process this record belongs to. Absent means the golden record process."
           }
-        }
+        },
+        "required" : [ "externalId", "sharingStateType", "updatedAt" ]
       },
       "SiteGoldenRecordRelationV7Dto" : {
         "type" : "object",
@@ -4111,23 +4849,30 @@
             "enum" : [ "IsReplacedBy" ]
           },
           "sourceBpn" : {
-            "type" : "string"
+            "type" : "string",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "targetBpn" : {
-            "type" : "string"
+            "type" : "string",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           }
-        }
+        },
+        "required" : [ "relationType", "sourceBpn", "targetBpn" ]
       },
       "SiteRepresentationInputV6Dto" : {
         "type" : "object",
         "properties" : {
           "siteBpn" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNS of the site, on which the business partner provides a view."
+            "description" : "The BPNS of the site, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -4142,11 +4887,15 @@
         "properties" : {
           "siteBpn" : {
             "type" : [ "string", "null" ],
-            "description" : "The BPNS of the site, on which the business partner provides a view."
+            "description" : "The BPNS of the site, on which the business partner provides a view.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "states" : {
             "type" : "array",
@@ -4162,11 +4911,14 @@
         "properties" : {
           "siteBpn" : {
             "type" : "string",
-            "description" : "The BPNS of the site, on which the business partner provides a view."
+            "description" : "The BPNS of the site, on which the business partner provides a view.",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "confidenceCriteria" : {
             "$ref" : "#/components/schemas/ConfidenceCriteriaV6Dto"
@@ -4177,22 +4929,30 @@
               "$ref" : "#/components/schemas/BusinessPartnerStateOutputV6Dto"
             }
           }
-        }
+        },
+        "required" : [ "confidenceCriteria", "siteBpn", "states" ]
       },
       "SiteRepresentationOutputV7Dto" : {
         "type" : "object",
         "description" : "Site properties of business partner output data",
         "properties" : {
           "siteBpn" : {
-            "type" : "string",
-            "description" : "The BPNS of the site, on which the business partner provides a view."
+            "type" : [ "string", "null" ],
+            "description" : "The BPNS of the site, on which the business partner provides a view.",
+            "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses."
+            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "confidenceCriteria" : {
-            "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
           },
           "states" : {
             "type" : "array",
@@ -4211,13 +4971,46 @@
             "format" : "date-time",
             "description" : "Timestamp when the associated site golden record was last updated"
           }
+        },
+        "required" : [ "confidenceCriteria", "goldenRecordRelations", "states" ]
+      },
+      "SiteRepresentationOutputV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "siteBpn" : {
+            "type" : [ "string", "null" ],
+            "description" : "The BPNS of the site, on which the business partner provides a view."
+          },
+          "name" : {
+            "type" : [ "string", "null" ],
+            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses."
+          },
+          "confidenceCriteria" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "states" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerStateOutputV7Dto"
+            }
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
         }
       },
       "SiteScriptVariantV6Dto" : {
         "type" : "object",
         "properties" : {
           "name" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -4225,7 +5018,9 @@
         "type" : "object",
         "properties" : {
           "name" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -4234,189 +5029,241 @@
         "properties" : {
           "legalAndSiteTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "legalTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "siteTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "additionalTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           }
-        }
+        },
+        "required" : [ "additionalTotal", "legalAndSiteTotal", "legalTotal", "siteTotal" ]
       },
       "StatsAddressTypesV7Response" : {
         "type" : "object",
         "properties" : {
           "legalAndSiteTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "legalTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "siteTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "additionalTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           }
-        }
+        },
+        "required" : [ "additionalTotal", "legalAndSiteTotal", "legalTotal", "siteTotal" ]
       },
       "StatsConfidenceCriteriaV6Response" : {
         "type" : "object",
         "properties" : {
           "numberOfBusinessPartnersAverage" : {
             "type" : "number",
-            "format" : "float"
+            "format" : "float",
+            "minimum" : 0
           },
           "uniqueTotal" : {
             "type" : "integer",
-            "format" : "int64"
+            "format" : "int64",
+            "minimum" : 0
           },
           "sharedByOwnerTotal" : {
             "type" : "integer",
-            "format" : "int64"
+            "format" : "int64",
+            "minimum" : 0
           },
           "checkedByExternalDataSourceTotal" : {
             "type" : "integer",
-            "format" : "int64"
+            "format" : "int64",
+            "minimum" : 0
           },
           "confidenceLevelAverage" : {
             "type" : "number",
-            "format" : "float"
+            "format" : "float",
+            "minimum" : 0
           }
-        }
+        },
+        "required" : [ "checkedByExternalDataSourceTotal", "confidenceLevelAverage", "numberOfBusinessPartnersAverage", "sharedByOwnerTotal", "uniqueTotal" ]
       },
       "StatsConfidenceCriteriaV7Response" : {
         "type" : "object",
         "properties" : {
           "numberOfBusinessPartnersAverage" : {
             "type" : "number",
-            "format" : "float"
+            "format" : "float",
+            "minimum" : 0
           },
           "uniqueTotal" : {
             "type" : "integer",
-            "format" : "int64"
+            "format" : "int64",
+            "minimum" : 0
           },
           "sharedByOwnerTotal" : {
             "type" : "integer",
-            "format" : "int64"
+            "format" : "int64",
+            "minimum" : 0
           },
           "checkedByExternalDataSourceTotal" : {
             "type" : "integer",
-            "format" : "int64"
+            "format" : "int64",
+            "minimum" : 0
           },
           "confidenceLevelAverage" : {
             "type" : "number",
-            "format" : "float"
+            "format" : "float",
+            "minimum" : 0
           }
-        }
+        },
+        "required" : [ "checkedByExternalDataSourceTotal", "confidenceLevelAverage", "numberOfBusinessPartnersAverage", "sharedByOwnerTotal", "uniqueTotal" ]
       },
       "StatsSharingStatesV6Response" : {
         "type" : "object",
         "properties" : {
           "initialTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "readyTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "pendingTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "successTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "errorTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           }
-        }
+        },
+        "required" : [ "errorTotal", "initialTotal", "pendingTotal", "readyTotal", "successTotal" ]
       },
       "StatsSharingStatesV7Response" : {
         "type" : "object",
         "properties" : {
           "initialTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "readyTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "pendingTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "successTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "errorTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           }
-        }
+        },
+        "required" : [ "errorTotal", "initialTotal", "pendingTotal", "readyTotal", "successTotal" ]
       },
       "StatsStagesV6Response" : {
         "type" : "object",
         "properties" : {
           "inputTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "outputTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           }
-        }
+        },
+        "required" : [ "inputTotal", "outputTotal" ]
       },
       "StatsStagesV7Response" : {
         "type" : "object",
         "properties" : {
           "inputTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           },
           "outputTotal" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "minimum" : 0
           }
-        }
+        },
+        "required" : [ "inputTotal", "outputTotal" ]
       },
       "StreetScriptVariantV6Dto" : {
         "type" : "object",
         "properties" : {
           "name" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "direction" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "namePrefix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNamePrefix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameSuffix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNameSuffix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -4424,22 +5271,34 @@
         "type" : "object",
         "properties" : {
           "name" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "direction" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "namePrefix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNamePrefix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameSuffix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNameSuffix" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -4449,38 +5308,56 @@
         "properties" : {
           "namePrefix" : {
             "type" : [ "string", "null" ],
-            "description" : "The street related information, which is usually printed before the official street name on an address label."
+            "description" : "The street related information, which is usually printed before the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNamePrefix" : {
             "type" : [ "string", "null" ],
-            "description" : "The additional street related information, which is usually printed before the official street name on an address label."
+            "description" : "The additional street related information, which is usually printed before the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the street."
+            "description" : "The name of the street.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameSuffix" : {
             "type" : [ "string", "null" ],
-            "description" : "The street related information, which is usually printed after the official street name on an address label."
+            "description" : "The street related information, which is usually printed after the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNameSuffix" : {
             "type" : [ "string", "null" ],
-            "description" : "The additional street related information, which is usually printed after the official street name on an address label."
+            "description" : "The additional street related information, which is usually printed after the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "houseNumber" : {
             "type" : [ "string", "null" ],
-            "description" : "The number representing the exact location of a building within the street."
+            "description" : "The number representing the exact location of a building within the street.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "houseNumberSupplement" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "milestone" : {
             "type" : [ "string", "null" ],
-            "description" : "The number representing the exact location of an addressed object within a street without house numbers, such as within long roads."
+            "description" : "The number representing the exact location of an addressed object within a street without house numbers, such as within long roads.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "direction" : {
             "type" : [ "string", "null" ],
-            "description" : "The cardinal direction describing where the exit to the location of the addressed object on large highways / motorways is located, such as Highway 101 South."
+            "description" : "The cardinal direction describing where the exit to the location of the addressed object on large highways / motorways is located, such as Highway 101 South.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
       },
@@ -4490,40 +5367,80 @@
         "properties" : {
           "namePrefix" : {
             "type" : [ "string", "null" ],
-            "description" : "The street related information, which is usually printed before the official street name on an address label."
+            "description" : "The street related information, which is usually printed before the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNamePrefix" : {
             "type" : [ "string", "null" ],
-            "description" : "The additional street related information, which is usually printed before the official street name on an address label."
+            "description" : "The additional street related information, which is usually printed before the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "name" : {
             "type" : [ "string", "null" ],
-            "description" : "The name of the street."
+            "description" : "The name of the street.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "nameSuffix" : {
             "type" : [ "string", "null" ],
-            "description" : "The street related information, which is usually printed after the official street name on an address label."
+            "description" : "The street related information, which is usually printed after the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "additionalNameSuffix" : {
             "type" : [ "string", "null" ],
-            "description" : "The additional street related information, which is usually printed after the official street name on an address label."
+            "description" : "The additional street related information, which is usually printed after the official street name on an address label.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "houseNumber" : {
             "type" : [ "string", "null" ],
-            "description" : "The number representing the exact location of a building within the street."
+            "description" : "The number representing the exact location of a building within the street.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "houseNumberSupplement" : {
-            "type" : [ "string", "null" ]
+            "type" : [ "string", "null" ],
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "milestone" : {
             "type" : [ "string", "null" ],
-            "description" : "The number representing the exact location of an addressed object within a street without house numbers, such as within long roads."
+            "description" : "The number representing the exact location of an addressed object within a street without house numbers, such as within long roads.",
+            "maxLength" : 255,
+            "minLength" : 0
           },
           "direction" : {
             "type" : [ "string", "null" ],
-            "description" : "The cardinal direction describing where the exit to the location of the addressed object on large highways / motorways is located, such as Highway 101 South."
+            "description" : "The cardinal direction describing where the exit to the location of the addressed object on large highways / motorways is located, such as Highway 101 South.",
+            "maxLength" : 255,
+            "minLength" : 0
           }
         }
+      }
+    },
+    "securitySchemes" : {
+      "open_id_scheme" : {
+        "type" : "oauth2",
+        "flows" : {
+          "clientCredentials" : {
+            "tokenUrl" : "http://localhost:8180/realms/BPDM/protocol/openid-connect/token",
+            "scopes" : { }
+          },
+          "authorizationCode" : {
+            "authorizationUrl" : "http://localhost:8180/realms/BPDM/protocol/openid-connect/auth",
+            "tokenUrl" : "http://localhost:8180/realms/BPDM/protocol/openid-connect/token",
+            "refreshUrl" : "http://localhost:8180/realms/BPDM/protocol/openid-connect/token",
+            "scopes" : { }
+          }
+        }
+      },
+      "bearer_scheme" : {
+        "type" : "http",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
       }
     }
   }

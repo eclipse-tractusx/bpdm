@@ -25,11 +25,17 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.IAddressIdentifierDto
 import org.eclipse.tractusx.bpdm.common.dto.TypeKeyNameVerboseDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.AddressIdentifierDescription
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
-@Schema(description = AddressIdentifierDescription.header)
+@Schema(
+    description = AddressIdentifierDescription.header,
+    requiredProperties = ["value", "type"]
+)
 data class AddressIdentifierVerboseV7Dto(
 
     @get:Schema(description = AddressIdentifierDescription.value)
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     override val value: String,
 
     @field:JsonProperty("type")

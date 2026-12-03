@@ -20,19 +20,27 @@
 package org.eclipse.tractusx.bpdm.gate.api.v6.model.relation.input
 
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.relation.IRelationV6Dto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.relation.RelationTypeV6
 
-@Schema(description = "A request to create a new relation between two business partners")
+@Schema(
+    description = "A request to create a new relation between two business partners",
+    requiredProperties = ["relationType", "businessPartnerSourceExternalId", "businessPartnerTargetExternalId"]
+)
 data class RelationPostV6Request(
-    @Schema(description = "The identifier under which the relation will be referenced. " +
+    @get:Schema(description = "The identifier under which the relation will be referenced. " +
             "If not given a unique identifier will be automatically assigned by the system. " +
             "A given external identifier needs be unique.")
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val externalId: String? = null,
-    @Schema(description = "The type of relation that should be created")
+    @get:Schema(description = "The type of relation that should be created")
     override val relationType: RelationTypeV6,
-    @Schema(description = "The external identifier of the business partner from which the relation should emerge (the source)")
+    @get:Schema(description = "The external identifier of the business partner from which the relation should emerge (the source)")
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val businessPartnerSourceExternalId: String,
-    @Schema(description = "The external identifier of the business partner to which the relation should point (the target)")
+    @get:Schema(description = "The external identifier of the business partner to which the relation should point (the target)")
+    @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val businessPartnerTargetExternalId: String
 ): IRelationV6Dto

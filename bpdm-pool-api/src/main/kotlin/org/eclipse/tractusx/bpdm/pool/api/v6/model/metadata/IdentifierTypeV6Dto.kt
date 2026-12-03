@@ -19,28 +19,38 @@
 
 package org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata
 
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.PoolConstraintsV6
+import jakarta.validation.constraints.Size
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.IdentifierTypeDescription
 
-@Schema(description = IdentifierTypeDescription.header, deprecated = true)
+@Schema(
+    description = IdentifierTypeDescription.header, deprecated = true,
+    requiredProperties = ["technicalKey", "businessPartnerType", "name"]
+)
 data class IdentifierTypeV6Dto(
 
     @get:Schema(description = IdentifierTypeDescription.technicalKey)
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val technicalKey: String,
 
     @get:Schema(description = IdentifierTypeDescription.businessPartnerType)
     val businessPartnerType: IdentifierBusinessPartnerTypeV6,
 
     @get:Schema(description = IdentifierTypeDescription.name)
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val name: String,
 
     @get:Schema(description = IdentifierTypeDescription.abbreviation)
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val abbreviation: String?,
 
     @get:Schema(description = IdentifierTypeDescription.transliteratedName)
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val transliteratedName: String?,
 
     @get:Schema(description = IdentifierTypeDescription.transliteratedAbbreviation)
+    @get:Size(max = PoolConstraintsV6.TEXT_MAX_LENGTH)
     val transliteratedAbbreviation: String?,
 
     @get:Schema(description = IdentifierTypeDescription.details)

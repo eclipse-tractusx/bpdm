@@ -19,8 +19,12 @@
 
 package org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input
 
+import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Size
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerRole
+import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.GateConstraintsV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.BusinessPartnerIdentifierV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.BusinessPartnerScriptVariantV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.BusinessPartnerStateV7Dto
@@ -33,7 +37,12 @@ import java.time.Instant
 )
 data class BusinessPartnerInputV7Request(
 
+    @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     override val externalId: String,
+    @get:ArraySchema(
+        arraySchema = Schema(description = CommonDescription.nameParts),
+        schema = Schema(maxLength = GateConstraintsV7.TEXT_MAX_LENGTH)
+    )
     override val nameParts: List<String> = emptyList(),
     override val identifiers: Collection<BusinessPartnerIdentifierV7Dto> = emptyList(),
     override val states: Collection<BusinessPartnerStateV7Dto> = emptyList(),
@@ -46,5 +55,8 @@ data class BusinessPartnerInputV7Request(
     val scriptVariants: List<BusinessPartnerScriptVariantV7Dto> = emptyList(),
 
     @get:Schema(description = AdditionalSiteInputV7Dto.collectionDescription)
-    val additionalSites: List<AdditionalSiteInputV7Dto> = emptyList()
+    val additionalSites: List<AdditionalSiteInputV7Dto> = emptyList(),
+
+    @get:Schema(description = "Alternative refinement process. Absent or blank means the golden record process.")
+    val process: String? = null
 ) : IBaseBusinessPartnerGateV7Dto

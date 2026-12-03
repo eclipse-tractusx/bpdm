@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.RequestWithKey
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.CommonDescription
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityDescription
+import com.fasterxml.jackson.annotation.JsonIgnore
 
 @Schema(description = LegalEntityDescription.headerCreateRequest)
 data class LegalEntityPartnerCreateV7Request(
@@ -35,6 +36,7 @@ data class LegalEntityPartnerCreateV7Request(
     val index: String?
 
 ): RequestWithKey {
+    @JsonIgnore
     override fun getRequestKey(): String? {
         return index
     }

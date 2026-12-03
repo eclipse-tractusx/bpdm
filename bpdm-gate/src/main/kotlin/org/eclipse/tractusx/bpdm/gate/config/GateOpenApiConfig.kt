@@ -18,12 +18,10 @@
  ******************************************************************************/
 
 package org.eclipse.tractusx.bpdm.gate.config
+
 import org.eclipse.tractusx.bpdm.common.util.OpenApiExampleCustomizer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-
-
-
 
 @Configuration
 class GateOpenApiConfig {
@@ -33,5 +31,10 @@ class GateOpenApiConfig {
         return OpenApiExampleCustomizer(
             listOf(BusinessPartnerInputRequestValues.businessPartnerInputRequestExample)
         )
+    }
+
+    @Bean
+    fun upsertLimitOpenApiCustomizer(apiConfigProperties: ApiConfigProperties): UpsertLimitOpenApiCustomizer {
+        return UpsertLimitOpenApiCustomizer(apiConfigProperties)
     }
 }

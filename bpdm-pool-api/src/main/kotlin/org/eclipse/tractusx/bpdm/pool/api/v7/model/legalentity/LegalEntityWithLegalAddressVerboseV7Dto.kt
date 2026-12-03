@@ -24,7 +24,10 @@ import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.LegalEntityDescription
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.LogisticAddressInvariantVerboseV7Dto
 
-@Schema(description = LegalEntityDescription.header)
+@Schema(
+    description = LegalEntityDescription.header,
+    requiredProperties = ["legalAddress", "scriptVariants"]
+)
 data class LegalEntityWithLegalAddressVerboseV7Dto(
 
     @field:JsonUnwrapped

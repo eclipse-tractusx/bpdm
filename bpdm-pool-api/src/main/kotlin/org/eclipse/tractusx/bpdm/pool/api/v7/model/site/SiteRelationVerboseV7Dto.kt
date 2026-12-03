@@ -22,10 +22,14 @@ package org.eclipse.tractusx.bpdm.pool.api.v7.model.site
 import io.swagger.v3.oas.annotations.media.Schema
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.RelationDescription
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.relation.RelationValidityPeriodV7Dto
+import jakarta.validation.constraints.Pattern
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.PoolConstraintsV7
+import jakarta.validation.constraints.Size
 
 @Schema(
     name = "SiteRelationVerboseV7Dto",
-    description = "Directed relation between two business partners of type site"
+    description = "Directed relation between two business partners of type site",
+    requiredProperties = ["type", "businessPartnerSourceBpns", "businessPartnerTargetBpns", "validityPeriods"]
 )
 data class SiteRelationVerboseV7Dto(
 
@@ -33,14 +37,17 @@ data class SiteRelationVerboseV7Dto(
     val type: SiteRelationTypeV7,
 
     @get:Schema(description = "BPNS of the site from which the relation starts (source)")
+    @get:Pattern(regexp = PoolConstraintsV7.BPNS_PATTERN)
     val businessPartnerSourceBpns: String,
 
     @get:Schema(description = "BPNS of the site to which this relation points (target)")
+    @get:Pattern(regexp = PoolConstraintsV7.BPNS_PATTERN)
     val businessPartnerTargetBpns: String,
 
     @get:Schema(description = "Validity periods of this site relation")
     val validityPeriods: Collection<RelationValidityPeriodV7Dto>,
 
     @get:Schema(description = RelationDescription.reasonCode)
+    @get:Size(max = PoolConstraintsV7.TEXT_MAX_LENGTH)
     val reasonCode: String?
 )
