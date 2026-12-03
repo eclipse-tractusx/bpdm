@@ -35,3 +35,9 @@ openApiSpecs:
   - "https://raw.githubusercontent.com/eclipse-tractusx/bpdm/refs/heads/main/docs/api/gate.yaml"
   - "https://raw.githubusercontent.com/eclipse-tractusx/bpdm/refs/heads/main/docs/api/orchestrator.yaml"
   - "https://raw.githubusercontent.com/eclipse-tractusx/bpdm/refs/heads/main/docs/api/pool.yaml"
+
+# The E2E test of this product (proposed field, see the draft TRG).
+e2eTests:
+  - name: "BPDM E2E test"
+    path: "tck/e2e"
+    workflow: ".github/workflows/e2e-test.yml"
