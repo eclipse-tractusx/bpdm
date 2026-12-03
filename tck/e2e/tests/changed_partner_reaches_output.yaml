@@ -1,0 +1,224 @@
+#################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+#################################################################################
+
+kind: test
+syntax: v1-alpha
+
+namespace: bpdm-e2e
+id: changed-partner-reaches-output
+
+metadata:
+  name: "A change to an uploaded partner reaches the output"
+  version: "v0.1.0"
+  description: >
+    An update is processed like the first upload, so the golden record stays
+    current: a partner is uploaded and shared, renamed and shared again, and
+    the output then holds the new name under the BPN the first upload got.
+
+setup:
+  - id: external_id
+    uses: util/generate_uuid
+    name: Mint an external id that is new in every run
+
+  - id: token
+    uses: security/oauth2/client_credentials
+    name: Get a token with the client credentials
+    with:
+      token_url: "${{ env.token_url }}"
+      client_id: "${{ env.client_id }}"
+      client_secret: "${{ env.client_secret }}"
+    returns:
+      access_token:
+        type: string
+    validate:
+      - uses: validate/assert
+        with: { input: access_token, operator: not_empty }
+
+  - id: upload
+    uses: labs/http/api_request
+    name: Upload the partner
+    with:
+      api: "${{ env.apis.gate }}"
+      operation: upsertBusinessPartnersInput
+      base_url: "${{ env.gate_url }}"
+      headers:
+        Authorization: "Bearer ${{ setup.token.access_token }}"
+      body:
+        - externalId: "e2e-${{ setup.external_id }}"
+          nameParts: ["E2E Supplier GmbH"]
+          legalEntity:
+            legalName: "E2E Supplier GmbH"
+      expect: success
+
+  - id: ready
+    uses: labs/http/api_request
+    name: Set it ready to be shared
+    with:
+      api: "${{ env.apis.gate }}"
+      operation: postSharingStateReady
+      base_url: "${{ env.gate_url }}"
+      headers:
+        Authorization: "Bearer ${{ setup.token.access_token }}"
+      body:
+        externalIds: ["e2e-${{ setup.external_id }}"]
+      expect: success
+
+  - id: wait_shared
+    uses: flow/retry
+    name: Wait until its sharing state is Success, at most 5 minutes
+    with:
+      max_attempts: 30
+      delay_s: 10
+      steps:
+        - id: state
+          uses: labs/http/api_request
+          with:
+            api: "${{ env.apis.gate }}"
+            operation: getSharingStates
+            base_url: "${{ env.gate_url }}"
+            headers:
+              Authorization: "Bearer ${{ setup.token.access_token }}"
+            query:
+              externalIds: ["e2e-${{ setup.external_id }}"]
+            expect: 200
+          returns:
+            response_body:
+              type: object
+          validate:
+            - uses: validate/field
+              with:
+                input: response_body
+                path: "content[0].sharingStateType"
+                operator: equals
+                value: Success
+
+  - id: first_output
+    uses: labs/http/api_request
+    name: Read the first golden record from the output
+    with:
+      api: "${{ env.apis.gate }}"
+      operation: getBusinessPartnersOutput
+      base_url: "${{ env.gate_url }}"
+      headers:
+        Authorization: "Bearer ${{ setup.token.access_token }}"
+      body: ["e2e-${{ setup.external_id }}"]
+      expect: 200
+    returns:
+      response_body:
+        type: object
+    validate:
+      - uses: validate/field
+        with:
+          input: response_body
+          path: "content[0].legalEntity.legalEntityBpn"
+          operator: matches_regex
+          value: "^BPNL[0-9A-Z]{12}$"
+
+execution:
+  - id: rename
+    uses: labs/http/api_request
+    name: Upload the same external id again with a new name
+    with:
+      api: "${{ env.apis.gate }}"
+      operation: upsertBusinessPartnersInput
+      base_url: "${{ env.gate_url }}"
+      headers:
+        Authorization: "Bearer ${{ setup.token.access_token }}"
+      body:
+        - externalId: "e2e-${{ setup.external_id }}"
+          nameParts: ["E2E Supplier Renamed GmbH"]
+          legalEntity:
+            legalName: "E2E Supplier Renamed GmbH"
+      expect: 200
+    returns:
+      status_code:
+        type: integer
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: equals, value: 200 }
+
+  - id: ready_again
+    uses: labs/http/api_request
+    name: Set it ready to be shared again
+    with:
+      api: "${{ env.apis.gate }}"
+      operation: postSharingStateReady
+      base_url: "${{ env.gate_url }}"
+      headers:
+        Authorization: "Bearer ${{ setup.token.access_token }}"
+      body:
+        externalIds: ["e2e-${{ setup.external_id }}"]
+      expect: success
+
+  - id: wait_shared_again
+    uses: flow/retry
+    name: Wait until its sharing state is Success again, at most 5 minutes
+    with:
+      max_attempts: 30
+      delay_s: 10
+      steps:
+        - id: state
+          uses: labs/http/api_request
+          with:
+            api: "${{ env.apis.gate }}"
+            operation: getSharingStates
+            base_url: "${{ env.gate_url }}"
+            headers:
+              Authorization: "Bearer ${{ setup.token.access_token }}"
+            query:
+              externalIds: ["e2e-${{ setup.external_id }}"]
+            expect: 200
+          returns:
+            response_body:
+              type: object
+          validate:
+            - uses: validate/field
+              with:
+                input: response_body
+                path: "content[0].sharingStateType"
+                operator: equals
+                value: Success
+
+  - id: output
+    uses: labs/http/api_request
+    name: Read it from the output
+    with:
+      api: "${{ env.apis.gate }}"
+      operation: getBusinessPartnersOutput
+      base_url: "${{ env.gate_url }}"
+      headers:
+        Authorization: "Bearer ${{ setup.token.access_token }}"
+      body: ["e2e-${{ setup.external_id }}"]
+      expect: 200
+    returns:
+      response_body:
+        type: object
+    validate:
+      - uses: validate/field
+        with:
+          input: response_body
+          path: "content[0].legalEntity.legalName"
+          operator: equals
+          value: "E2E Supplier Renamed GmbH"
+      - uses: validate/field
+        with:
+          input: response_body
+          path: "content[0].legalEntity.legalEntityBpn"
+          operator: equals
+          value: "${{ setup.first_output.response_body.content[0].legalEntity.legalEntityBpn }}"
