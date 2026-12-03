@@ -46,4 +46,4 @@ execution:
         type: integer
     validate:
       - uses: validate/assert
-        with: { input: status_code, operator: equals, value: 401 }
+        with: {input: status_code, operator: equals, value: 401}

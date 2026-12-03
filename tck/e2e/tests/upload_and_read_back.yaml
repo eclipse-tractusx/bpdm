@@ -48,7 +48,7 @@ execution:
         type: string
     validate:
       - uses: validate/assert
-        with: { input: access_token, operator: not_empty }
+        with: {input: access_token, operator: not_empty}
 
   - id: upload
     uses: labs/http/api_request

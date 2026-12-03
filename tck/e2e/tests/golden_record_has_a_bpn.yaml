@@ -48,7 +48,7 @@ execution:
         type: string
     validate:
       - uses: validate/assert
-        with: { input: access_token, operator: not_empty }
+        with: {input: access_token, operator: not_empty}
 
   - id: upload
     uses: labs/http/api_request
@@ -70,7 +70,7 @@ execution:
         type: integer
     validate:
       - uses: validate/assert
-        with: { input: status_code, operator: equals, value: 200 }
+        with: {input: status_code, operator: equals, value: 200}
 
   - id: ready
     uses: labs/http/api_request
@@ -89,7 +89,7 @@ execution:
         type: integer
     validate:
       - uses: validate/assert
-        with: { input: status_code, operator: equals, value: 204 }
+        with: {input: status_code, operator: equals, value: 204}
 
   - id: wait_shared
     uses: flow/retry

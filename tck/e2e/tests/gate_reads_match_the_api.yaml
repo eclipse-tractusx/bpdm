@@ -44,7 +44,7 @@ execution:
         type: string
     validate:
       - uses: validate/assert
-        with: { input: access_token, operator: not_empty }
+        with: {input: access_token, operator: not_empty}
 
   - id: sweep
     uses: labs/http/api_sweep
@@ -91,6 +91,6 @@ execution:
         type: integer
     validate:
       - uses: validate/assert
-        with: { input: called, operator: gt, value: 0 }
+        with: {input: called, operator: gt, value: 0}
       - uses: validate/assert
-        with: { input: failed, operator: equals, value: 0 }
+        with: {input: failed, operator: equals, value: 0}
