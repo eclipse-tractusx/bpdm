@@ -35,6 +35,9 @@ execution:
   - id: external_id
     uses: util/generate_uuid
     name: Mint an external id that is new in every run
+    returns:
+      value:
+        type: string
 
   - id: token
     uses: security/oauth2/client_credentials
@@ -60,7 +63,7 @@ execution:
       headers:
         Authorization: "Bearer ${{ execution.token.access_token }}"
       body:
-        - externalId: "e2e-${{ execution.external_id }}"
+        - externalId: "e2e-${{ execution.external_id.value }}"
           nameParts: ["E2E Supplier GmbH"]
           legalEntity:
             legalName: "E2E Supplier GmbH"
@@ -82,7 +85,7 @@ execution:
       headers:
         Authorization: "Bearer ${{ execution.token.access_token }}"
       body:
-        externalIds: ["e2e-${{ execution.external_id }}"]
+        externalIds: ["e2e-${{ execution.external_id.value }}"]
       expect: success
     returns:
       status_code:
@@ -107,7 +110,7 @@ execution:
             headers:
               Authorization: "Bearer ${{ execution.token.access_token }}"
             query:
-              externalIds: ["e2e-${{ execution.external_id }}"]
+              externalIds: ["e2e-${{ execution.external_id.value }}"]
             expect: 200
           returns:
             response_body:
@@ -116,7 +119,7 @@ execution:
             - uses: validate/field
               with:
                 input: response_body
-                path: "content[0].sharingStateType"
+                path: "content.0.sharingStateType"
                 operator: equals
                 value: Success
 
@@ -129,7 +132,7 @@ execution:
       base_url: "${{ env.gate_url }}"
       headers:
         Authorization: "Bearer ${{ execution.token.access_token }}"
-      body: ["e2e-${{ execution.external_id }}"]
+      body: ["e2e-${{ execution.external_id.value }}"]
       expect: 200
     returns:
       response_body:
@@ -138,12 +141,12 @@ execution:
       - uses: validate/field
         with:
           input: response_body
-          path: "content[0].externalId"
+          path: "content.0.externalId"
           operator: equals
-          value: "e2e-${{ execution.external_id }}"
+          value: "e2e-${{ execution.external_id.value }}"
       - uses: validate/field
         with:
           input: response_body
-          path: "content[0].legalEntity.legalEntityBpn"
+          path: "content.0.legalEntity.legalEntityBpn"
           operator: matches_regex
           value: "^BPNL[0-9A-Z]{12}$"
