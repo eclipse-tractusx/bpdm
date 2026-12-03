@@ -12,6 +12,7 @@ For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/C
 
 - BPDM Gate: The OpenAPI document of the V6 and V7 APIs now declares the limits behind their existing behaviour: at most 255 characters per text field (20 for `ultimateOwnerBpnl`), at most `bpdm.api.upsert-limit` entries per business partner or relation upsert request, the BPN format of the BPNs in the output, non-negative counts in the statistics and changelog page responses, and the fields every request or response carries as required. The APIs themselves behave as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
 - BPDM Pool: The OpenAPI document of the V6 and V7 APIs now declares the limits behind their existing behaviour: maximum text lengths and collection sizes, the country code and BPN formats, and the required fields. The APIs themselves behave as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
+- BPDM Gate: The V7 relation output now carries a `createdAt` field reporting when the relation output was created, as CX-0074 defines for business partner relations. [#1691](https://github.com/eclipse-tractusx/bpdm/issues/1691)
 
 ### Fixed
 
