@@ -50,5 +50,7 @@ data class RelationOutputV7Dto(
     @get:Size(max = GateConstraintsV7.TEXT_MAX_LENGTH)
     val reasonCode: String?,
     @get:Schema(description = RelationDescription.updatedAt)
-    val updatedAt: Instant
+    val updatedAt: Instant,
+    @get:Schema(description = RelationDescription.createdAt)
+    val createdAt: Instant
 )
