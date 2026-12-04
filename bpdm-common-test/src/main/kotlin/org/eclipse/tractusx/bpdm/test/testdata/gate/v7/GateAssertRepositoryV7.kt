@@ -40,6 +40,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.sharingstate.Relatio
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.stats.StatsSharingStatesV7Response
 import org.eclipse.tractusx.bpdm.test.util.InstantSecondsComparator
 import org.eclipse.tractusx.bpdm.test.util.LocalDatetimeSecondsComparator
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordUpdateV7Request
 import java.time.Instant
 import java.time.LocalDateTime
@@ -296,6 +297,13 @@ class GateAssertRepositoryV7(
                 RelationSharingStateV7Dto::updatedAt.name,
                 RelationSharingStateV7Dto::sharingErrorMessage.name
             )
+            .isEqualTo(expected)
+    }
+
+    fun assertSharedRelation(actual: BusinessPartnerRelationsV7Dto, expected: BusinessPartnerRelationsV7Dto) {
+        Assertions.assertThat(actual)
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
             .isEqualTo(expected)
     }
 

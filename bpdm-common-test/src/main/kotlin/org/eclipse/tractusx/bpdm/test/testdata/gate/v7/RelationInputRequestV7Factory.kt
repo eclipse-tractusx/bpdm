@@ -23,6 +23,9 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.RelationTypeV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.RelationValidityPeriodV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input.RelationPutV7Entry
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input.RelationV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.BusinessPartnerRelationsV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.RelationTypeV7 as OrchestratorRelationTypeV7
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relation.RelationValidityPeriodV7Dto as OrchestratorRelationValidityPeriodV7Dto
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.random.Random
@@ -42,6 +45,19 @@ class RelationInputRequestV7Factory(
         reasonCode = entry.reasonCode,
         updatedAt = Instant.now(),
         createdAt = Instant.now()
+    )
+
+    fun toSharedRelation(input: RelationV7Dto, sourceBpn: String, targetBpn: String): BusinessPartnerRelationsV7Dto = BusinessPartnerRelationsV7Dto(
+        relationType = when (input.relationType) {
+            RelationTypeV7.IsAlternativeHeadquarterFor -> OrchestratorRelationTypeV7.IsAlternativeHeadquarterFor
+            RelationTypeV7.IsManagedBy -> OrchestratorRelationTypeV7.IsManagedBy
+            RelationTypeV7.IsOwnedBy -> OrchestratorRelationTypeV7.IsOwnedBy
+            RelationTypeV7.IsReplacedBy -> OrchestratorRelationTypeV7.IsReplacedBy
+        },
+        businessPartnerSourceBpn = sourceBpn,
+        businessPartnerTargetBpn = targetBpn,
+        validityPeriods = input.validityPeriods.map { OrchestratorRelationValidityPeriodV7Dto(validFrom = it.validFrom, validTo = it.validTo) },
+        reasonCode = input.reasonCode
     )
 
     private inner class SeededCreator(private val seed: String) {

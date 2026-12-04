@@ -96,23 +96,24 @@ class RelationTaskPreparationParser(
         return ParseResult.Success(RelationTaskPreparationParsed.Sendable(relation, candidate))
     }
 
-    private fun determineKind(sourceAddressType: AddressType?, targetAddressType: AddressType?, relationType: RelationType): RelationTaskKind? {
-        if (sourceAddressType == null || targetAddressType == null) return null
-
-        val bothLegalEntityLike = isLegalEntityLike(sourceAddressType) && isLegalEntityLike(targetAddressType)
-
-        return when (relationType) {
+    private fun determineKind(sourceAddressType: AddressType?, targetAddressType: AddressType?, relationType: RelationType): RelationTaskKind? =
+        when (relationType) {
             RelationType.IsAlternativeHeadquarterFor,
             RelationType.IsOwnedBy,
-            RelationType.IsManagedBy -> if (bothLegalEntityLike) RelationTaskKind.LegalEntity else null
+            RelationType.IsManagedBy -> RelationTaskKind.LegalEntity
 
-            // An address succession is what remains once neither higher level claims the pair: every refined record has
-            // a BPNA, so any other IsReplacedBy pair is a succession between the two addresses themselves.
-            RelationType.IsReplacedBy -> when {
-                bothLegalEntityLike -> RelationTaskKind.LegalEntity
-                isSiteMainOnly(sourceAddressType) && isSiteMainOnly(targetAddressType) -> RelationTaskKind.Site
-                else -> RelationTaskKind.Address
-            }
+            RelationType.IsReplacedBy -> determineSuccessionKind(sourceAddressType, targetAddressType)
+        }
+
+    private fun determineSuccessionKind(sourceAddressType: AddressType?, targetAddressType: AddressType?): RelationTaskKind? {
+        if (sourceAddressType == null || targetAddressType == null) return null
+
+        // An address succession is what remains once neither higher level claims the pair: every refined record has
+        // a BPNA, so any other IsReplacedBy pair is a succession between the two addresses themselves.
+        return when {
+            isLegalEntityLike(sourceAddressType) && isLegalEntityLike(targetAddressType) -> RelationTaskKind.LegalEntity
+            isSiteMainOnly(sourceAddressType) && isSiteMainOnly(targetAddressType) -> RelationTaskKind.Site
+            else -> RelationTaskKind.Address
         }
     }
 

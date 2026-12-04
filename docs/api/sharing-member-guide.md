@@ -523,10 +523,11 @@ Four properties of that call shape everything below:
   So where one statement only holds once another has been applied, what carries that is the order
   you share them in and the wait in between, never putting them in the same request.
 
-Which golden records a relation ends up between follows from the address types of the two records,
-not from anything the relation says: `IsManagedBy`, `IsOwnedBy` and `IsAlternativeHeadquarterFor`
-relate the BPNLs of two legal entity records, and `IsReplacedBy` relates the BPNLs of two legal
-entity records, the BPNSs of two `SiteMainAddress` records, and otherwise the two BPNAs.
+Which golden records a relation ends up between follows from its type and the two records:
+`IsManagedBy`, `IsOwnedBy` and `IsAlternativeHeadquarterFor` always relate the BPNLs of the two
+records, whatever their address types. For `IsReplacedBy` the address types decide: it relates the
+BPNLs of two legal entity records, the BPNSs of two `SiteMainAddress` records, and otherwise the two
+BPNAs.
 
 Progress is read separately from business partners: `GET /v7/relations/sharing-state` per relation
 `externalId`, with its own error code and message, and `POST /v7/output/relations/search` for the
