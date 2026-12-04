@@ -198,7 +198,15 @@ Therefore, a Helm Chart repository is stored on the `gh-pages` branch of the rep
 ## Create API Documentation
 
 We use Springdoc and Swagger-UI in order to automatically generate Open-API documents for our BPDM apis.
-If you need to update the api documents in the repository, you can start the applications, go to the Swagger-UI page and fetch the underlying Open-API documents.
+
+The documents in `docs/api` must match what the applications serve.
+`OpenApiDocumentIT` in Pool, Gate and Orchestrator fails as soon as they differ.
+It writes the served documents to `target/openapi` of the module and prints the commands that replace the checked-in copies.
+Run `yamlfmt` from the repository root afterwards.
+The version in the documents is the project version, so a version bump also requires regenerating them.
+
+Alternatively, you can start the applications, go to the Swagger-UI page and fetch the underlying Open-API documents.
+Start them with authentication enabled, not with the `no-auth` profile, since that profile removes the security declarations from the documents.
 You need to update the documents both in JSON and YAML format.
 Luckily, Swagger-UI supports the creation of both formats quite easily.
 You can obtain the generated Open-API documents from the running apps at these subpaths:
