@@ -17,6 +17,7 @@ For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/C
 
 ### Fixed
 
+- BPDM Gate: Relations of type `IsManagedBy`, `IsOwnedBy` and `IsAlternativeHeadquarterFor` are shared again as relations between the BPNLs of the related business partners, whatever address type those business partners were refined to, instead of ending in a `SharingProcessError`. [#1981](https://github.com/eclipse-tractusx/bpdm/issues/1981)
 - BPDM Gate: The OpenAPI document of the V6 and V7 APIs no longer lists the non-existent fields `postalAddress`, `bpnL` and `bpnA` as required. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
 - BPDM Gate: The OpenAPI document of the V6 and V7 APIs now shows the field descriptions of the relation requests and responses and of the error response, and lists the fields of the error response as required. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
 - BPDM Pool: The OpenAPI document of the V6 and V7 APIs no longer lists the non-existent field `requestKey` in the legal entity, site and address create and update requests. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
