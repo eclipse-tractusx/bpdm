@@ -82,7 +82,7 @@ abstract class WireReplayRunner {
             for (step in session.steps) {
                 try {
                     when (step) {
-                        is WireStep.Incoming -> session.compareIncoming(step, send(step))
+                        is WireStep.Incoming -> session.compareIncoming(step, send(step, session))
                         is WireStep.Trigger -> triggers().trigger(step.name) { applicationContext.getBean(it) }
                         is WireStep.Outgoing -> Unit
                     }
@@ -97,15 +97,19 @@ abstract class WireReplayRunner {
         session.assertMatched()
     }
 
-    private fun send(step: WireStep.Incoming): WireStep.Incoming {
+    private fun send(step: WireStep.Incoming, session: WireSession.Replay): WireStep.Incoming {
         val baseUrl = "http://localhost:${environment.getRequiredProperty(LOCAL_SERVER_PORT)}"
         val client = webClientProvider.builder(BpdmClientCreateProperties(step.registrationId, baseUrl, step.securityEnabled)).build()
         val recorded = step.exchange
+        val request = session.withRegeneratedValues(recorded)
 
-        val (status, body) = client.method(HttpMethod.valueOf(recorded.method))
-            .uri(URI.create(baseUrl + recorded.pathAndQuery))
-            .contentType(MediaType.APPLICATION_JSON)
-            .let { request -> recorded.requestBody?.let { request.bodyValue(WireCassettes.renderBody(it)) } ?: request }
+        val (status, body) = client.method(HttpMethod.valueOf(request.method))
+            .uri(URI.create(baseUrl + request.pathAndQuery))
+            .let { spec ->
+                val body = request.requestBody ?: return@let spec.contentType(MediaType.APPLICATION_JSON)
+                if (request.requestContentType == null) spec.contentType(MediaType.APPLICATION_JSON).bodyValue(WireCassettes.renderBody(body))
+                else spec.contentType(MediaType.parseMediaType(request.requestContentType)).bodyValue(WireCassettes.bytesOf(body))
+            }
             .exchangeToMono { response ->
                 response.bodyToMono(String::class.java).defaultIfEmpty("").map { response.statusCode().value() to it }
             }

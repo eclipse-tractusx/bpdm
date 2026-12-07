@@ -22,6 +22,7 @@ package org.eclipse.tractusx.bpdm.gate.v6.relation
 import org.eclipse.tractusx.bpdm.common.dto.PageDto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.relation.RelationTypeV6
 import org.eclipse.tractusx.bpdm.gate.v6.UnscheduledGateV6TestBase
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import java.time.Instant
@@ -161,6 +162,7 @@ class RelationSearchV6IT: UnscheduledGateV6TestBase() {
      * WHEN input consumer searches for relation updated after time X
      * THEN input consumer sees only relation updated after that time
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @ParameterizedTest
     @EnumSource(RelationTypeV6::class)
     fun `find created relation by updatedAt time`(relationType: RelationTypeV6) {

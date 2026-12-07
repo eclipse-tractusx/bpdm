@@ -20,6 +20,8 @@
 package org.eclipse.tractusx.bpdm.gate.v6
 
 import org.eclipse.tractusx.bpdm.gate.UnscheduledTestEnvironment
+import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 
 @UnscheduledTestEnvironment
+@WireRecorded
 abstract class UnscheduledGateV6TestBase: GateV6TestBase()

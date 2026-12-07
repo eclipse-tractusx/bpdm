@@ -105,11 +105,14 @@ sealed interface WireStep {
 
 /**
  * An HTTP request and its response as they went over the wire, with the paths whose values differ from run to run.
+ *
+ * A request body that is not JSON is kept as the Base64 of its bytes, sent with [requestContentType].
  */
 data class WireHttpExchange(
     val method: String,
     val path: String,
     val query: Map<String, List<String>>,
+    val requestContentType: String?,
     val requestBody: JsonNode?,
     val status: Int,
     val responseBody: JsonNode?,
@@ -134,6 +137,7 @@ data class WireHttpExchange(
             putObject(REQUEST).apply {
                 put(METHOD, method)
                 put(PATH, path)
+                if (requestContentType != null) put(CONTENT_TYPE, requestContentType)
                 if (query.isNotEmpty()) putObject(QUERY).apply {
                     query.forEach { (name, values) -> putArray(name).apply { values.forEach { add(it) } } }
                 }
@@ -152,6 +156,7 @@ data class WireHttpExchange(
         private const val METHOD = "method"
         private const val PATH = "path"
         private const val QUERY = "query"
+        private const val CONTENT_TYPE = "contentType"
         private const val STATUS = "status"
         private const val BODY = "body"
         private const val NOISE = "noise"
@@ -170,6 +175,7 @@ data class WireHttpExchange(
                         (0 until values.size()).map { values.get(it).asString() }
                     }
                 } ?: emptyMap(),
+                requestContentType = request.get(CONTENT_TYPE)?.asString(),
                 requestBody = request.get(BODY)?.takeUnless { it.isNull },
                 status = response.required(STATUS).asInt(),
                 responseBody = response.get(BODY)?.takeUnless { it.isNull },

@@ -19,11 +19,16 @@
 
 package org.eclipse.tractusx.bpdm.test.wire
 
+import org.springframework.web.util.UriUtils
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.SerializationFeature
 import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Base64
 
 /**
  * The wire activity of the test or replay currently running, which the web client filter and the trigger recorder report to.
@@ -106,6 +111,9 @@ sealed class WireSession {
         private val mismatches = mutableListOf<String>()
         private var replayAborted = false
 
+        // Values the application generated anew in this replay, by the value it generated in the recording.
+        private val regenerated = mutableMapOf<String, String>()
+
         /**
          * Answers an application call to another service from the recording, or returns null when the recording has none left.
          */
@@ -127,6 +135,48 @@ sealed class WireSession {
         fun compareIncoming(recorded: WireStep.Incoming, actual: WireStep.Incoming) {
             val differences = differences(recorded, actual, recorded.exchange).filter { it.path.startsWith(RESPONSE_PATH) }
             mismatches += differences.map { "${recorded.exchange.method} ${recorded.exchange.pathAndQuery} $it" }
+            noteRegenerated(recorded, actual)
+        }
+
+        /**
+         * Replaces the values the application generated in the recording, such as identifiers and timestamps it returned, by
+         * the ones it generated in this replay, so that a call sending them back refers to what the replay created.
+         */
+        @Synchronized
+        fun withRegeneratedValues(exchange: WireHttpExchange): WireHttpExchange {
+            if (regenerated.isEmpty()) return exchange
+            return exchange.copy(
+                path = exchange.path.split("/").joinToString("/") { segment ->
+                    regenerated[UriUtils.decode(segment, Charsets.UTF_8)]?.let { UriUtils.encodePathSegment(it, Charsets.UTF_8) } ?: segment
+                },
+                query = exchange.query.mapValues { (_, values) ->
+                    values.map { value ->
+                        regenerated[UriUtils.decode(value, Charsets.UTF_8)]?.let { UriUtils.encodeQueryParam(it, Charsets.UTF_8) } ?: value
+                    }
+                },
+                requestBody = exchange.requestBody?.takeIf { exchange.requestContentType == null }?.let { replaceStrings(it) } ?: exchange.requestBody
+            )
+        }
+
+        private fun noteRegenerated(recorded: WireStep.Incoming, actual: WireStep.Incoming) {
+            val recordedJson = WireCassettes.toJson(recorded)
+            val actualJson = WireCassettes.toJson(actual)
+            for (path in recorded.exchange.noise.filter { it.startsWith(RESPONSE_PATH) }) {
+                val recordedValue = recordedJson.at(path).takeIf { it.isString }?.asString() ?: continue
+                val actualValue = actualJson.at(path).takeIf { it.isString }?.asString() ?: continue
+                if (recordedValue != actualValue && recordedValue.length >= MIN_REGENERATED_LENGTH) regenerated[recordedValue] = actualValue
+            }
+        }
+
+        private fun replaceStrings(node: JsonNode): JsonNode = when {
+            node.isString -> regenerated[node.asString()]?.let { StringNode.valueOf(it) } ?: node
+            node.isObject -> (node.deepCopy() as ObjectNode).also { copy ->
+                node.propertyNames().forEach { copy.set(it, replaceStrings(node.get(it))) }
+            }
+            node.isArray -> (node.deepCopy() as ArrayNode).also { copy ->
+                (0 until node.size()).forEach { copy.set(it, replaceStrings(node.get(it))) }
+            }
+            else -> node
         }
 
         /**
@@ -178,6 +228,8 @@ sealed class WireSession {
             private const val REQUEST_PATH = "/request"
             private const val RESPONSE_PATH = "/response"
             private const val MAX_REPORTED = 50
+            // Shorter values, such as counts and codes, are too likely to recur by chance.
+            private const val MIN_REGENERATED_LENGTH = 8
         }
     }
 
@@ -232,4 +284,14 @@ object WireCassettes {
      */
     fun renderBody(body: JsonNode): String =
         if (body.isString) body.asString() else body.toString()
+
+    /**
+     * Stores the bytes of a body that is not JSON.
+     */
+    fun binaryBody(bytes: ByteArray): JsonNode = MAPPER.valueToTree(Base64.getEncoder().encodeToString(bytes))
+
+    /**
+     * Restores the bytes of a body stored with [binaryBody].
+     */
+    fun bytesOf(body: JsonNode): ByteArray = Base64.getDecoder().decode(body.asString())
 }

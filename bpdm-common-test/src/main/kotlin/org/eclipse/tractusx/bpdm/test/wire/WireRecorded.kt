@@ -36,6 +36,13 @@ import java.nio.file.Path
 annotation class WireRecorded
 
 /**
+ * Leaves the annotated test out of the recording, because its wire cannot be replayed for the given [reason].
+ */
+@Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+annotation class WireNotRecorded(val reason: String)
+
+/**
  * Opens a recording session for the test about to run and writes its cassette once the test has finished.
  */
 class WireRecordingExtension : BeforeEachCallback, AfterEachCallback {
@@ -43,6 +50,7 @@ class WireRecordingExtension : BeforeEachCallback, AfterEachCallback {
     override fun beforeEach(context: ExtensionContext) {
         val mode = WireMode.current()
         if (mode != WireMode.RECORD && mode != WireMode.LEARN_NOISE) return
+        if (context.requiredTestMethod.isAnnotationPresent(WireNotRecorded::class.java)) return
         WireSession.current = WireSession.Recording(cassetteFile(context), learnNoise = mode == WireMode.LEARN_NOISE)
     }
 

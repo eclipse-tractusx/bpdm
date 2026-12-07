@@ -24,7 +24,6 @@ import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.GeoCoordinate
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.input.BusinessPartnerInputV6Dto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.input.BusinessPartnerInputV6Request
 import org.eclipse.tractusx.bpdm.gate.v6.UnscheduledGateV6TestBase
-import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
@@ -64,7 +63,6 @@ import java.time.Instant
  *
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
-@WireRecorded
 class CreateBusinessPartnerInputV6IT: UnscheduledGateV6TestBase() {
 
     /**

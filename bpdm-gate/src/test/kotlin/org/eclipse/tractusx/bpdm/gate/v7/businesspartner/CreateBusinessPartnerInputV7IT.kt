@@ -30,11 +30,9 @@ import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
 import org.eclipse.tractusx.bpdm.test.testdata.gate.v7.withGeographicCoordinates
 import org.eclipse.tractusx.bpdm.test.testdata.gate.v7.withLegalEntityStates
 import org.eclipse.tractusx.bpdm.test.testdata.gate.v7.withoutAlternativeAddressScriptVariants
-import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
-@WireRecorded
 class CreateBusinessPartnerInputV7IT: UnscheduledGateTestBaseV7() {
 
     /**

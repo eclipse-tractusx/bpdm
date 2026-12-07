@@ -22,7 +22,6 @@ package org.eclipse.tractusx.bpdm.gate.v6.businesspartner
 import org.eclipse.tractusx.bpdm.common.dto.PageDto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.input.BusinessPartnerInputV6Dto
 import org.eclipse.tractusx.bpdm.gate.v6.UnscheduledGateV6TestBase
-import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 import org.junit.jupiter.api.Test
 
 /*******************************************************************************
@@ -43,7 +42,6 @@ import org.junit.jupiter.api.Test
  *
  * SPDX-License-Identifier: Apache-2.0
  ******************************************************************************/
-@WireRecorded
 class FindBusinessPartnerInputV6IT: UnscheduledGateV6TestBase() {
 
     /**

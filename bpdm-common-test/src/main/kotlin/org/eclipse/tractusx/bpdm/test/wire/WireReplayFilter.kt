@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.test.wire
 
 import org.eclipse.tractusx.bpdm.common.util.BpdmClientCreateProperties
+import org.springframework.core.io.buffer.DataBufferUtils
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.MediaType
@@ -33,7 +34,7 @@ import java.net.URI
 import java.util.*
 
 /**
- * Reports the JSON exchanges of one web client to the running wire session.
+ * Reports the exchanges of one web client to the running wire session.
  *
  * While recording, calls into the application and the application's calls to other services are kept as they went over the
  * wire. While replaying, the application's calls to other services are answered from the recording instead of being sent.
@@ -47,18 +48,14 @@ class WireReplayFilter(
 
     override fun filter(request: ClientRequest, next: ExchangeFunction): Mono<ClientResponse> =
         when (val session = WireSession.current) {
-            is WireSession.Recording -> renderBody(request).flatMap { body ->
-                if (!body.isJson) next.exchange(request) else record(session, request, body.text, next)
-            }
+            is WireSession.Recording -> renderBody(request).flatMap { body -> record(session, request, body, next) }
             is WireSession.Replay ->
                 if (isIncoming(request.url())) next.exchange(request)
-                else renderBody(request).flatMap { body ->
-                    if (!body.isJson) next.exchange(request) else answerFromRecording(session, request, body.text, next)
-                }
+                else renderBody(request).flatMap { body -> answerFromRecording(session, request, body, next) }
             null -> next.exchange(request)
         }
 
-    private fun record(session: WireSession.Recording, request: ClientRequest, requestBody: String, next: ExchangeFunction): Mono<ClientResponse> =
+    private fun record(session: WireSession.Recording, request: ClientRequest, requestBody: RenderedBody, next: ExchangeFunction): Mono<ClientResponse> =
         next.exchange(request).flatMap { response ->
             response.bodyToMono(String::class.java).defaultIfEmpty("").map { responseBody ->
                 val exchange = httpExchange(request, requestBody, response.statusCode().value(), responseBody)
@@ -70,7 +67,7 @@ class WireReplayFilter(
             }
         }
 
-    private fun answerFromRecording(session: WireSession.Replay, request: ClientRequest, requestBody: String, next: ExchangeFunction): Mono<ClientResponse> {
+    private fun answerFromRecording(session: WireSession.Replay, request: ClientRequest, requestBody: RenderedBody, next: ExchangeFunction): Mono<ClientResponse> {
         val actual = WireStep.Outgoing(outgoingChannel, httpExchange(request, requestBody, status = 0, responseBody = ""))
         val recorded = session.answerOutgoing(actual) ?: return next.exchange(request)
 
@@ -82,12 +79,15 @@ class WireReplayFilter(
         )
     }
 
-    private fun httpExchange(request: ClientRequest, requestBody: String, status: Int, responseBody: String) =
+    private fun httpExchange(request: ClientRequest, requestBody: RenderedBody, status: Int, responseBody: String) =
         WireHttpExchange(
             method = request.method().name(),
             path = request.url().rawPath,
             query = parseQuery(request.url().rawQuery),
-            requestBody = WireCassettes.parseBody(requestBody),
+            requestContentType = requestBody.contentType?.toString()?.takeUnless { requestBody.isJson },
+            requestBody =
+                if (requestBody.isJson) WireCassettes.parseBody(requestBody.bytes.toString(Charsets.UTF_8))
+                else requestBody.bytes.takeIf { it.isNotEmpty() }?.let { WireCassettes.binaryBody(it) },
             status = status,
             responseBody = WireCassettes.parseBody(responseBody)
         )
@@ -102,12 +102,13 @@ class WireReplayFilter(
     private fun renderBody(request: ClientRequest): Mono<RenderedBody> {
         val target = MockClientHttpRequest(request.method(), request.url())
         return request.body().insert(target, RENDER_CONTEXT)
-            .then(Mono.defer { target.bodyAsString })
-            .defaultIfEmpty("")
+            .then(Mono.defer { DataBufferUtils.join(target.body) })
+            .map { buffer -> ByteArray(buffer.readableByteCount()).also { buffer.read(it); DataBufferUtils.release(buffer) } }
+            .defaultIfEmpty(ByteArray(0))
             .map { RenderedBody(target.headers.contentType, it) }
     }
 
-    private data class RenderedBody(val contentType: MediaType?, val text: String) {
+    private class RenderedBody(val contentType: MediaType?, val bytes: ByteArray) {
         val isJson = contentType == null || contentType.isCompatibleWith(MediaType.APPLICATION_JSON) || contentType.subtype.endsWith("+json")
     }
 
