@@ -1,0 +1,138 @@
+################################################################################
+# Copyright (c) 2021 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+################################################################################
+
+# Checks that a change keeps the API wire format: the tests of the base commit record every exchange, and the
+# recording is replayed against the changed code. A mismatch is a breaking change for API integrations.
+#
+# It costs two test suite runs on the base and is therefore no default pull request check: it runs once a night
+# on the changes of the last day, on a pull request carrying the label below, and by hand between any two refs.
+
+name: Perform Wire Regression Tests
+
+on:
+  schedule:
+    - cron: "40 3 * * *"
+  pull_request:
+    types: [labeled, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Ref whose tests record the wire"
+        required: true
+        default: "main"
+      head:
+        description: "Ref the recording is replayed against; the ref the workflow runs on when empty"
+        required: false
+
+jobs:
+  replay:
+    # On a pull request only with the label, and not again when another label is added
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'wire-regression') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'wire-regression'))
+    # On the job, so that a skipped run does not cancel a running one
+    concurrency:
+      group: ${{ github.workflow }}-${{ matrix.module }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Modules with a wire replay runner
+        module: [bpdm-gate]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Resolve commits
+        id: commits
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          INPUT_BASE: ${{ inputs.base }}
+          INPUT_HEAD: ${{ inputs.head }}
+        run: |
+          echo "WIRE_DIRECTORY=$RUNNER_TEMP/wire" >> "$GITHUB_ENV"
+          head=$(git rev-parse HEAD)
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            schedule) base=$(git rev-list -1 --before="24 hours ago" HEAD) ;;
+            workflow_dispatch)
+              base=$(git rev-parse "origin/$INPUT_BASE" 2>/dev/null || git rev-parse "$INPUT_BASE")
+              if [ -n "$INPUT_HEAD" ]; then head=$(git rev-parse "origin/$INPUT_HEAD" 2>/dev/null || git rev-parse "$INPUT_HEAD"); fi ;;
+          esac
+          echo "Recording on $base, replaying on $head"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          if [ "$base" = "$head" ]; then echo "unchanged=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Set up JDK 21
+        if: steps.commits.outputs.unchanged != 'true'
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad  #v6.1.0
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Record the wire on the base
+        if: steps.commits.outputs.unchanged != 'true'
+        env:
+          MODULE: ${{ matrix.module }}
+          BASE: ${{ steps.commits.outputs.base }}
+        run: |
+          git checkout --quiet "$BASE"
+          mvn -B -q clean install -DskipTests -pl "$MODULE" -am
+          mvn -B verify -pl "$MODULE" -Dwire.mode=record -Dwire.directory="$WIRE_DIRECTORY"
+          mvn -B verify -pl "$MODULE" -Dwire.mode=learn-noise -Dwire.directory="$WIRE_DIRECTORY"
+          count=$(find "$WIRE_DIRECTORY" -name '*.json' | wc -l)
+          if [ "$count" -eq 0 ]; then
+            echo "::error::The tests of $BASE recorded no wire for $MODULE"
+            exit 1
+          fi
+          echo "Recorded $count cassettes"
+
+      - name: Replay the wire on the head
+        if: steps.commits.outputs.unchanged != 'true'
+        env:
+          MODULE: ${{ matrix.module }}
+          HEAD: ${{ steps.commits.outputs.head }}
+        run: |
+          git checkout --quiet "$HEAD"
+          mvn -B -q clean install -DskipTests -pl "$MODULE" -am
+          mvn -B verify -pl "$MODULE" -Dwire.mode=replay -Dwire.directory="$WIRE_DIRECTORY" \
+            '-Dtest=!*' -Dsurefire.failIfNoSpecifiedTests=false \
+            '-Dit.test=*WireReplayIT' -Dfailsafe.failIfNoSpecifiedTests=false
+          if ! grep -lq '<testcase' "$MODULE"/target/failsafe-reports/TEST-*WireReplayIT.xml 2>/dev/null; then
+            echo "::error::$HEAD has no wire replay runner in $MODULE that replayed the recording"
+            exit 1
+          fi
+
+      - name: Upload recording and reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  #v7.0.2
+        with:
+          name: wire-${{ matrix.module }}
+          path: |
+            ${{ env.WIRE_DIRECTORY }}
+            ${{ matrix.module }}/target/failsafe-reports
+            ${{ matrix.module }}/target/surefire-reports
+          retention-days: 7
