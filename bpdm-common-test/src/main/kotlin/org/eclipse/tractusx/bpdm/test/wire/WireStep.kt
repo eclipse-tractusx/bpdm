@@ -108,7 +108,8 @@ sealed interface WireStep {
  */
 data class WireHttpExchange(
     val method: String,
-    val pathAndQuery: String,
+    val path: String,
+    val query: Map<String, List<String>>,
     val requestBody: JsonNode?,
     val status: Int,
     val responseBody: JsonNode?,
@@ -116,16 +117,26 @@ data class WireHttpExchange(
 ) {
 
     /**
+     * The raw path and query string, with the query parameters in recorded order.
+     */
+    val pathAndQuery: String
+        get() = path + query.flatMap { (name, values) -> values.map { "$name=$it" } }
+            .takeIf { it.isNotEmpty() }?.joinToString("&", prefix = "?").orEmpty()
+
+    /**
      * Whether the exchange belongs to an API version whose responses may gain fields without breaking callers.
      */
     val allowsAddedFields: Boolean
-        get() = EXTENSIBLE_VERSIONS.any { pathAndQuery.contains(it) }
+        get() = EXTENSIBLE_VERSIONS.any { path.contains(it) }
 
     internal fun toJson(mapper: JsonMapper, type: String): ObjectNode =
         WireStep.typed(mapper, type).apply {
             putObject(REQUEST).apply {
                 put(METHOD, method)
-                put(PATH_AND_QUERY, pathAndQuery)
+                put(PATH, path)
+                if (query.isNotEmpty()) putObject(QUERY).apply {
+                    query.forEach { (name, values) -> putArray(name).apply { values.forEach { add(it) } } }
+                }
                 set(BODY, requestBody)
             }
             putObject(RESPONSE).apply {
@@ -139,7 +150,8 @@ data class WireHttpExchange(
         private const val REQUEST = "request"
         private const val RESPONSE = "response"
         private const val METHOD = "method"
-        private const val PATH_AND_QUERY = "pathAndQuery"
+        private const val PATH = "path"
+        private const val QUERY = "query"
         private const val STATUS = "status"
         private const val BODY = "body"
         private const val NOISE = "noise"
@@ -151,7 +163,13 @@ data class WireHttpExchange(
             val response = node.required(RESPONSE)
             return WireHttpExchange(
                 method = request.required(METHOD).asString(),
-                pathAndQuery = request.required(PATH_AND_QUERY).asString(),
+                path = request.required(PATH).asString(),
+                query = request.get(QUERY)?.let { query ->
+                    query.propertyNames().associateWith { name ->
+                        val values = query.get(name)
+                        (0 until values.size()).map { values.get(it).asString() }
+                    }
+                } ?: emptyMap(),
                 requestBody = request.get(BODY)?.takeUnless { it.isNull },
                 status = response.required(STATUS).asInt(),
                 responseBody = response.get(BODY)?.takeUnless { it.isNull },

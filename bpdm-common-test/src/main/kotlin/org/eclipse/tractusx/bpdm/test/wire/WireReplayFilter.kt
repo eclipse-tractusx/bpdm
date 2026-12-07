@@ -85,11 +85,18 @@ class WireReplayFilter(
     private fun httpExchange(request: ClientRequest, requestBody: String, status: Int, responseBody: String) =
         WireHttpExchange(
             method = request.method().name(),
-            pathAndQuery = request.url().rawPath + (request.url().rawQuery?.let { "?$it" } ?: ""),
+            path = request.url().rawPath,
+            query = parseQuery(request.url().rawQuery),
             requestBody = WireCassettes.parseBody(requestBody),
             status = status,
             responseBody = WireCassettes.parseBody(responseBody)
         )
+
+    // Keeps each parameter's values encoded as sent, so that a value differing from run to run is noise of that parameter alone.
+    private fun parseQuery(rawQuery: String?): Map<String, List<String>> =
+        rawQuery.orEmpty().split("&").filter { it.isNotEmpty() }
+            .map { it.substringBefore("=") to it.substringAfter("=", "") }
+            .groupBy({ it.first }, { it.second })
 
     // Renders the body into a detached request, so that it can be recorded or compared without sending it twice.
     private fun renderBody(request: ClientRequest): Mono<RenderedBody> {
