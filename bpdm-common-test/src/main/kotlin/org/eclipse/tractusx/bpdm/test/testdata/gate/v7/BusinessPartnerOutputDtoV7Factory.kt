@@ -20,8 +20,7 @@
 package org.eclipse.tractusx.bpdm.test.testdata.gate.v7
 
 import org.eclipse.tractusx.bpdm.common.dto.AddressType
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
-import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.GeoCoordinateV7Dto
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.GeoCoordinateV7Dto as PoolGeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.*
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.BusinessPartnerInputV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.*
@@ -268,8 +267,8 @@ class BusinessPartnerOutputDtoV7Factory {
         )
     }
 
-    private fun buildGeoCoordinate(coordinate: GeoCoordinateV7Dto): GeoCoordinateDto =
-        GeoCoordinateDto(longitude = coordinate.longitude, latitude = coordinate.latitude, altitude = coordinate.altitude)
+    private fun buildGeoCoordinate(coordinate: PoolGeoCoordinateV7Dto): GeoCoordinateV7Dto =
+        GeoCoordinateV7Dto(longitude = coordinate.longitude, latitude = coordinate.latitude, altitude = coordinate.altitude)
 
     private fun buildStreet(street: org.eclipse.tractusx.bpdm.pool.api.v7.model.address.StreetV7Dto): StreetV7Dto{
         return StreetV7Dto(
