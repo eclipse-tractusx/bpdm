@@ -4203,7 +4203,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV6Dto"
             }, {
               "type" : "null"
             } ]
@@ -4259,7 +4259,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV7Dto"
             }, {
               "type" : "null"
             } ]
@@ -4316,7 +4316,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV6Dto"
             }, {
               "type" : "null"
             } ]
@@ -4371,7 +4371,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV7Dto"
             }, {
               "type" : "null"
             } ]
@@ -4538,7 +4538,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV7Dto"
             }, {
               "type" : "null"
             } ]
@@ -4670,7 +4670,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV7Dto"
             }, {
               "type" : "null"
             } ]
@@ -5501,7 +5501,30 @@
         },
         "required" : [ "country", "fieldPath", "qualityLevel", "schemaName" ]
       },
-      "GeoCoordinateDto" : {
+      "GeoCoordinateV6Dto" : {
+        "type" : "object",
+        "deprecated" : true,
+        "description" : "The exact location of the physical postal address in latitude, longitude, and altitude.",
+        "properties" : {
+          "longitude" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Longitude coordinate"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Latitude coordinate"
+          },
+          "altitude" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "description" : "Altitude, if applicable"
+          }
+        },
+        "required" : [ "latitude", "longitude" ]
+      },
+      "GeoCoordinateV7Dto" : {
         "type" : "object",
         "description" : "The exact location of the physical postal address in latitude, longitude, and altitude.",
         "properties" : {
@@ -5520,7 +5543,8 @@
             "format" : "double",
             "description" : "Altitude, if applicable"
           }
-        }
+        },
+        "required" : [ "latitude", "longitude" ]
       },
       "IdentifierTypeDetailV6Dto" : {
         "type" : "object",
@@ -8051,7 +8075,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV6Dto"
             }, {
               "type" : "null"
             } ]
@@ -8151,7 +8175,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV7Dto"
             }, {
               "type" : "null"
             } ]
@@ -8252,7 +8276,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV6Dto"
             }, {
               "type" : "null"
             } ]
@@ -8351,7 +8375,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV7Dto"
             }, {
               "type" : "null"
             } ]

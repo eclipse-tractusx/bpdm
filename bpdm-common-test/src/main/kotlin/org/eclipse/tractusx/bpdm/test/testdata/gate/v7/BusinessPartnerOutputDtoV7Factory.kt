@@ -20,6 +20,8 @@
 package org.eclipse.tractusx.bpdm.test.testdata.gate.v7
 
 import org.eclipse.tractusx.bpdm.common.dto.AddressType
+import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.GeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.*
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.BusinessPartnerInputV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.*
@@ -235,7 +237,7 @@ class BusinessPartnerOutputDtoV7Factory {
 
     private fun buildPhysicalAddress(physicalAddress: PhysicalPostalAddressVerboseV7Dto): PhysicalPostalAddressV7Dto{
         return PhysicalPostalAddressV7Dto(
-            geographicCoordinates = physicalAddress.geographicCoordinates,
+            geographicCoordinates = physicalAddress.geographicCoordinates?.let { buildGeoCoordinate(it) },
             country = physicalAddress.country,
             administrativeAreaLevel1 = physicalAddress.administrativeAreaLevel1,
             administrativeAreaLevel2 = physicalAddress.administrativeAreaLevel2,
@@ -255,7 +257,7 @@ class BusinessPartnerOutputDtoV7Factory {
 
     private fun buildAlternativeAddress(alternativeAddress: AlternativePostalAddressVerboseV7Dto): AlternativePostalAddressV7Dto{
         return AlternativePostalAddressV7Dto(
-            geographicCoordinates = alternativeAddress.geographicCoordinates,
+            geographicCoordinates = alternativeAddress.geographicCoordinates?.let { buildGeoCoordinate(it) },
             country = alternativeAddress.country,
             administrativeAreaLevel1 = alternativeAddress.administrativeAreaLevel1,
             postalCode = alternativeAddress.postalCode,
@@ -265,6 +267,9 @@ class BusinessPartnerOutputDtoV7Factory {
             deliveryServiceNumber = alternativeAddress.deliveryServiceNumber
         )
     }
+
+    private fun buildGeoCoordinate(coordinate: GeoCoordinateV7Dto): GeoCoordinateDto =
+        GeoCoordinateDto(longitude = coordinate.longitude, latitude = coordinate.latitude, altitude = coordinate.altitude)
 
     private fun buildStreet(street: org.eclipse.tractusx.bpdm.pool.api.v7.model.address.StreetV7Dto): StreetV7Dto{
         return StreetV7Dto(

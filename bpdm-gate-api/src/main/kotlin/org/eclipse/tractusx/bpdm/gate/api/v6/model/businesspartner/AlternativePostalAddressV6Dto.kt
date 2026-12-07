@@ -30,7 +30,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
 @Schema(description = PostalAddressDescription.headerAlternative)
 data class AlternativePostalAddressV6Dto(
 
-    override val geographicCoordinates: GeoCoordinateDto? = null,
+    val geographicCoordinates: GeoCoordinateDto? = null,
     @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val country: String? = null,
     @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)

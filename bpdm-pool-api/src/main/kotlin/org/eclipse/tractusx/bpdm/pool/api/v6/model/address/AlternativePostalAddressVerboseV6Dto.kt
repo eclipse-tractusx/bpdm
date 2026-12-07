@@ -24,7 +24,6 @@ import jakarta.validation.constraints.Size
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.dto.IBaseAlternativePostalAddressDto
 import org.eclipse.tractusx.bpdm.common.dto.TypeKeyNameVerboseDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
@@ -37,7 +36,7 @@ import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.RegionV6Dto
 )
 data class AlternativePostalAddressVerboseV6Dto(
 
-    override val geographicCoordinates: GeoCoordinateDto?,
+    val geographicCoordinates: GeoCoordinateV6Dto?,
 
     @field:JsonProperty("country")
     @get:Schema(description = PostalAddressDescription.country)
