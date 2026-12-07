@@ -24,9 +24,11 @@ import org.eclipse.tractusx.bpdm.common.dto.PageDto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.AdditionalSiteOutputV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.BusinessPartnerOutputV7Dto
 import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
+import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
+@WireRecorded
 class SearchBusinessPartnerOutputV7IT: UnscheduledGateTestBaseV7() {
 
     @Test
