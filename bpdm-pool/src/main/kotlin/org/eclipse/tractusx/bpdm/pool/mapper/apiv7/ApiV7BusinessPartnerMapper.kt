@@ -19,7 +19,7 @@
 package org.eclipse.tractusx.bpdm.pool.mapper.apiv7
 
 import org.eclipse.tractusx.bpdm.common.dto.BusinessStateDates
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.GeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.StreetV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner.BusinessPartnerSearchAddressIdentifierV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.businesspartner.BusinessPartnerSearchAlternativeAddressV7Dto
@@ -77,8 +77,8 @@ class ApiV7BusinessPartnerMapper {
     /**
      * Returns the API DTO for [record].
      */
-    fun toDto(record: GeoCoordinateRecord): GeoCoordinateDto =
-        GeoCoordinateDto(longitude = record.longitude, latitude = record.latitude, altitude = record.altitude)
+    fun toDto(record: GeoCoordinateRecord): GeoCoordinateV7Dto =
+        GeoCoordinateV7Dto(longitude = record.longitude, latitude = record.latitude, altitude = record.altitude)
 
     /**
      * Returns the API DTO for [record].
