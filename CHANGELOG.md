@@ -99,6 +99,7 @@ For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/C
 - Upgraded Postgres and Keycloak versions [#1625](https://github.com/eclipse-tractusx/bpdm/issues/1625).
   This change is breaking for operators who may use the embedded database of the delivered Charts.
   Please consult the [MIGRATION_GUIDE](./docs/admin/MIGRATION_GUIDE.md).
+- BPDM Pool: The V7 address responses of `GET /v7/addresses`, `GET /v7/addresses/{bpna}`, `POST /v7/addresses/search` and `GET /v7/legal-entities/{bpnl}/addresses` carry the address fields, including `bpna`, in a nested `address` object next to `scriptVariants` instead of at the top level. This entry was added after the release. [#1966](https://github.com/eclipse-tractusx/bpdm/issues/1966)
 
 ### Added
 
@@ -120,6 +121,7 @@ For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/C
 - Gate: Renamed relation output fields `sourceBpnL` to `sourceBpn` and `targetBpnL` to `targetBpn` to correctly represent BPNs for both Legal Entities (BPNL) and Addresses (BPNA).
   These fields were previously unused; this corrects misleading naming. See Migration Guide for rationale and impact. [#1561](https://github.com/eclipse-tractusx/bpdm/issues/1561)
 - BPDM Pool: The V6 and V7 APIs reject a geographic coordinate whose `longitude` or `latitude` is left out or `null` with status 400, instead of storing the missing value as `0.0`. This entry was added after the release. [#1966](https://github.com/eclipse-tractusx/bpdm/issues/1966)
+- BPDM Pool, Gate and Orchestrator: The APIs reject request JSON that does not match the declared types with status 400, instead of converting it to a default value or ignoring it. A primitive field such as a number or boolean no longer accepts `null`, an object field no longer accepts an empty string `""`, a list no longer accepts `null` entries, and nothing may follow the JSON document. For example, the Gate business partner input rejects `"isOwnCompanyData": null`, which was accepted as `false` before. This entry was added after the release. [#1966](https://github.com/eclipse-tractusx/bpdm/issues/1966)
 
 ### Added
 
