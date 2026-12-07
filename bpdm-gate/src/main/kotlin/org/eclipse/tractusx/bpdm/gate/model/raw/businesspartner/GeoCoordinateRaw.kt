@@ -14,7 +14,7 @@
 package org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner
 
 data class GeoCoordinateRaw(
-    val longitude: Double,
-    val latitude: Double,
+    val longitude: Double?,
+    val latitude: Double?,
     val altitude: Double?
 )

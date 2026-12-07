@@ -21,7 +21,6 @@ package org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner
 
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Size
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.dto.IBaseAlternativePostalAddressDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
@@ -30,7 +29,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v6.model.GateConstraintsV6
 @Schema(description = PostalAddressDescription.headerAlternative)
 data class AlternativePostalAddressV6Dto(
 
-    val geographicCoordinates: GeoCoordinateDto? = null,
+    val geographicCoordinates: GeoCoordinateV6Dto? = null,
     @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)
     override val country: String? = null,
     @get:Size(max = GateConstraintsV6.TEXT_MAX_LENGTH)

@@ -1612,7 +1612,7 @@ components:
       properties:
         geographicCoordinates:
           oneOf:
-            - $ref: "#/components/schemas/GeoCoordinateDto"
+            - $ref: "#/components/schemas/GeoCoordinateV6Dto"
             - type: "null"
         country:
           type:
@@ -1671,7 +1671,7 @@ components:
       properties:
         geographicCoordinates:
           oneOf:
-            - $ref: "#/components/schemas/GeoCoordinateDto"
+            - $ref: "#/components/schemas/GeoCoordinateV7Dto"
             - type: "null"
         country:
           type:
@@ -2788,16 +2788,42 @@ components:
         - path
         - status
         - timestamp
-    GeoCoordinateDto:
+    GeoCoordinateV6Dto:
       type: object
       description: "The exact location of the physical postal address in latitude, longitude, and altitude."
       properties:
         longitude:
-          type: number
+          type:
+            - number
+            - "null"
           format: double
           description: Longitude coordinate
         latitude:
-          type: number
+          type:
+            - number
+            - "null"
+          format: double
+          description: Latitude coordinate
+        altitude:
+          type:
+            - number
+            - "null"
+          format: double
+          description: "Altitude, if applicable"
+    GeoCoordinateV7Dto:
+      type: object
+      description: "The exact location of the physical postal address in latitude, longitude, and altitude."
+      properties:
+        longitude:
+          type:
+            - number
+            - "null"
+          format: double
+          description: Longitude coordinate
+        latitude:
+          type:
+            - number
+            - "null"
           format: double
           description: Latitude coordinate
         altitude:
@@ -3559,7 +3585,7 @@ components:
       properties:
         geographicCoordinates:
           oneOf:
-            - $ref: "#/components/schemas/GeoCoordinateDto"
+            - $ref: "#/components/schemas/GeoCoordinateV6Dto"
             - type: "null"
         country:
           type:
@@ -3662,7 +3688,7 @@ components:
       properties:
         geographicCoordinates:
           oneOf:
-            - $ref: "#/components/schemas/GeoCoordinateDto"
+            - $ref: "#/components/schemas/GeoCoordinateV7Dto"
             - type: "null"
         country:
           type:
