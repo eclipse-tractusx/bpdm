@@ -15,6 +15,7 @@ Documentation here concerns developers who want to contribute to this repository
   * [Adapting Golden Record Process Steps](#adapting-golden-record-process-steps)
   * [GitHub Workflows](#github-workflows)
   * [Create API Documentation](#create-api-documentation)
+  * [JSON Reading Rules](#json-reading-rules)
   * [Deny Requests on Unsecured Endpoints By Default](#deny-requests-on-unsecured-endpoints-by-default)
   * [NOTICE](#notice)
 <!-- TOC -->
@@ -217,6 +218,15 @@ You can obtain the generated Open-API documents from the running apps at these s
 Copy the JSON document as-is.
 Copy the YAML document as a whole and then run `yamlfmt` from the repository root (see [YAML Formatting](#yaml-formatting)).
 This brings it into the repository's YAML format, so the diff only shows actual changes to the API.
+
+## JSON Reading Rules
+
+The rules by which the BPDM APIs read JSON are part of their contract, so `JsonContractAutoConfiguration` in `bpdm-common` sets BPDM defaults for every service instead of relying on library defaults.
+Operators can still override the deserialization features with `spring.jackson.deserialization.*` properties.
+`JsonContractAutoConfigurationTest` asserts each default.
+
+Before merging a major upgrade of Spring Boot, Jackson or the Jackson Kotlin module, review its migration notes for changed deserialization defaults and decide for each whether the APIs should follow it.
+A changed BPDM default is a breaking change and needs a changelog entry.
 
 ## Deny Requests on Unsecured Endpoints By Default
 
