@@ -20,10 +20,12 @@
 package org.eclipse.tractusx.bpdm.orchestrator.v6
 
 import org.eclipse.tractusx.bpdm.orchestrator.UnscheduledTestEnvironment
+import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.TestInfo
 
 @UnscheduledTestEnvironment
+@WireRecorded
 abstract  class UnscheduledOrchestratorTestBaseV6: OrchestratorTestBaseV6(){
 
     @BeforeEach
