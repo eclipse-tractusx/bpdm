@@ -104,6 +104,8 @@ sealed class WireSession {
         fun compareIncoming(recorded: WireStep.Incoming, actual: WireStep.Incoming) {
             val differences = differences(recorded, actual, recorded.exchange) { recordedValue, actualValue ->
                 regenerated[recordedValue] = actualValue
+                // Identifiers are case-insensitive, so a call may send them back in upper case.
+                if (WireVolatileShape.of(recordedValue) == WireVolatileShape.UUID) regenerated[recordedValue.uppercase()] = actualValue.uppercase()
             }.filter { it.path.startsWith(RESPONSE_PATH) }
             mismatches += differences.map { "${recorded.exchange.method} ${recorded.exchange.pathAndQuery} $it" }
         }
