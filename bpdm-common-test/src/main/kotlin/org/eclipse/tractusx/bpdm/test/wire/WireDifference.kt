@@ -37,7 +37,8 @@ data class WireDifference(
          * Lists the differences of [actual] from [expected]; two values of the same [WireVolatileShape] count as equal and are
          * reported to [onVolatile] instead.
          *
-         * With [allowAddedFields] an object in [actual] may carry fields that [expected] lacks.
+         * The entries of a list may come in any order. With [allowAddedFields] an object in [actual] may carry fields that
+         * [expected] lacks.
          */
         fun between(
             expected: JsonNode,
@@ -71,9 +72,7 @@ data class WireDifference(
                     if (expected.size() != actual.size())
                         listOf(WireDifference(path, "${expected.size()} entries -> ${actual.size()} entries"))
                     else
-                        (0 until expected.size()).flatMap {
-                            collect(expected.get(it), actual.get(it), "$path/$it", allowAddedFields, onVolatile)
-                        }
+                        collectArray(expected, actual, path, allowAddedFields, onVolatile)
 
                 expected == actual -> emptyList()
                 expected.isString && actual.isString && WireVolatileShape.same(expected.asString(), actual.asString()) -> {
@@ -82,6 +81,36 @@ data class WireDifference(
                 }
                 else -> listOf(WireDifference(path, "${abbreviated(expected)} -> ${abbreviated(actual)}"))
             }
+
+        // Matches the entries by position, or else in any order: some collections come back in no stable order, and their
+        // order is not part of the wire format.
+        private fun collectArray(
+            expected: JsonNode,
+            actual: JsonNode,
+            path: String,
+            allowAddedFields: Boolean,
+            onVolatile: (String, String) -> Unit
+        ): List<WireDifference> {
+            val volatilePairs = mutableListOf<Pair<String, String>>()
+            val positional = (0 until expected.size()).flatMap {
+                collect(expected.get(it), actual.get(it), "$path/$it", allowAddedFields) { e, a -> volatilePairs += e to a }
+            }
+            if (positional.isNotEmpty()) {
+                volatilePairs.clear()
+                val unmatched = (0 until actual.size()).toMutableList()
+                for (index in 0 until expected.size()) {
+                    val match = unmatched.firstOrNull { candidate ->
+                        val candidatePairs = mutableListOf<Pair<String, String>>()
+                        collect(expected.get(index), actual.get(candidate), "$path/$index", allowAddedFields) { e, a -> candidatePairs += e to a }
+                            .isEmpty()
+                            .also { matched -> if (matched) volatilePairs += candidatePairs }
+                    } ?: return positional
+                    unmatched.remove(match)
+                }
+            }
+            volatilePairs.forEach { (e, a) -> onVolatile(e, a) }
+            return emptyList()
+        }
 
         private fun abbreviated(node: JsonNode) =
             node.toString().let { if (it.length > MAX_VALUE_LENGTH) it.take(MAX_VALUE_LENGTH) + "…" else it }
