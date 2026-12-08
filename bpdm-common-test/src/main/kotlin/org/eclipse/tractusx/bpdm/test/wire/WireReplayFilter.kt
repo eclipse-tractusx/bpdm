@@ -92,7 +92,7 @@ class WireReplayFilter(
             responseBody = WireCassettes.parseBody(responseBody)
         )
 
-    // Keeps each parameter's values encoded as sent, so that a value differing from run to run is noise of that parameter alone.
+    // Keeps each parameter's values encoded as sent, so that each is compared on its own.
     private fun parseQuery(rawQuery: String?): Map<String, List<String>> =
         rawQuery.orEmpty().split("&").filter { it.isNotEmpty() }
             .map { it.substringBefore("=") to it.substringAfter("=", "") }

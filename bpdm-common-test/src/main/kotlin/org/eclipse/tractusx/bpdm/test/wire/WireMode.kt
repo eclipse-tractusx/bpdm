@@ -27,7 +27,6 @@ import java.nio.file.Path
 enum class WireMode(val propertyValue: String) {
     OFF("off"),
     RECORD("record"),
-    LEARN_NOISE("learn-noise"),
     REPLAY("replay");
 
     companion object {

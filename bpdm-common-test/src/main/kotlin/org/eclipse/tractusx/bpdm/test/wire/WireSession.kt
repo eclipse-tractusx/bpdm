@@ -42,11 +42,8 @@ sealed class WireSession {
 
     /**
      * Records a test that runs against the application: every step is kept, and the cassette is written once the test passed.
-     *
-     * When learning noise, the steps are compared with the existing cassette instead and every value that differs is marked
-     * as noise there.
      */
-    class Recording(private val file: Path, private val learnNoise: Boolean) : WireSession() {
+    class Recording(private val file: Path) : WireSession() {
 
         private val steps = mutableListOf<WireStep>()
 
@@ -64,38 +61,10 @@ sealed class WireSession {
         }
 
         /**
-         * Writes the cassette, unless [testFailed]; fails when learning noise finds a recording whose structure is not repeatable.
+         * Writes the cassette, unless [testFailed].
          */
         fun finish(testFailed: Boolean) {
-            if (testFailed) return
-            if (!learnNoise) return WireCassettes.write(file, steps)
-
-            val previous = WireCassettes.read(file)
-                ?: throw AssertionError("No wire recording at $file to learn noise from. Record first with -Dwire.mode=record.")
-            if (previous.map { it::class } != steps.map { it::class })
-                throw AssertionError("The steps recorded at $file differ between two recordings of the same code, so the test is not repeatable.")
-
-            val learned = previous.zip(steps).map { (recorded, repeated) -> withNoise(recorded, repeated) }
-            WireCassettes.write(file, learned)
-        }
-
-        private fun withNoise(recorded: WireStep, repeated: WireStep): WireStep {
-            val differences = WireDifference.between(
-                WireCassettes.toJson(recorded),
-                WireCassettes.toJson(repeated),
-                allowAddedFields = false,
-                ignored = WireCassettes.IGNORED_PATHS
-            )
-            val structural = differences.filter { it.structural }
-            if (structural.isNotEmpty())
-                throw AssertionError("The wire at $file differs in structure between two recordings of the same code:\n" + structural.joinToString("\n") { "  $it" })
-
-            val noise = differences.map { it.path }.toSet()
-            return when (recorded) {
-                is WireStep.Incoming -> recorded.copy(exchange = recorded.exchange.copy(noise = recorded.exchange.noise + noise))
-                is WireStep.Outgoing -> recorded.copy(exchange = recorded.exchange.copy(noise = recorded.exchange.noise + noise))
-                is WireStep.Trigger -> recorded
-            }
+            if (!testFailed) WireCassettes.write(file, steps)
         }
     }
 
@@ -133,9 +102,10 @@ sealed class WireSession {
          */
         @Synchronized
         fun compareIncoming(recorded: WireStep.Incoming, actual: WireStep.Incoming) {
-            val differences = differences(recorded, actual, recorded.exchange).filter { it.path.startsWith(RESPONSE_PATH) }
+            val differences = differences(recorded, actual, recorded.exchange) { recordedValue, actualValue ->
+                regenerated[recordedValue] = actualValue
+            }.filter { it.path.startsWith(RESPONSE_PATH) }
             mismatches += differences.map { "${recorded.exchange.method} ${recorded.exchange.pathAndQuery} $it" }
-            noteRegenerated(recorded, actual)
         }
 
         /**
@@ -156,16 +126,6 @@ sealed class WireSession {
                 },
                 requestBody = exchange.requestBody?.takeIf { exchange.requestContentType == null }?.let { replaceStrings(it) } ?: exchange.requestBody
             )
-        }
-
-        private fun noteRegenerated(recorded: WireStep.Incoming, actual: WireStep.Incoming) {
-            val recordedJson = WireCassettes.toJson(recorded)
-            val actualJson = WireCassettes.toJson(actual)
-            for (path in recorded.exchange.noise.filter { it.startsWith(RESPONSE_PATH) }) {
-                val recordedValue = recordedJson.at(path).takeIf { it.isString }?.asString() ?: continue
-                val actualValue = actualJson.at(path).takeIf { it.isString }?.asString() ?: continue
-                if (recordedValue != actualValue && recordedValue.length >= MIN_REGENERATED_LENGTH) regenerated[recordedValue] = actualValue
-            }
         }
 
         private fun replaceStrings(node: JsonNode): JsonNode = when {
@@ -216,20 +176,23 @@ sealed class WireSession {
             mismatches += differences.map { "call to ${recorded.channel} ${recorded.exchange.method} ${recorded.exchange.pathAndQuery} $it" }
         }
 
-        private fun differences(recorded: WireStep, actual: WireStep, exchange: WireHttpExchange) =
+        private fun differences(
+            recorded: WireStep,
+            actual: WireStep,
+            exchange: WireHttpExchange,
+            onVolatile: (String, String) -> Unit = { _, _ -> }
+        ) =
             WireDifference.between(
                 WireCassettes.toJson(recorded),
                 WireCassettes.toJson(actual),
                 allowAddedFields = exchange.allowsAddedFields,
-                ignored = exchange.noise + WireCassettes.IGNORED_PATHS
+                onVolatile = onVolatile
             )
 
         companion object {
             private const val REQUEST_PATH = "/request"
             private const val RESPONSE_PATH = "/response"
             private const val MAX_REPORTED = 50
-            // Shorter values, such as counts and codes, are too likely to recur by chance.
-            private const val MIN_REGENERATED_LENGTH = 8
         }
     }
 
@@ -244,8 +207,6 @@ sealed class WireSession {
  * Reads and writes the cassette files of the wire regression check.
  */
 object WireCassettes {
-
-    internal val IGNORED_PATHS = setOf("/noise")
 
     private val MAPPER: JsonMapper = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build()
 

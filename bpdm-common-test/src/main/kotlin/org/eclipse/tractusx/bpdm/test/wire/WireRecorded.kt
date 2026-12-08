@@ -48,10 +48,9 @@ annotation class WireNotRecorded(val reason: String)
 class WireRecordingExtension : BeforeEachCallback, AfterEachCallback {
 
     override fun beforeEach(context: ExtensionContext) {
-        val mode = WireMode.current()
-        if (mode != WireMode.RECORD && mode != WireMode.LEARN_NOISE) return
+        if (WireMode.current() != WireMode.RECORD) return
         if (context.requiredTestMethod.isAnnotationPresent(WireNotRecorded::class.java)) return
-        WireSession.current = WireSession.Recording(cassetteFile(context), learnNoise = mode == WireMode.LEARN_NOISE)
+        WireSession.current = WireSession.Recording(cassetteFile(context))
     }
 
     override fun afterEach(context: ExtensionContext) {

@@ -104,7 +104,7 @@ sealed interface WireStep {
 }
 
 /**
- * An HTTP request and its response as they went over the wire, with the paths whose values differ from run to run.
+ * An HTTP request and its response as they went over the wire.
  *
  * A request body that is not JSON is kept as the Base64 of its bytes, sent with [requestContentType].
  */
@@ -115,8 +115,7 @@ data class WireHttpExchange(
     val requestContentType: String?,
     val requestBody: JsonNode?,
     val status: Int,
-    val responseBody: JsonNode?,
-    val noise: Set<String> = emptySet()
+    val responseBody: JsonNode?
 ) {
 
     /**
@@ -147,7 +146,6 @@ data class WireHttpExchange(
                 put(STATUS, status)
                 set(BODY, responseBody)
             }
-            if (noise.isNotEmpty()) putArray(NOISE).apply { noise.sorted().forEach { add(it) } }
         }
 
     companion object {
@@ -159,7 +157,6 @@ data class WireHttpExchange(
         private const val CONTENT_TYPE = "contentType"
         private const val STATUS = "status"
         private const val BODY = "body"
-        private const val NOISE = "noise"
 
         private val EXTENSIBLE_VERSIONS = listOf("/v7/")
 
@@ -178,8 +175,7 @@ data class WireHttpExchange(
                 requestContentType = request.get(CONTENT_TYPE)?.asString(),
                 requestBody = request.get(BODY)?.takeUnless { it.isNull },
                 status = response.required(STATUS).asInt(),
-                responseBody = response.get(BODY)?.takeUnless { it.isNull },
-                noise = node.get(NOISE)?.let { noise -> (0 until noise.size()).map { noise.get(it).asString() }.toSet() } ?: emptySet()
+                responseBody = response.get(BODY)?.takeUnless { it.isNull }
             )
         }
     }

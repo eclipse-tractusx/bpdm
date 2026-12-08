@@ -20,7 +20,7 @@
 # Checks that a change keeps the API wire format: the tests of the base commit record every exchange, and the
 # recording is replayed against the changed code. A mismatch is a breaking change for API integrations.
 #
-# It costs two test suite runs on the base and is therefore no default pull request check: it runs once a night
+# It costs a test suite run on the base and is therefore no default pull request check: it runs once a night
 # on the changes of the last day, on a pull request carrying the label below, and by hand between any two refs.
 
 name: Perform Wire Regression Tests
@@ -101,11 +101,11 @@ jobs:
         run: |
           git checkout --quiet "$BASE"
           mvn -B -q clean install -DskipTests -pl "$MODULE" -am
-          mvn -B verify -pl "$MODULE" -Dwire.mode=record -Dwire.directory="$WIRE_DIRECTORY"
-          mvn -B verify -pl "$MODULE" -Dwire.mode=learn-noise -Dwire.directory="$WIRE_DIRECTORY"
+          # The OpenAPI document test exchanges nothing worth replaying
+          mvn -B verify -pl "$MODULE" -Dwire.mode=record -Dwire.directory="$WIRE_DIRECTORY" '-Dit.test=!OpenApiDocumentIT'
           count=$(find "$WIRE_DIRECTORY" -name '*.json' | wc -l)
           if [ "$count" -eq 0 ]; then
-            echo "::error::The tests of $BASE recorded no wire for $MODULE"
+            echo "::error::The tests of $BASE recorded no wire for $MODULE; a base before the wire regression check cannot be recorded"
             exit 1
           fi
           echo "Recorded $count cassettes"

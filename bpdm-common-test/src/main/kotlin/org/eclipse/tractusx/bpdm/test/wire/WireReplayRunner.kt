@@ -115,7 +115,7 @@ abstract class WireReplayRunner {
             }
             .block()!!
 
-        return step.copy(exchange = recorded.copy(status = status, responseBody = WireCassettes.parseBody(body), noise = emptySet()))
+        return step.copy(exchange = recorded.copy(status = status, responseBody = WireCassettes.parseBody(body)))
     }
 
     private fun triggers(): WireTriggers =
