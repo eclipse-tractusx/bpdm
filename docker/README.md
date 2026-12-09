@@ -22,7 +22,7 @@ Source:
 - Bpdm-Pool
 - Bpdm-Orchestrator
 - Bpdm-Cleaning-service-dummy
-- Bpdm-System-tester
+- Bpdm-System-tester (built for the system test workflows only, not published)
 
 ### How to use
 
@@ -59,4 +59,3 @@ The Dockerfiles specified in this directory, all contain different types of argu
 * [BPDM Gate](./gate/DOCKER_NOTICE.md)
 * [BPDM Orchestrator](./orchestrator/DOCKER_NOTICE.md)
 * [BPDM Cleaning Service Dummy](./cleaning-service-dummy/DOCKER_NOTICE.md)
-* [BPDM System Tester](./system-tester/DOCKER_NOTICE.md)
