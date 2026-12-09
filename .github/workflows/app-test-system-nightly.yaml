@@ -17,14 +17,11 @@
 # SPDX-License-Identifier: Apache-2.0
 ################################################################################
 
-# Runs the chart tests once a night with the entire system-tester suite instead of the smoke subset a pull
-# request gets. The release holds one Gate either way, so the scenarios that take further sharing members
-# skip themselves here as they do on a pull request; they are run by hand against a real deployment.
-#
-# It is a deployment check on a throwaway cluster, not the release validation: that one is the manual run
-# against the INT deployment, described in docs/maintainer/e2e-testing.md.
+# Runs the system tests once a night with the entire suite instead of the smoke subset a pull request
+# gets. The release holds one Gate either way, so the scenarios that take further sharing members skip
+# themselves here as they do on a pull request; they are run by hand against a real deployment.
 
-name: Perform Nightly Chart Tests
+name: Perform Nightly System Tests
 
 on:
   schedule:
@@ -34,6 +31,6 @@ on:
 
 jobs:
   full-suite:
-    uses: ./.github/workflows/app-test-charts.yaml
+    uses: ./.github/workflows/app-test-system.yaml
     with:
       test_scope: full

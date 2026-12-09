@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
+## [7.3.0] - tbd
+
+### Breaking
+
+- The `helm test` hook no longer runs the bpdm-system-tester. It now checks that the release deployed correctly: every BPDM application answers its readiness probe through its Service, and the Gate rejects anonymous requests but accepts a token the bundled Keycloak issued to `BPDM_GATE_INPUT_MANAGER`. `tests.image` now names a curl image, `tests.filterTags` and the tester Keycloak config Secret are removed, and the client-url-config Secret no longer carries Gate base-urls.
+
+### Added
+
+### Changed
+
 ## [7.2.0] - 2026-11-26
 
 ### Breaking

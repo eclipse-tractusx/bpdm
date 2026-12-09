@@ -146,24 +146,19 @@ keycloak:
   mariadb:
     enabled: false
 
-# Helm `test` hook that runs the bpdm-system-tester image as an end-to-end smoke test against the
-# deployed release (templates/tests/test-connection.yaml). The tester is wired through the same
-# umbrella-generated config Secrets as the applications: base-urls come from the client-url-config
-# Secret and credentials from the tester-keycloak-config Secret (which authenticates as BPDM_ADMIN
-# against Gate, Pool and Orchestrator). It therefore requires the bundled keycloak to be enabled.
+# Helm `test` hook that checks the release deployed correctly (templates/tests/test-connection.yaml):
+# every bundled BPDM application answers its readiness probe through its Service, and the Gate rejects
+# an anonymous request but accepts a token the bundled Keycloak issued to BPDM_GATE_INPUT_MANAGER. It
+# therefore requires the bundled keycloak to be enabled.
 tests:
   # Toggles whether the `helm test` hook pod is rendered for this release.
   enabled: false
-  # Cucumber tag expression passed to the system-tester (e.g. "@Smoke") to narrow the run.
-  # Empty runs the full suite.
-  filterTags: ""
-  # The bpdm-system-tester container image run by the test pod.
+  # The curl container image run by the test pod.
   image:
     registry: docker.io
-    repository: tractusx/bpdm-system-tester
+    repository: curlimages/curl
     pullPolicy: IfNotPresent
-    # Overrides the image tag whose default is the chart appVersion.
-    tag: ""
+    tag: "8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93"
   # Matches the hardened securityContext used by the bundled BPDM applications.
   securityContext:
     seccompProfile:
