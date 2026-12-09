@@ -188,13 +188,18 @@ By convention the workflows can be found under in the [standard Github workflows
 On each pull request the workflows perform checks to test the application behaviour and conventions.
 This includes but is not limited to version checks, Maven tests, Chart deployment tests and static code scanning.
 
-On merging with the main branch the BPDM apps and Charts are deployed based on the current version:
+Every push to `main` or a release branch publishes the BPDM containers to Docker Hub, whatever the version; any other branch publishes when `Deploy - All Docker Images` is run on it by hand:
 
-1. Release and release candidate version: Deploy the BPDM containers to Dockerhub and release Helm Chart
-2. Snapshot version: Deploy the BPDM containers on Dockerhub as latest SNAPSHOTs
+| Image tag                 | Example                       | Meaning                                                                                 |
+|---------------------------|-------------------------------|-----------------------------------------------------------------------------------------|
+| Branch name               | `main`, `release-7.4.x`       | The newest build of the branch; `/` is replaced by `-`                                  |
+| Commit                    | `sha-a1b2c3d`                 | The build of exactly that commit on `main` or a release branch; never moves             |
+| Snapshot version          | `7.7.0-SNAPSHOT`              | Only for snapshot versions on `main` and release branches; the chart's `appVersion` defaults to it |
 
-For the release of the Helm Charts we use the [helm/chart-releaser-action](https://github.com/helm/chart-releaser-action).
-Therefore, a Helm Chart repository is stored on the `gh-pages` branch of the repository indexing the released Charts.
+Releases are published only by pushing a tag, see the [release process](../maintainer/release-process.md#what-gets-released):
+
+- `v<version>` retags the commit's `sha-…` images with the version. A release also moves its `<major>.<minor>` tag, `<major>` if it is the newest of its major version, and `latest` if it is the newest release overall.
+- `bpdm-<chart version>` releases the umbrella Helm Chart with [chart-releaser](https://github.com/helm/chart-releaser) to the Helm Chart repository on the `gh-pages` branch.
 
 ## Create API Documentation
 
