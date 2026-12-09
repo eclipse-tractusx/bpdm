@@ -14,6 +14,8 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- The bundled Keycloak now imports a minimal `BPDM` realm: the BPDM clients, their roles and service accounts, and the `bpn` claim. Keycloak supplies its own defaults for everything else. Tokens no longer carry the `client_id`, `clientHost` and `clientAddress` claims, the `uma_protection` role or the default realm and `account` roles. `BPDM_ORCHESTRATOR` tokens now carry the `bpn` claim like those of the other clients. An existing realm is not re-imported, so upgraded installations keep their current realm.
+
 ## [7.2.0] - 2026-11-26
 
 ### Breaking
