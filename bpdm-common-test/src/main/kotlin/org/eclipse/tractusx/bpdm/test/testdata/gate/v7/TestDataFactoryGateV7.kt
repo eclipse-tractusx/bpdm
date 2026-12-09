@@ -24,6 +24,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.Busines
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.AdditionalSiteOutputV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.changelog.ChangelogGateV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input.RelationPutV7Entry
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input.RelationV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.LogisticAddressVerboseV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity.LegalEntityWithLegalAddressVerboseV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.site.SiteWithMainAddressVerboseV7Dto
@@ -124,6 +125,7 @@ class TestDataFactoryGateV7(
 
     inner class RelationFactory {
         val input = InputFactory()
+        val shared = SharedFactory()
         val output = OutputFactory()
 
         inner class InputFactory {
@@ -139,6 +141,11 @@ class TestDataFactoryGateV7(
                 fun fromRequest(entry: RelationPutV7Entry) =
                     relationInputRequestFactory.toExpectedResponse(entry)
             }
+        }
+
+        inner class SharedFactory {
+            fun fromInput(input: RelationV7Dto, sourceBpn: String, targetBpn: String) =
+                relationInputRequestFactory.toSharedRelation(input, sourceBpn, targetBpn)
         }
 
         inner class OutputFactory {

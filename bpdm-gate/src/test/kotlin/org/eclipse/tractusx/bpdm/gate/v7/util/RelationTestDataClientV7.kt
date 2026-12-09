@@ -65,6 +65,12 @@ class RelationTestDataClientV7(
         return createdTask
     }
 
+    fun sharedRelationOf(externalId: String, seed: String = externalId): BusinessPartnerRelationsV7Dto {
+        orchestratorMockDataFactory.resetRecordedRequests()
+        setRelationStateToPending(externalId, seed)
+        return orchestratorMockDataFactory.getCreatedTaskRelations().single()
+    }
+
     fun setRelationStateToSuccess(externalId: String, seed: String = externalId): TaskClientRelationsStateV7Dto {
         val refinedTask = orchestratorMockDataFactory.mockRefineRelation(seed)
         relationTaskCreationService.createTasksForReadyRelations()

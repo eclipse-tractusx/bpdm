@@ -38,6 +38,7 @@ import org.eclipse.tractusx.bpdm.pool.v7.util.PoolTestClientProviderV7
 import org.eclipse.tractusx.bpdm.test.containers.KeyCloakInitializer
 import org.eclipse.tractusx.bpdm.test.util.AuthAssertionHelper
 import org.eclipse.tractusx.bpdm.test.util.AuthExpectationType
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
@@ -292,6 +293,7 @@ class PoolAuthV7IT: UnscheduledPoolTestBaseV7() {
         }
     }
 
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun getIdentifierTypes(){
         assertAuth(
@@ -333,6 +335,7 @@ class PoolAuthV7IT: UnscheduledPoolTestBaseV7() {
         }
     }
 
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun getLegalForms(){
         assertAuth(

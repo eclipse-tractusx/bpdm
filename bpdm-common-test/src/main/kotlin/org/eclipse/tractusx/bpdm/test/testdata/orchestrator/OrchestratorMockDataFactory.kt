@@ -38,6 +38,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.Sharing
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.StepStateV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskClientRelationsStateV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskClientStateV7Dto
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskCreateRelationsV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskCreateV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskCreateV7Response
@@ -205,6 +206,16 @@ class OrchestratorMockDataFactory(
         return loggedRequests
             .map { jsonMapper.readValue(it.body, TaskCreateV7Request::class.java) }
             .flatMap { createRequest -> createRequest.requests.map { it.businessPartner } }
+    }
+
+    fun getCreatedTaskRelations(): List<BusinessPartnerRelationsV7Dto>{
+        WireMock.configureFor("localhost", orchestratorMockServer.port())
+
+        val loggedRequests = WireMock.findAll(WireMock.postRequestedFor(WireMock.urlPathEqualTo(BASE_PATH_V7_RELATIONS)))
+
+        return loggedRequests
+            .map { jsonMapper.readValue(it.body, TaskCreateRelationsV7Request::class.java) }
+            .flatMap { createRequest -> createRequest.requests.map { it.businessPartnerRelations } }
     }
 
     fun mockSharingMemberRecordUpdates(){

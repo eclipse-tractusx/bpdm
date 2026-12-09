@@ -26,7 +26,7 @@ import org.eclipse.tractusx.bpdm.pool.model.raw.address.AlternativePostalAddress
 import org.eclipse.tractusx.bpdm.pool.model.raw.address.GeoCoordinateRaw
 import org.eclipse.tractusx.bpdm.pool.model.raw.address.LogisticAddressRaw
 import org.eclipse.tractusx.bpdm.pool.model.raw.address.PhysicalPostalAddressRaw
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.GeoCoordinateV6Dto
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.AddressIdentifierV6Dto
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.AddressStateV6Dto
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.AlternativePostalAddressV6Dto
@@ -391,7 +391,7 @@ class ApiV6InboundMapper {
     private fun toIdentifierRequest(identifier: AddressIdentifierV6Dto): AddressIdentifierRaw =
         AddressIdentifierRaw(value = identifier.value, type = identifier.type)
 
-    private fun toGeoRequest(geo: GeoCoordinateDto): GeoCoordinateRaw =
+    private fun toGeoRequest(geo: GeoCoordinateV6Dto): GeoCoordinateRaw =
         GeoCoordinateRaw(longitude = geo.longitude, latitude = geo.latitude, altitude = geo.altitude)
 
     private fun toStreet(street: StreetV6Dto): StreetRaw =

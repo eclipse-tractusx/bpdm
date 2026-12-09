@@ -20,10 +20,12 @@
 package org.eclipse.tractusx.bpdm.pool.v6
 
 import org.eclipse.tractusx.bpdm.pool.UnscheduledTestEnvironment
+import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.TestInfo
 
 @UnscheduledTestEnvironment
+@WireRecorded
 abstract class UnscheduledPoolTestBaseV6: PoolTestBaseV6() {
 
     @BeforeEach

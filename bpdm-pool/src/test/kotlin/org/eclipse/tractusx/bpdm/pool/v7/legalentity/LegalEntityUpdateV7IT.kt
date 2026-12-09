@@ -29,6 +29,7 @@ import org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity.LegalEntityPartne
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.site.SiteHeaderScriptVariantV7Dto
 import org.eclipse.tractusx.bpdm.pool.v7.UnscheduledPoolTestBaseV7
 import org.eclipse.tractusx.bpdm.test.testdata.pool.v7.*
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 
 class LegalEntityUpdateV7IT: UnscheduledPoolTestBaseV7() {
@@ -504,6 +505,7 @@ class LegalEntityUpdateV7IT: UnscheduledPoolTestBaseV7() {
      * WHEN operator tries to update it with a script variant whose legal name is blank
      * THEN operator sees ScriptVariantLegalNameMissing error entry in response
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `update legal entity with script variant with blank legal name`(){
         //GIVEN
@@ -527,6 +529,7 @@ class LegalEntityUpdateV7IT: UnscheduledPoolTestBaseV7() {
      * WHEN operator tries to update it with a script variant whose legal address city is blank
      * THEN operator sees LegalAddressScriptVariantCityMissing error entry in response
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `update legal entity with script variant with blank legal address city`(){
         //GIVEN
@@ -550,6 +553,7 @@ class LegalEntityUpdateV7IT: UnscheduledPoolTestBaseV7() {
      * WHEN operator tries to update it with two script variants of the same script code
      * THEN operator sees the duplicate reported for both the legal entity and its legal address
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `update legal entity with duplicate script codes`(){
         //GIVEN
@@ -576,6 +580,7 @@ class LegalEntityUpdateV7IT: UnscheduledPoolTestBaseV7() {
      * WHEN operator updates the legal entity into another script
      * THEN their shared legal address carries both scripts, because the site is still named in the old one
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `update legal entity into a script its site does not state`(){
         //GIVEN
@@ -603,6 +608,7 @@ class LegalEntityUpdateV7IT: UnscheduledPoolTestBaseV7() {
      * WHEN operator updates it to be named in no script
      * THEN its legal address drops that script variant, because no business partner is named in it any more
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `update legal entity out of its only script`(){
         //GIVEN

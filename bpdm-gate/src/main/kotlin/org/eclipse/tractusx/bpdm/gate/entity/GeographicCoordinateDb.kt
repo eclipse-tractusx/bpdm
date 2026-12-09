@@ -44,9 +44,9 @@ import jakarta.persistence.Embeddable
 @Embeddable
 data class GeographicCoordinateDb(
     @Column(name = "latitude")
-    val latitude: Double,
+    val latitude: Double?,
     @Column(name = "longitude")
-    val longitude: Double,
+    val longitude: Double?,
     @Column(name = "altitude")
     val altitude: Double?,
 )

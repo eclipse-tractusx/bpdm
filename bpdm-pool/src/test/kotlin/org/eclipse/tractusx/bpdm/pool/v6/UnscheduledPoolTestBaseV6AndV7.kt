@@ -23,6 +23,7 @@ import org.eclipse.tractusx.bpdm.pool.UnscheduledTestEnvironment
 import org.eclipse.tractusx.bpdm.pool.api.v7.client.PoolV7Client
 import org.eclipse.tractusx.bpdm.pool.v7.util.AssertRepositoryV7
 import org.eclipse.tractusx.bpdm.pool.v7.util.TestDataClientV7
+import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.TestInfo
 import org.springframework.beans.factory.annotation.Autowired
@@ -32,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired
  * needs the v7 API - script variants, for instance, which v6 neither accepts nor returns.
  */
 @UnscheduledTestEnvironment
+@WireRecorded
 abstract class UnscheduledPoolTestBaseV6AndV7: PoolTestBaseV6() {
     @Autowired
     lateinit var testDataClientV7: TestDataClientV7

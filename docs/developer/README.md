@@ -15,6 +15,7 @@ Documentation here concerns developers who want to contribute to this repository
   * [Adapting Golden Record Process Steps](#adapting-golden-record-process-steps)
   * [GitHub Workflows](#github-workflows)
   * [Create API Documentation](#create-api-documentation)
+  * [JSON Reading Rules](#json-reading-rules)
   * [Deny Requests on Unsecured Endpoints By Default](#deny-requests-on-unsecured-endpoints-by-default)
   * [NOTICE](#notice)
 <!-- TOC -->
@@ -198,7 +199,15 @@ Therefore, a Helm Chart repository is stored on the `gh-pages` branch of the rep
 ## Create API Documentation
 
 We use Springdoc and Swagger-UI in order to automatically generate Open-API documents for our BPDM apis.
-If you need to update the api documents in the repository, you can start the applications, go to the Swagger-UI page and fetch the underlying Open-API documents.
+
+The documents in `docs/api` must match what the applications serve.
+`OpenApiDocumentIT` in Pool, Gate and Orchestrator fails as soon as they differ.
+It writes the served documents to `target/openapi` of the module and prints the commands that replace the checked-in copies.
+Run `yamlfmt` from the repository root afterwards.
+The version in the documents is the project version, so a version bump also requires regenerating them.
+
+Alternatively, you can start the applications, go to the Swagger-UI page and fetch the underlying Open-API documents.
+Start them with authentication enabled, not with the `no-auth` profile, since that profile removes the security declarations from the documents.
 You need to update the documents both in JSON and YAML format.
 Luckily, Swagger-UI supports the creation of both formats quite easily.
 You can obtain the generated Open-API documents from the running apps at these subpaths:
@@ -209,6 +218,15 @@ You can obtain the generated Open-API documents from the running apps at these s
 Copy the JSON document as-is.
 Copy the YAML document as a whole and then run `yamlfmt` from the repository root (see [YAML Formatting](#yaml-formatting)).
 This brings it into the repository's YAML format, so the diff only shows actual changes to the API.
+
+## JSON Reading Rules
+
+The rules by which the BPDM APIs read JSON are part of their contract, so `JsonContractAutoConfiguration` in `bpdm-common` sets BPDM defaults for every service instead of relying on library defaults.
+Operators can still override the deserialization features with `spring.jackson.deserialization.*` properties.
+`JsonContractAutoConfigurationTest` asserts each default.
+
+Before merging a major upgrade of Spring Boot, Jackson or the Jackson Kotlin module, review its migration notes for changed deserialization defaults and decide for each whether the APIs should follow it.
+A changed BPDM default is a breaking change and needs a changelog entry.
 
 ## Deny Requests on Unsecured Endpoints By Default
 
