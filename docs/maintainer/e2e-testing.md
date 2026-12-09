@@ -398,12 +398,12 @@ For GitHub Actions, [`mikepenz/xray-action`](https://github.com/mikepenz/xray-ac
 
 ## Relation to the CI Runs
 
-The chart ships the system tester as a Helm test hook, and CI runs it against a freshly deployed chart on a throwaway cluster in two scopes:
+*Perform System Tests* deploys the chart on a throwaway cluster and runs the system tester against it as a Job ([`.github/system-test/system-tester-job.yaml`](../../.github/system-test/system-tester-job.yaml)), in two scopes:
 
 | Run | Scope |
 |---|---|
 | Pull request, and push to `main` or `release/**` | the `@Smoke` subset |
-| Nightly (*Perform Nightly Chart Tests*, 02:20 UTC) | the entire suite |
+| Nightly (*Perform Nightly System Tests*, 02:20 UTC) | the entire suite |
 
 A release deploys one Gate, so neither run holds a second or third sharing member: the `@TwoSharingMembers` and `@ThreeSharingMembers` scenarios skip themselves in CI and are covered by the release run alone.
 

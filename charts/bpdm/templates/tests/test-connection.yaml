@@ -18,13 +18,17 @@ SPDX-License-Identifier: Apache-2.0
 */}}
 
 {{- if .Values.tests.enabled }}
-# Helm `test` hook running the bpdm-system-tester image as an end-to-end smoke test against the
-# deployed release. It is wired exactly like the BPDM applications: the umbrella-generated config
-# Secrets are projected into /etc/conf and imported as low-precedence Spring config, so the tester
-# inherits the in-cluster service URLs and credentials without any static, release-specific values.
-#   * client-url-config supplies the Gate/Pool/Orchestrator base-urls, and
-#   * tester-keycloak-config supplies the issuer-uris and the BPDM_ADMIN client credentials that
-#     grant the tester admin authority across Gate, Pool and Orchestrator.
+{{- if not .Values.keycloak.enabled }}
+{{- fail "tests.enabled requires keycloak.enabled: the test fetches its Gate token from the bundled Keycloak" }}
+{{- end }}
+{{- $gate := index .Values "bpdm-gate" | default dict }}
+{{- $pool := index .Values "bpdm-pool" | default dict }}
+{{- $orchestrator := index .Values "bpdm-orchestrator" | default dict }}
+{{- $dummy := index .Values "bpdm-cleaning-service-dummy" | default dict }}
+# Helm `test` hook checking that the release deployed correctly. The applications already refuse to
+# start without the services they depend on, so this checks what they do not: that each one answers
+# through its Service, and that the Gate validates tokens against the bundled Keycloak - the Gate only
+# fetches the signing keys on the first authenticated request, so a wrong issuer stays silent until then.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -38,41 +42,77 @@ spec:
   automountServiceAccountToken: false
   restartPolicy: Never
   containers:
-    - name: bpdm-system-tester
-      image: "{{ .Values.tests.image.registry }}/{{ .Values.tests.image.repository }}:{{ .Values.tests.image.tag | default .Chart.AppVersion }}"
+    - name: deployment-test
+      image: "{{ .Values.tests.image.registry }}/{{ .Values.tests.image.repository }}:{{ .Values.tests.image.tag }}"
       imagePullPolicy: {{ .Values.tests.image.pullPolicy }}
       securityContext:
         {{- toYaml .Values.tests.securityContext | nindent 8 }}
       env:
-        - name: SPRING_CONFIG_IMPORT
-          value: "/etc/conf/application-0.yml,/etc/conf/application-1.yml"
-        {{- if .Values.tests.filterTags }}
-        # Cucumber resolves CUCUMBER_FILTER_TAGS to cucumber.filter.tags, narrowing the run to
-        # the matching scenarios. Unset (empty filterTags) runs the full suite.
-        - name: CUCUMBER_FILTER_TAGS
-          value: {{ .Values.tests.filterTags | quote }}
+        {{- if $pool.enabled }}
+        - name: POOL_URL
+          value: {{ include "bpdm.poolUrl" . | quote }}
         {{- end }}
-      volumeMounts:
-        - mountPath: /etc/conf
-          name: config
-          readOnly: true
-        - mountPath: /tmp
-          name: cache
-  volumes:
-    - name: config
-      projected:
-        sources:
-          - secret:
-              name: {{ include "bpdm.clientUrlConfig.name" . }}
-              items:
-                - key: application.yml
-                  path: application-0.yml
-          - secret:
-              name: {{ include "bpdm.testerKeycloakConfig.name" . }}
-              items:
-                - key: application.yml
-                  path: application-1.yml
-    - name: cache
-      emptyDir:
-        sizeLimit: 200Mi
+        {{- if $orchestrator.enabled }}
+        - name: ORCHESTRATOR_URL
+          value: {{ include "bpdm.orchestratorUrl" . | quote }}
+        {{- end }}
+        {{- if $dummy.enabled }}
+        - name: CLEANING_SERVICE_DUMMY_URL
+          value: {{ include "bpdm.cleaningServiceDummyUrl" . | quote }}
+        {{- end }}
+        {{- if $gate.enabled }}
+        - name: GATE_URL
+          value: {{ include "bpdm.gateUrl" . | quote }}
+        - name: TOKEN_URL
+          value: {{ printf "%s/realms/BPDM/protocol/openid-connect/token" (include "bpdm.keycloakUrl" .) | quote }}
+        - name: CLIENT_ID
+          value: BPDM_GATE_INPUT_MANAGER
+        - name: CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "bpdm.realmConfig.name" . }}
+              key: gate-input-manager-client-secret
+        {{- end }}
+      command:
+        - /bin/sh
+        - -c
+        - |
+          set -eu
+
+          fail() { echo "FAILED: $*" >&2; exit 1; }
+
+          # Prints the HTTP status of a GET, or 000 when the service is not reachable at all.
+          http_status() { curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$@" || true; }
+
+          check_ready() {
+            [ -n "$2" ] || return 0
+            code=$(http_status "$2/actuator/health/readiness")
+            [ "$code" = "200" ] || fail "$1 is not ready at $2 (HTTP $code)"
+            echo "OK: $1 is ready at $2"
+          }
+
+          check_ready "Pool" "${POOL_URL:-}"
+          check_ready "Orchestrator" "${ORCHESTRATOR_URL:-}"
+          check_ready "Cleaning Service Dummy" "${CLEANING_SERVICE_DUMMY_URL:-}"
+          check_ready "Gate" "${GATE_URL:-}"
+
+          [ -n "${GATE_URL:-}" ] || exit 0
+          gate_endpoint="$GATE_URL/v7/business-partners/sharing-state?page=0&size=1"
+
+          code=$(http_status "$gate_endpoint")
+          [ "$code" = "401" ] || fail "Gate answered an anonymous request with HTTP $code instead of 401"
+          echo "OK: Gate rejects anonymous requests"
+
+          token_response=$(curl -s --max-time 30 \
+            -d grant_type=client_credentials \
+            --data-urlencode "client_id=$CLIENT_ID" \
+            --data-urlencode "client_secret=$CLIENT_SECRET" \
+            "$TOKEN_URL") || fail "Keycloak is not reachable at $TOKEN_URL"
+          token=$(echo "$token_response" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+          [ -n "$token" ] || fail "Keycloak issued no token to $CLIENT_ID: $token_response"
+          echo "OK: Keycloak issued a token to $CLIENT_ID"
+
+          code=$(http_status -H "Authorization: Bearer $token" "$gate_endpoint")
+          [ "$code" = "200" ] || fail "Gate answered a request authenticated by $TOKEN_URL with HTTP $code instead of 200"
+          echo "OK: Gate accepts tokens of the configured OAuth2 server"
 {{- end }}

@@ -82,11 +82,10 @@ end, showcasing how a golden record process is realized for a single sharing mem
 | postgres.enabled | bool | `true` |  |
 | postgres.nameOverride | string | `"bpdm-postgres"` |  |
 | tests.enabled | bool | `false` |  |
-| tests.filterTags | string | `""` |  |
 | tests.image.pullPolicy | string | `"IfNotPresent"` |  |
 | tests.image.registry | string | `"docker.io"` |  |
-| tests.image.repository | string | `"tractusx/bpdm-system-tester"` |  |
-| tests.image.tag | string | `""` |  |
+| tests.image.repository | string | `"curlimages/curl"` |  |
+| tests.image.tag | string | `"8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93"` |  |
 | tests.securityContext.allowPrivilegeEscalation | bool | `false` |  |
 | tests.securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | tests.securityContext.readOnlyRootFilesystem | bool | `true` |  |

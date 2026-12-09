@@ -1,0 +1,175 @@
+################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+################################################################################
+
+# Deploys the bpdm chart on a throwaway cluster and runs the system tester against it as a Job
+# (.github/system-test/system-tester-job.yaml). It is a deployment check, not the release
+# validation: that one is the manual run against the INT deployment, described in
+# docs/maintainer/e2e-testing.md.
+
+name: Perform System Tests
+on:
+  workflow_call:
+    inputs:
+      node_image:
+        description: 'kindest/node image for k8s kind cluster'
+        default: 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
+        required: false
+        type: string
+      test_scope:
+        description: 'system-tester scope: "smoke" (fast round-trip only) or "full" (entire suite)'
+        default: 'smoke'
+        required: false
+        type: string
+  workflow_dispatch:
+    inputs:
+      node_image:
+        description: 'kindest/node image for k8s kind cluster'
+        default: 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
+        required: false
+        type: string
+      test_scope:
+        description: 'system-tester scope: "smoke" (fast round-trip only) or "full" (entire suite)'
+        default: 'smoke'
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - 'pom.xml'
+      - 'bpdm-**'
+      - 'charts/**'
+      - '.github/workflows/app-test-system.yaml'
+      - '.github/system-test/**'
+      - 'docker/**'
+  push:
+    branches:
+      - main
+      - release/**
+jobs:
+  build-apps:
+    uses: ./.github/workflows/docker-build-and-cache-all.yaml
+
+  execute-tests:
+    needs: build-apps
+    runs-on: ubuntu-latest
+    env:
+      RELEASE: bpdm-test
+      IMAGE: kind-registry:5000/bpdm-system-tester:test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7.0.1
+
+      - name: Kubernetes KinD Cluster
+        uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa  #v1.15.1
+        with:
+          version: v0.33.0
+          registry: true
+          node_image: ${{ inputs.node_image || 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5' }}
+
+      - name: Set up Helm
+        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310  #v5.0.1
+
+      - name: Download Pool Image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        with:
+          name: bpdm-pool-docker
+          path: /tmp
+
+      - name: Download Gate Image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        with:
+          name: bpdm-gate-docker
+          path: /tmp
+
+      - name: Download Orchestrator Image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        with:
+          name: bpdm-orchestrator-docker
+          path: /tmp
+
+      - name: Download System Tester Image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        with:
+          name: bpdm-system-tester-docker
+          path: /tmp
+
+      - name: Push Images to Kind
+        run: |
+          for app in pool gate orchestrator system-tester; do
+            docker load --input "/tmp/bpdm-$app.tar"
+            docker image tag "bpdm-$app:test" "localhost:5000/bpdm-$app:test"
+            docker push "localhost:5000/bpdm-$app:test"
+          done
+
+      - name: Install Chart
+        run: |
+          # The tester reserves and resolves the golden record tasks itself, so the release runs
+          # without the Cleaning Service Dummy, which would take the tasks first.
+          cat <<EOF > /tmp/system-test-values.yaml
+          bpdm-pool:
+            image:
+              registry: kind-registry:5000
+              repository: bpdm-pool
+              tag: test
+          bpdm-gate:
+            image:
+              registry: kind-registry:5000
+              repository: bpdm-gate
+              tag: test
+          bpdm-orchestrator:
+            image:
+              registry: kind-registry:5000
+              repository: bpdm-orchestrator
+              tag: test
+          bpdm-cleaning-service-dummy:
+            enabled: false
+          EOF
+          helm dependency update charts/bpdm
+          helm install "$RELEASE" charts/bpdm -f /tmp/system-test-values.yaml --wait --timeout 900s
+
+      - name: Run System Tester
+        env:
+          TEST_SCOPE: ${{ inputs.test_scope }}
+        run: |
+          # "full" runs the entire suite; anything else (incl. PR/push, which pass no input) narrows to
+          # the fast round-trip smoke scenarios tagged @Smoke.
+          if [ "$TEST_SCOPE" = "full" ]; then TIMEOUT=3600; else TIMEOUT=900; fi
+          envsubst '$RELEASE $IMAGE' < .github/system-test/system-tester-job.yaml > /tmp/system-tester-job.yaml
+          if [ "$TEST_SCOPE" != "full" ]; then
+            yq -i '(select(.kind == "Job").spec.template.spec.containers[0].env) += [{"name": "CUCUMBER_FILTER_TAGS", "value": "@Smoke"}]' /tmp/system-tester-job.yaml
+          fi
+          echo "system-tester scope: ${TEST_SCOPE:-smoke}, timeout ${TIMEOUT}s"
+          kubectl apply -f /tmp/system-tester-job.yaml
+
+          deadline=$((SECONDS + TIMEOUT))
+          until [ -n "$(kubectl get job bpdm-system-tester -o jsonpath='{.status.succeeded}{.status.failed}')" ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "System tester did not finish within ${TIMEOUT}s"
+              break
+            fi
+            sleep 15
+          done
+
+          kubectl logs job/bpdm-system-tester --tail=-1 || true
+          [ "$(kubectl get job bpdm-system-tester -o jsonpath='{.status.succeeded}')" = "1" ]
+
+      - name: Show Cluster State
+        if: failure()
+        run: |-
+          kubectl get pods -o wide
+          kubectl describe job bpdm-system-tester || true
