@@ -15,6 +15,10 @@ For changes to the BPDM Helm charts please consult the [changelog](charts/bpdm/C
 - BPDM Orchestrator: The OpenAPI document of the V6 and V7 APIs now declares the limits behind their existing behaviour: at most 255 characters per text field, at most `bpdm.api.upsert-limit` entries per task creation or task result request, a task reservation amount between 1 and `bpdm.api.upsert-limit`, the UUID format of task and record identifiers, and the fields every request or response carries as required. The APIs themselves behave as before. [#1969](https://github.com/eclipse-tractusx/bpdm/issues/1969)
 - BPDM Gate: The V7 relation output now carries a `createdAt` field reporting when the relation output was created, as CX-0074 defines for business partner relations. [#1691](https://github.com/eclipse-tractusx/bpdm/issues/1691)
 
+### Changed
+
+- BPDM System Tester: The `tractusx/bpdm-system-tester` Docker image is no longer published. The system tester is repository-internal test code: CI builds its image itself, and a run against a deployment uses the JAR built from source.
+
 ### Fixed
 
 - BPDM Pool: The OpenAPI document of the V6 and V7 APIs now lists `longitude` and `latitude` of a geographic coordinate as required, as the APIs have enforced since 7.3.0. [#1966](https://github.com/eclipse-tractusx/bpdm/issues/1966)
