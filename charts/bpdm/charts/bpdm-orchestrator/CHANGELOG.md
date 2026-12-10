@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
+## [5.3.0] - tbd
+
+### Added
+
+- Dedicated values for the typical deployment settings: `database`, `auth` and `contextPath`. They override `externalApplicationConfig` and are overridden by `applicationConfig` and `applicationSecrets`. Credentials are read from existing Secrets.
+- Probe paths are prefixed with `contextPath`, so they stay relative to it.
+- `auth.enabled: false` activates the `no-auth` profile.
+
 ## [5.2.0] - unreleased
 
 ### Changed

@@ -25,6 +25,10 @@ metadata:
   labels:
     {{- include "bpdm.labels" . | nindent 4 }}
 data:
+  chart.yml: |-
+{{- with include "bpdm-common.chartConfig" . }}
+{{- . | nindent 4 }}
+{{- end }}
   deployment.yml: |-
 {{- if .Values.applicationConfig }}
 {{- .Values.applicationConfig | toYaml | nindent 4 }}
