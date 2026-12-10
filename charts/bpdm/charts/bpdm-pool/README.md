@@ -31,28 +31,28 @@ A Helm chart for deploying the BPDM pool service
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchExpressions[0].operator | string | `"DoesNotExist"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `100` |  |
-| applicationConfig | string | `nil` | Spring Boot application properties; they override every other configuration value |
+| applicationConfig | string | `nil` | Spring Boot application properties; they override the chart's dedicated values and externalApplicationConfig |
 | applicationSecrets | string | `nil` | Spring Boot application properties holding secrets, stored in a Secret; they override every other configuration value |
 | auth.enabled | bool | `true` | Whether the API and the client connections are authenticated; `false` activates the `no-auth` profile |
 | auth.realm | string | `""` | Realm issuing the access tokens (application default: `BPDM`) |
 | auth.resourceClientId | string | `""` | Client whose roles in the access token grant permissions in this application (application default: `BPDM_POOL`) |
-| auth.serverUrl | string | `""` | Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too |
+| auth.serverUrl | string | `""` | Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too; rendered through `tpl` |
 | autoscaling.enabled | bool | `false` |  |
 | clients.orchestrator.clientId | string | `""` | OAuth2 client the Pool requests its Orchestrator tokens with (application default: `BPDM_REFINER_POOL_SYNC`) |
 | clients.orchestrator.existingSecret | string | `""` | Name of an existing Secret holding that client's secret; rendered through `tpl` |
 | clients.orchestrator.existingSecretKey | string | `"client-secret"` | Key of the client secret in `existingSecret` |
-| clients.orchestrator.url | string | `""` | Base URL of the Orchestrator API (application default: `http://localhost:8085/`) |
+| clients.orchestrator.url | string | `""` | Base URL of the Orchestrator API; rendered through `tpl` (application default: `http://localhost:8085/`) |
 | configMountSecurity.readOnly | bool | `true` |  |
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
 | contextPath | string | `""` | Servlet context path the API is served under, e.g. `/pool`. The probe paths are prefixed with it, so keep them relative to it. |
 | database.existingSecret | string | `""` | Name of an existing Secret holding the database user's password; rendered through `tpl` |
 | database.existingSecretPasswordKey | string | `"password"` | Key of the password in `existingSecret` |
-| database.host | string | `""` | Host name of the PostgreSQL server (application default: `localhost`) |
+| database.host | string | `""` | Host name of the PostgreSQL server (application default: `localhost`); rendered through `tpl` |
 | database.maxPoolSize | int | `nil` | Maximum number of connections in the connection pool (application default: `10`) |
 | database.name | string | `""` | Name of the database (application default: `bpdm`) |
 | database.port | int | `nil` | Port of the PostgreSQL server (application default: `5432`) |
 | database.username | string | `""` | Database user (application default: `bpdm`) |
-| externalApplicationConfig | list | `[]` | Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is loaded as an additional application config source; rendered through `tpl`. Later entries override earlier ones, and every other configuration value overrides them. |
+| externalApplicationConfig | list | `[]` | Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is loaded as an additional application config source; rendered through `tpl`. Later entries override earlier ones. They override the chart's dedicated values; applicationConfig and applicationSecrets override them. |
 | fullnameOverride | string | `nil` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |

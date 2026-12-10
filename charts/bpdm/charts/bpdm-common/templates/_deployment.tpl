@@ -58,9 +58,9 @@ spec:
             - name: SPRING_PROFILES_ACTIVE
               value: {{ include "bpdm-common.springProfiles" . | quote }}
             - name: SPRING_CONFIG_IMPORT
-              {{- $imports := list -}}
+              {{- $imports := list "/etc/conf/chart.yml" -}}
               {{- range $i, $name := $externalConfigs }}{{ $imports = append $imports (printf "optional:/etc/conf/application-%d.yml" $i) }}{{ end }}
-              {{- $imports = concat $imports (list "/etc/conf/chart.yml" "/etc/conf/deployment.yml" "/etc/conf/secrets.yml") }}
+              {{- $imports = concat $imports (list "/etc/conf/deployment.yml" "/etc/conf/secrets.yml") }}
               value: {{ join "," $imports | quote }}
             {{- with include "bpdm-common.chartConfigEnv" . | trim }}
             {{- . | nindent 12 }}

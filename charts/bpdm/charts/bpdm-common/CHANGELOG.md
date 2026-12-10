@@ -8,7 +8,7 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
-- Templates that render the application charts' dedicated configuration values (`database`, `auth`, `clients`, `contextPath`, `ownerBpnL`, `manualSharing`) into a `chart.yml` config source. It overrides `externalApplicationConfig` and is overridden by `applicationConfig` and `applicationSecrets`. Secrets come from existing Secrets through environment variables. Probe paths are prefixed with `contextPath`.
+- Templates that render the application charts' dedicated configuration values (`database`, `auth`, `clients`, `contextPath`, `ownerBpnL`, `manualSharing`) into a `chart.yml` config source, the lowest-precedence one: `externalApplicationConfig`, `applicationConfig` and `applicationSecrets` override it. Host names, URLs and Secret names are rendered through `tpl`. Secrets come from existing Secrets through optional environment variable references. Client token issuers follow `bpdm.security.auth-server-url` and `bpdm.security.realm`. With `auth.enabled: false` no authentication properties render. Probe paths are prefixed with `contextPath`.
 - Support for mounting `externalApplicationConfig` Secrets into the application deployment as additional, lower-precedence Spring config sources. [#1708](https://github.com/eclipse-tractusx/bpdm/issues/1708)
 - Template helpers to derive in-cluster connection details (Postgres, Keycloak and BPDM service URLs and Secret names) from the deployed dependencies, and to resolve-or-generate Secret values. [#1708](https://github.com/eclipse-tractusx/bpdm/issues/1708)
 

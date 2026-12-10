@@ -33,20 +33,39 @@ end, showcasing how a golden record process is realized for a single sharing mem
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| bpdm-cleaning-service-dummy.auth.serverUrl | string | `"http://{{ .Release.Name }}-bpdm-keycloak"` |  |
+| bpdm-cleaning-service-dummy.clients.orchestrator.clientId | string | `"BPDM_CLEANING_SERVICE_DUMMY"` |  |
+| bpdm-cleaning-service-dummy.clients.orchestrator.existingSecret | string | `"{{ .Release.Name }}-realm"` |  |
+| bpdm-cleaning-service-dummy.clients.orchestrator.existingSecretKey | string | `"cleaning-dummy-client-secret"` |  |
+| bpdm-cleaning-service-dummy.clients.orchestrator.url | string | `"http://{{ .Release.Name }}-bpdm-orchestrator"` |  |
 | bpdm-cleaning-service-dummy.enabled | bool | `true` |  |
-| bpdm-cleaning-service-dummy.externalApplicationConfig[0] | string | `"{{ include \"bpdm.cleaningDummyKeycloakConfig.name\" . }}"` |  |
-| bpdm-cleaning-service-dummy.externalApplicationConfig[1] | string | `"{{ include \"bpdm.clientUrlConfig.name\" . }}"` |  |
+| bpdm-gate.auth.serverUrl | string | `"http://{{ .Release.Name }}-bpdm-keycloak"` |  |
+| bpdm-gate.clients.orchestrator.clientId | string | `"BPDM_TASK_CREATOR"` |  |
+| bpdm-gate.clients.orchestrator.existingSecret | string | `"{{ .Release.Name }}-realm"` |  |
+| bpdm-gate.clients.orchestrator.existingSecretKey | string | `"task-creator-client-secret"` |  |
+| bpdm-gate.clients.orchestrator.url | string | `"http://{{ .Release.Name }}-bpdm-orchestrator"` |  |
+| bpdm-gate.clients.pool.clientId | string | `"BPDM_SHARING_MEMBER"` |  |
+| bpdm-gate.clients.pool.existingSecret | string | `"{{ .Release.Name }}-realm"` |  |
+| bpdm-gate.clients.pool.existingSecretKey | string | `"sharing-member-client-secret"` |  |
+| bpdm-gate.clients.pool.url | string | `"http://{{ .Release.Name }}-bpdm-pool"` |  |
+| bpdm-gate.database.existingSecret | string | `"{{ .Release.Name }}-postgres-connection-config"` |  |
+| bpdm-gate.database.host | string | `"{{ .Release.Name }}-bpdm-postgres"` |  |
+| bpdm-gate.database.username | string | `"bpdm"` |  |
 | bpdm-gate.enabled | bool | `true` |  |
-| bpdm-gate.externalApplicationConfig[0] | string | `"{{ include \"bpdm.postgresConnectionConfig.name\" . }}"` |  |
-| bpdm-gate.externalApplicationConfig[1] | string | `"{{ include \"bpdm.gateKeycloakConfig.name\" . }}"` |  |
-| bpdm-gate.externalApplicationConfig[2] | string | `"{{ include \"bpdm.clientUrlConfig.name\" . }}"` |  |
+| bpdm-orchestrator.auth.serverUrl | string | `"http://{{ .Release.Name }}-bpdm-keycloak"` |  |
+| bpdm-orchestrator.database.existingSecret | string | `"{{ .Release.Name }}-postgres-connection-config"` |  |
+| bpdm-orchestrator.database.host | string | `"{{ .Release.Name }}-bpdm-postgres"` |  |
+| bpdm-orchestrator.database.username | string | `"bpdm"` |  |
 | bpdm-orchestrator.enabled | bool | `true` |  |
-| bpdm-orchestrator.externalApplicationConfig[0] | string | `"{{ include \"bpdm.postgresConnectionConfig.name\" . }}"` |  |
-| bpdm-orchestrator.externalApplicationConfig[1] | string | `"{{ include \"bpdm.orchestratorKeycloakConfig.name\" . }}"` |  |
+| bpdm-pool.auth.serverUrl | string | `"http://{{ .Release.Name }}-bpdm-keycloak"` |  |
+| bpdm-pool.clients.orchestrator.clientId | string | `"BPDM_REFINER_POOL_SYNC"` |  |
+| bpdm-pool.clients.orchestrator.existingSecret | string | `"{{ .Release.Name }}-realm"` |  |
+| bpdm-pool.clients.orchestrator.existingSecretKey | string | `"refiner-pool-sync-client-secret"` |  |
+| bpdm-pool.clients.orchestrator.url | string | `"http://{{ .Release.Name }}-bpdm-orchestrator"` |  |
+| bpdm-pool.database.existingSecret | string | `"{{ .Release.Name }}-postgres-connection-config"` |  |
+| bpdm-pool.database.host | string | `"{{ .Release.Name }}-bpdm-postgres"` |  |
+| bpdm-pool.database.username | string | `"bpdm"` |  |
 | bpdm-pool.enabled | bool | `true` |  |
-| bpdm-pool.externalApplicationConfig[0] | string | `"{{ include \"bpdm.postgresConnectionConfig.name\" . }}"` |  |
-| bpdm-pool.externalApplicationConfig[1] | string | `"{{ include \"bpdm.poolKeycloakConfig.name\" . }}"` |  |
-| bpdm-pool.externalApplicationConfig[2] | string | `"{{ include \"bpdm.clientUrlConfig.name\" . }}"` |  |
 | bpdmRealm.clients.admin.secret | string | `""` |  |
 | bpdmRealm.clients.cleaningDummy.secret | string | `""` |  |
 | bpdmRealm.clients.gate.secret | string | `""` |  |

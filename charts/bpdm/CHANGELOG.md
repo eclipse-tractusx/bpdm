@@ -8,11 +8,12 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
 ### Breaking
 
+- The umbrella connects the BPDM services to the bundled Postgres and Keycloak and to each other through their `database`, `auth` and `clients` values, set in its `values.yaml`, instead of generated config Secrets. The `<release>-client-url-config` and `<release>-*-keycloak-config` Secrets, their name helpers and the `application.yml` key of `<release>-postgres-connection-config` are removed, and the services no longer default to `externalApplicationConfig` entries. Values that still list those helpers in `externalApplicationConfig` fail to render.
 - The `helm test` hook no longer runs the bpdm-system-tester. It now checks that the release deployed correctly: every BPDM application answers its readiness probe through its Service, and the Gate rejects anonymous requests but accepts a token the bundled Keycloak issued to `BPDM_GATE_INPUT_MANAGER`. `tests.image` now names a curl image, `tests.filterTags` and the tester Keycloak config Secret are removed, and the client-url-config Secret no longer carries Gate base-urls.
 
 ### Added
 
-- The BPDM service charts offer dedicated values for the typical deployment settings: `database`, `auth`, `clients`, `contextPath`, and for the Gate `ownerBpnL` and `manualSharing`. Each chart's README documents them. `applicationConfig` and `applicationSecrets` still override them.
+- The BPDM service charts offer dedicated values for the typical deployment settings: `database`, `auth`, `clients`, `contextPath`, and for the Gate `ownerBpnL` and `manualSharing`. Each chart's README documents them. `externalApplicationConfig`, `applicationConfig` and `applicationSecrets` override them.
 
 ### Changed
 

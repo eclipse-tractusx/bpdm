@@ -18,10 +18,9 @@ SPDX-License-Identifier: Apache-2.0
 */}}
 
 # Coupled to the bundled Postgres dependency on purpose. This Secret is the single source of truth
-# for the BPDM database user and carries two kinds of data:
-#   * discrete username/password/database keys, which the postgres dependency consumes as its custom
-#     user (postgres.customUser.existingSecret + secretKeys), and
-#   * an application.yml entry, which the BPDM applications mount via their externalApplicationConfig.
+# for the BPDM database user: the postgres dependency consumes its username/password/database keys as
+# its custom user (postgres.customUser.existingSecret + secretKeys), and the BPDM applications read the
+# password through their database.existingSecret.
 # The password is differentiated between two cases:
 #   * postgres.customUser.password set    -> that value is used directly, and
 #   * postgres.customUser.password unset  -> a password is generated once and then preserved across
@@ -30,7 +29,6 @@ SPDX-License-Identifier: Apache-2.0
 # Enabling postgres generates this Secret; disabling postgres removes it. There is no separate toggle.
 {{- if (.Values.postgres | default dict).enabled }}
 {{- $customUser := (.Values.postgres | default dict).customUser | default dict }}
-{{- $postgresHost := include "bpdm.dependencyFullname" (list . .Values.postgres "postgres") }}
 {{- $secretName := include "bpdm.postgresConnectionConfig.name" . }}
 {{- $username := $customUser.name | default "bpdm" }}
 {{- $database := $customUser.database | default $username }}
@@ -51,17 +49,7 @@ metadata:
     {{- include "bpdm.labels" . | nindent 4 }}
 type: Opaque
 stringData:
-  # Discrete keys consumed by the postgres dependency (customUser.existingSecret + secretKeys).
   username: {{ $username | quote }}
   password: {{ $password | quote }}
   database: {{ $database | quote }}
-  # Spring config mounted by the BPDM applications via their externalApplicationConfig.
-  application.yml: |-
-    bpdm:
-      datasource:
-        host: {{ $postgresHost }}
-    spring:
-      datasource:
-        username: {{ $username | quote }}
-        password: {{ $password | quote }}
 {{- end }}

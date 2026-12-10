@@ -120,7 +120,7 @@ startupProbe:
 auth:
   # -- Whether the client connections are authenticated; `false` activates the `no-auth` profile
   enabled: true
-  # -- Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too
+  # -- Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too; rendered through `tpl`
   serverUrl: ""
   # -- Realm issuing the access tokens (application default: `BPDM`)
   realm: ""
@@ -128,7 +128,7 @@ auth:
 # Connections to the other BPDM services. Values left empty keep the application's default.
 clients:
   orchestrator:
-    # -- Base URL of the Orchestrator API (application default: `http://localhost:8085/`)
+    # -- Base URL of the Orchestrator API; rendered through `tpl` (application default: `http://localhost:8085/`)
     url: ""
     # -- OAuth2 client the Cleaning Service Dummy requests its Orchestrator tokens with (application default: `BPDM_CLEANING_SERVICE_DUMMY`)
     clientId: ""
@@ -139,10 +139,10 @@ clients:
 
 # -- Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is
 # loaded as an additional application config source; rendered through `tpl`. Later entries override earlier
-# ones, and every other configuration value overrides them.
+# ones. They override the chart's dedicated values; applicationConfig and applicationSecrets override them.
 externalApplicationConfig: []
 
-# -- Spring Boot application properties; they override every other configuration value
+# -- Spring Boot application properties; they override the chart's dedicated values and externalApplicationConfig
 applicationConfig:
 
 # -- Spring Boot application properties holding secrets, stored in a Secret; they override every other configuration value
