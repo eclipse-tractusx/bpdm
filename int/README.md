@@ -252,7 +252,8 @@ Each EDC reads its folder with a vault token, kept in two places: `int/edc-bpdm/
 provider EDC, and `int/edc-test-sharing-member/vault#token` for all three member EDCs. Your own vault
 token works. A token from an OIDC login expires, though, and the connectors stop reading their secrets
 when it does. If that happens, or the token lacks access, ask the test environment operators for a
-separate long-lived token for the `bpdm` EDC paths.
+separate long-lived token for the `bpdm` EDC paths. Until you have one, renew the token before every
+test run, as [step 8](#8-run-the-end-to-end-tests) describes.
 
 ## 6. Set Up ArgoCD
 
@@ -296,17 +297,25 @@ The suite reaches the member Gates over the EDC, the way a sharing member does: 
 EDC negotiates the offers from [step 7](#7-create-the-edc-offers) with `edc-bpdm-snapshot`. The Pool
 and the Orchestrator stay on the direct route with the operator's credentials.
 
-1. **Scale the cleaning service dummy down.** In ArgoCD, scale the cleaning service dummy deployment
+1. **Renew the EDCs' vault token, unless it is long-lived.** The connectors read their secrets from the
+   vault while they negotiate, so a run with an expired token fails every negotiation. A token from an
+   OIDC login expires after one hour. Log in to the vault, copy your new token
+   (**Copy token** in the user menu), and write it to `int/edc-bpdm/vault#token` and
+   `int/edc-test-sharing-member/vault#token`. ArgoCD resolves the token into the deployments only when
+   it renders them, so for `edc-bpdm-snapshot` and `edc-test-sharing-member`, `-2`, `-3`, run
+   **Refresh → Hard Refresh**, then **Sync**. A plain refresh reuses the cached manifests with the old
+   token. Plan the run to finish within the hour.
+2. **Scale the cleaning service dummy down.** In ArgoCD, scale the cleaning service dummy deployment
    of `bpdm-snapshot` to 0. The tester resolves the golden record tasks itself; a running dummy takes
    them first and most scenarios time out. The app does not synchronize on its own, so the scale holds
    until the next sync, which restores it.
-2. **Build the tester** from a checkout of `main`:
+3. **Build the tester** from a checkout of `main`:
 
    ```bash
    mvn -pl bpdm-system-tester -am clean package -DskipTests
    ```
 
-3. **Run it** with the `snapshot` and `int-edc` profiles:
+4. **Run it** with the `snapshot` and `int-edc` profiles:
 
    ```bash
    SPRING_PROFILES_ACTIVE=snapshot,int-edc \
@@ -326,7 +335,7 @@ and the Orchestrator stay on the direct route with the operator's credentials.
    Everything else defaults to this landscape: the member EDC addresses, the provider's DID and the
    member BPNLs. No Gate credentials are needed on this route.
 
-4. **Scale the dummy back up** by synchronizing `bpdm-snapshot`.
+5. **Scale the dummy back up** by synchronizing `bpdm-snapshot`.
 
 The negotiations run once at startup. A failed one does not stop the run; the Gate client it belongs
 to fails on its first call and names the failure. The Pool's `@EdcAccess` scenario reports as skipped
