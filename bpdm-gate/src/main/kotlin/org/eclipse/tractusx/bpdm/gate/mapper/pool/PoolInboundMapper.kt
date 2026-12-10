@@ -15,7 +15,6 @@ package org.eclipse.tractusx.bpdm.gate.mapper.pool
 
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerType
 import org.eclipse.tractusx.bpdm.common.dto.BusinessStateDates
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.dto.IBaseStateDto
 import org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner.AlternativeAddressRaw
 import org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner.BusinessPartnerValuesRaw
@@ -35,6 +34,7 @@ import org.eclipse.tractusx.bpdm.gate.model.raw.goldenrecord.SiteGoldenRecordRel
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.AddressRelationTypeV7
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.AddressRelationVerboseV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.AlternativePostalAddressVerboseV7Dto
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.GeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.LogisticAddressScriptVariantV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.LogisticAddressVerboseV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.PhysicalAddressScriptVariantV7Dto
@@ -193,7 +193,7 @@ class PoolInboundMapper {
             deliveryServiceNumber = dto.deliveryServiceNumber
         )
 
-    private fun toGeoCoordinate(dto: GeoCoordinateDto) =
+    private fun toGeoCoordinate(dto: GeoCoordinateV7Dto) =
         GeoCoordinateRaw(longitude = dto.longitude, latitude = dto.latitude, altitude = dto.altitude)
 
     private fun toStreet(dto: StreetV7Dto) =

@@ -15,6 +15,41 @@
     "bearer_scheme" : [ ]
   } ],
   "paths" : {
+    "/v7/output/business-partners" : {
+      "put" : {
+        "tags" : [ "business-partner-controller" ],
+        "summary" : "Write outputs for alternative-process records of the caller's tenant",
+        "operationId" : "upsertBusinessPartnersOutput",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/BusinessPartnerOutputV7Request"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BusinessPartnerOutputV7Dto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v7/input/relations" : {
       "put" : {
         "tags" : [ "relation-controller" ],
@@ -506,6 +541,17 @@
             "maximum" : 100,
             "minimum" : 0
           }
+        }, {
+          "name" : "processes",
+          "in" : "query",
+          "description" : "Only show outputs of these alternative refinement processes. Absent or empty selects only the golden record process.",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -568,7 +614,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ChangelogSearchV7Request"
+                "$ref" : "#/components/schemas/OutputChangelogSearchV7Request"
               }
             }
           },
@@ -888,6 +934,50 @@
           },
           "400" : {
             "description" : "Business partners can't be put into ready state (e.g. external-ID not found, wrong sharing state)"
+          }
+        }
+      }
+    },
+    "/v7/business-partners/sharing-state/pending" : {
+      "post" : {
+        "tags" : [ "sharing-state-controller" ],
+        "summary" : "Mark alternative-process records as picked up",
+        "operationId" : "postSharingStatePending",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PostSharingStatePendingV7Request"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/v7/business-partners/sharing-state/error" : {
+      "post" : {
+        "tags" : [ "sharing-state-controller" ],
+        "summary" : "Fail alternative-process records with SharingProcessError",
+        "operationId" : "postSharingStateError",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PostSharingStateErrorV7Request"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
           }
         }
       }
@@ -1438,6 +1528,17 @@
             "type" : "string",
             "format" : "date-time"
           }
+        }, {
+          "name" : "processes",
+          "in" : "query",
+          "description" : "Only show sharing states of these alternative refinement processes. Absent or empty selects only the golden record process.",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -1719,7 +1820,7 @@
         "description" : "Address properties of business partner output data",
         "properties" : {
           "addressBpn" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "description" : "The BPNA of the address, on which the business partner provides a view.",
             "pattern" : "^BPNA[0-9A-Z]{12}$"
           },
@@ -1747,7 +1848,11 @@
             } ]
           },
           "confidenceCriteria" : {
-            "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
           },
           "states" : {
             "type" : "array",
@@ -1773,7 +1878,60 @@
             "description" : "Timestamp when the associated address golden record was last updated"
           }
         },
-        "required" : [ "addressBpn", "confidenceCriteria", "goldenRecordRelations", "identifiers", "physicalPostalAddress", "states" ]
+        "required" : [ "confidenceCriteria", "goldenRecordRelations", "identifiers", "physicalPostalAddress", "states" ]
+      },
+      "AddressComponentOutputV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "addressBpn" : {
+            "type" : [ "string", "null" ],
+            "description" : "The BPNA of the address, on which the business partner provides a view."
+          },
+          "name" : {
+            "type" : [ "string", "null" ],
+            "description" : "The name of the address, on which the business partner provides a view. This is not according to official registers but according to the name the sharing members agree on, such as the name of a gate or any other additional names that designate the address in common parlance."
+          },
+          "addressType" : {
+            "type" : [ "string", "null" ],
+            "description" : "One of the address types: Legal Address, Site Main Address, Legal and Site Main Address, Additional Address. ",
+            "enum" : [ "LegalAndSiteMainAddress", "LegalAddress", "SiteMainAddress", "AdditionalAddress" ]
+          },
+          "physicalPostalAddress" : {
+            "$ref" : "#/components/schemas/PhysicalPostalAddressV7Dto",
+            "description" : "The physical postal address of the address, on which the business partner provides a view, such as an office, warehouse, gate, etc."
+          },
+          "alternativePostalAddress" : {
+            "description" : "The alternative postal address of the address, on which the business partner provides a view, for example if the goods are to be picked up somewhere else.",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AlternativePostalAddressV7Dto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "confidenceCriteria" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "states" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerStateOutputV7Dto"
+            }
+          },
+          "identifiers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AddressIdentifierV7Dto"
+            }
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        }
       },
       "AddressGoldenRecordRelationV7Dto" : {
         "type" : "object",
@@ -1958,7 +2116,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV6Dto"
             }, {
               "type" : "null"
             } ]
@@ -2012,7 +2170,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV7Dto"
             }, {
               "type" : "null"
             } ]
@@ -2350,6 +2508,10 @@
             "format" : "date-time",
             "description" : "Timestamp when the business partner record was last updated"
           },
+          "process" : {
+            "type" : [ "string", "null" ],
+            "description" : "The alternative refinement process this record belongs to. Absent means the golden record process."
+          },
           "isOwnCompanyData" : {
             "type" : "boolean",
             "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
@@ -2426,6 +2588,10 @@
             "items" : {
               "$ref" : "#/components/schemas/AdditionalSiteInputV7Dto"
             }
+          },
+          "process" : {
+            "type" : [ "string", "null" ],
+            "description" : "Alternative refinement process. Absent or blank means the golden record process."
           },
           "isOwnCompanyData" : {
             "type" : "boolean",
@@ -2596,12 +2762,95 @@
             "format" : "date-time",
             "description" : "Timestamp when the business partner record was last updated"
           },
+          "process" : {
+            "type" : [ "string", "null" ],
+            "description" : "The alternative refinement process this record belongs to. Absent means the golden record process."
+          },
           "isOwnCompanyData" : {
             "type" : "boolean",
             "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
           }
         },
         "required" : [ "additionalSites", "address", "createdAt", "externalId", "identifiers", "isOwnCompanyData", "legalEntity", "nameParts", "roles", "scriptVariants", "states", "updatedAt" ]
+      },
+      "BusinessPartnerOutputV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "externalId" : {
+            "type" : "string",
+            "description" : "The identifier which uniquely identifies (in the internal system landscape of the sharing member) the business partner."
+          },
+          "process" : {
+            "type" : "string",
+            "description" : "The alternative refinement process this output belongs to. Outputs can only be written for alternative processes; the golden record process writes outputs itself."
+          },
+          "nameParts" : {
+            "type" : "array",
+            "description" : "The list of name parts to accommodate the different number of name fields in different systems.",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "identifiers" : {
+            "type" : "array",
+            "description" : "The list of identifiers of the business partner. Sorted and duplicates removed by the service.",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerIdentifierV7Dto"
+            }
+          },
+          "states" : {
+            "type" : "array",
+            "description" : "The list of (temporary) states of the business partner. Sorted and duplicates removed by the service.",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerStateOutputV7Dto"
+            }
+          },
+          "roles" : {
+            "type" : "array",
+            "description" : "One or more of the roles, the business partner assumes with respect to the sharing member: Supplier, Customer. Sorted and duplicates removed by the service.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "SUPPLIER", "CUSTOMER", "ONE_TIME_SUPPLIER", "ONE_TIME_CUSTOMER" ]
+            }
+          },
+          "legalEntity" : {
+            "$ref" : "#/components/schemas/LegalEntityRepresentationOutputV7Request",
+            "description" : "The legal entity, on which the business partner provides a view."
+          },
+          "site" : {
+            "description" : "The site, on which the business partner provides a view.",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SiteRepresentationOutputV7Request"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "address" : {
+            "$ref" : "#/components/schemas/AddressComponentOutputV7Request",
+            "description" : "The address, on which the business partner provides a view. "
+          },
+          "externalSequenceTimestamp" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "The timestamp indicates the last time point of change from the user side"
+          },
+          "scriptVariants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerScriptVariantV7Dto"
+            }
+          },
+          "additionalSites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdditionalSiteOutputV7Dto"
+            }
+          },
+          "isOwnCompanyData" : {
+            "type" : "boolean",
+            "description" : "Indicates whether the sharing member claims (in the initial upload) the business partner to belong to the company data of the sharing member."
+          }
+        }
       },
       "BusinessPartnerScriptVariantV6Dto" : {
         "type" : "object",
@@ -2977,17 +3226,38 @@
         },
         "required" : [ "error", "path", "status", "timestamp" ]
       },
-      "GeoCoordinateDto" : {
+      "GeoCoordinateV6Dto" : {
         "type" : "object",
         "description" : "The exact location of the physical postal address in latitude, longitude, and altitude.",
         "properties" : {
           "longitude" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "format" : "double",
             "description" : "Longitude coordinate"
           },
           "latitude" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "description" : "Latitude coordinate"
+          },
+          "altitude" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "description" : "Altitude, if applicable"
+          }
+        }
+      },
+      "GeoCoordinateV7Dto" : {
+        "type" : "object",
+        "description" : "The exact location of the physical postal address in latitude, longitude, and altitude.",
+        "properties" : {
+          "longitude" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "description" : "Longitude coordinate"
+          },
+          "latitude" : {
+            "type" : [ "number", "null" ],
             "format" : "double",
             "description" : "Latitude coordinate"
           },
@@ -3150,7 +3420,7 @@
         "description" : "Legal Entity properties of business partner output data",
         "properties" : {
           "legalEntityBpn" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "description" : "The BPNL of the legal entity, on which the business partner provides a view.",
             "pattern" : "^BPNL[0-9A-Z]{12}$"
           },
@@ -3173,7 +3443,11 @@
             "minLength" : 0
           },
           "confidenceCriteria" : {
-            "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
           },
           "ownershipUltimate" : {
             "type" : [ "boolean", "null" ],
@@ -3202,7 +3476,53 @@
             "description" : "Timestamp when the associated legal entity golden record was last updated"
           }
         },
-        "required" : [ "confidenceCriteria", "goldenRecordRelations", "legalEntityBpn", "states" ]
+        "required" : [ "confidenceCriteria", "goldenRecordRelations", "states" ]
+      },
+      "LegalEntityRepresentationOutputV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "legalEntityBpn" : {
+            "type" : [ "string", "null" ],
+            "description" : "The BPNL of the legal entity, on which the business partner provides a view."
+          },
+          "legalName" : {
+            "type" : [ "string", "null" ],
+            "description" : "The name of the legal entity, on which the business partner provides a view, according to official registers."
+          },
+          "shortName" : {
+            "type" : [ "string", "null" ],
+            "description" : "The abbreviated name of the legal entity, on which the business partner provides a view."
+          },
+          "legalForm" : {
+            "type" : [ "string", "null" ],
+            "description" : "The legal form of the legal entity, on which the business partner provides a view."
+          },
+          "confidenceCriteria" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "ownershipUltimate" : {
+            "type" : [ "boolean", "null" ],
+            "description" : "Designates whether this legal entity is the ultimate owner in an ownership chain."
+          },
+          "ultimateOwnerBpnl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The BPNL of the designated ultimate owner up in the ownership chain."
+          },
+          "states" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerStateOutputV7Dto"
+            }
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        }
       },
       "LegalEntityScriptVariantV6Dto" : {
         "type" : "object",
@@ -3231,6 +3551,33 @@
             "type" : [ "string", "null" ],
             "maxLength" : 255,
             "minLength" : 0
+          }
+        }
+      },
+      "OutputChangelogSearchV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "timestampAfter" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Only changelog entries created after this time. Ignored if empty.",
+            "example" : "2023-03-20T10:23:28.194Z"
+          },
+          "externalIds" : {
+            "type" : [ "array", "null" ],
+            "description" : "Only for business partners with the given array of external IDs. Ignored if empty.",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "processes" : {
+            "type" : [ "array", "null" ],
+            "description" : "Restrict output changelog entries to these alternative processes. Absent or empty selects only the golden record process.",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
           }
         }
       },
@@ -3750,7 +4097,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV6Dto"
             }, {
               "type" : "null"
             } ]
@@ -3848,7 +4195,7 @@
         "properties" : {
           "geographicCoordinates" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/GeoCoordinateDto"
+              "$ref" : "#/components/schemas/GeoCoordinateV7Dto"
             }, {
               "type" : "null"
             } ]
@@ -3937,6 +4284,42 @@
             "description" : "Tax jurisdiction codes are used to identify the specific jurisdiction(s) that a company belong to, particularly in bureaucratic processes such as tax returns and IRS forms.",
             "maxLength" : 255,
             "minLength" : 0
+          }
+        }
+      },
+      "PostSharingStateErrorV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "externalIds" : {
+            "type" : "array",
+            "description" : "The external IDs of the business partners to fail",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "process" : {
+            "type" : "string",
+            "description" : "The alternative refinement process the caller works on"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "The provider's error message recorded as sharing error message"
+          }
+        }
+      },
+      "PostSharingStatePendingV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "externalIds" : {
+            "type" : "array",
+            "description" : "The external IDs of the business partners to mark as picked up",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "process" : {
+            "type" : "string",
+            "description" : "The alternative refinement process the caller works on"
           }
         }
       },
@@ -4045,6 +4428,11 @@
             "type" : "string",
             "format" : "date-time",
             "description" : "The time when this relation was last modified"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The time when this relation was created"
           }
         },
         "required" : [ "externalId", "relationType", "sourceBpn", "targetBpn", "updatedAt", "validityPeriods" ]
@@ -4466,6 +4854,10 @@
             "type" : "string",
             "format" : "date-time",
             "description" : "The time when the sharing state has been last updated"
+          },
+          "process" : {
+            "type" : [ "string", "null" ],
+            "description" : "The alternative refinement process this record belongs to. Absent means the golden record process."
           }
         },
         "required" : [ "externalId", "sharingStateType", "updatedAt" ]
@@ -4566,7 +4958,7 @@
         "description" : "Site properties of business partner output data",
         "properties" : {
           "siteBpn" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "description" : "The BPNS of the site, on which the business partner provides a view.",
             "pattern" : "^BPNS[0-9A-Z]{12}$"
           },
@@ -4577,7 +4969,11 @@
             "minLength" : 0
           },
           "confidenceCriteria" : {
-            "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
           },
           "states" : {
             "type" : "array",
@@ -4597,7 +4993,37 @@
             "description" : "Timestamp when the associated site golden record was last updated"
           }
         },
-        "required" : [ "confidenceCriteria", "goldenRecordRelations", "siteBpn", "states" ]
+        "required" : [ "confidenceCriteria", "goldenRecordRelations", "states" ]
+      },
+      "SiteRepresentationOutputV7Request" : {
+        "type" : "object",
+        "properties" : {
+          "siteBpn" : {
+            "type" : [ "string", "null" ],
+            "description" : "The BPNS of the site, on which the business partner provides a view."
+          },
+          "name" : {
+            "type" : [ "string", "null" ],
+            "description" : "The name of the site, on which the business partner provides a view. This is not according to official registers but according to the name the owner chooses."
+          },
+          "confidenceCriteria" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfidenceCriteriaV7Dto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "states" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BusinessPartnerStateOutputV7Dto"
+            }
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        }
       },
       "SiteScriptVariantV6Dto" : {
         "type" : "object",

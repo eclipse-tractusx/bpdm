@@ -26,7 +26,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.sharingstate.Relatio
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.sharingstate.RelationSharingStateTypeV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.sharingstate.RelationSharingStateV7Dto
 import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
-import org.eclipse.tractusx.orchestrator.api.model.TaskRelationsErrorType
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRelationsErrorTypeV7
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
@@ -171,7 +171,7 @@ class FindRelationSharingStatesV7IT : UnscheduledGateTestBaseV7() {
     fun `find error relation sharing state`() {
         //GIVEN
         val relation = testDataClient.relation.createRelationInputWithRefinedLegalEntityBPs(testName)
-        val errorTask = testDataClient.relation.setRelationStateToError(relation.externalId, errorType = TaskRelationsErrorType.Unspecified)
+        val errorTask = testDataClient.relation.setRelationStateToError(relation.externalId, errorType = TaskRelationsErrorTypeV7.Unspecified)
 
         //WHEN
         val actualResponse = gateClient.relationSharingState.get()
@@ -304,22 +304,22 @@ class FindRelationSharingStatesV7IT : UnscheduledGateTestBaseV7() {
      * GIVEN an IsManagedBy relation where the source has a legal entity output and the target has a site output,
      *   and the golden record task creation has been triggered
      * WHEN input consumer searches for the relation sharing state
-     * THEN the sharing state shows Error because IsManagedBy requires both sides to be legal entities
+     * THEN the sharing state shows Pending because IsManagedBy relates the legal entities of both sides
      */
     @Test
-    fun `IsManagedBy between legal entity source and site target leads to sharing error`() {
+    fun `IsManagedBy between legal entity source and site target is shared as legal entity relation`() {
         //GIVEN
         val relation = testDataClient.relation.createRelationWithOutputs(testName, RelationTypeV7.IsManagedBy,
             { testDataClient.businessPartner.refineToLegalEntity(it) },
             { testDataClient.businessPartner.refineToSite(it) }
         )
-        relationTaskCreationService.createTasksForReadyRelations()
+        val createdTask = testDataClient.relation.setRelationStateToPending(relation.externalId, testName)
 
         //WHEN
         val actual = gateClient.relationSharingState.get(externalIds = listOf(relation.externalId))
 
         //THEN
-        val expected = expectedErrorState(relation.externalId)
+        val expected = expectedPendingState(relation.externalId, createdTask.taskId)
         assertRepo.assertRelationSharingStates(actual, PageDto(1L, 1, 0, 1, listOf(expected)))
     }
 
@@ -327,22 +327,22 @@ class FindRelationSharingStatesV7IT : UnscheduledGateTestBaseV7() {
      * GIVEN an IsManagedBy relation where the source has a site output and the target has a legal entity output,
      *   and the golden record task creation has been triggered
      * WHEN input consumer searches for the relation sharing state
-     * THEN the sharing state shows Error because IsManagedBy requires both sides to be legal entities
+     * THEN the sharing state shows Pending because IsManagedBy relates the legal entities of both sides
      */
     @Test
-    fun `IsManagedBy between site source and legal entity target leads to sharing error`() {
+    fun `IsManagedBy between site source and legal entity target is shared as legal entity relation`() {
         //GIVEN
         val relation = testDataClient.relation.createRelationWithOutputs(testName, RelationTypeV7.IsManagedBy,
             { testDataClient.businessPartner.refineToSite(it) },
             { testDataClient.businessPartner.refineToLegalEntity(it) }
         )
-        relationTaskCreationService.createTasksForReadyRelations()
+        val createdTask = testDataClient.relation.setRelationStateToPending(relation.externalId, testName)
 
         //WHEN
         val actual = gateClient.relationSharingState.get(externalIds = listOf(relation.externalId))
 
         //THEN
-        val expected = expectedErrorState(relation.externalId)
+        val expected = expectedPendingState(relation.externalId, createdTask.taskId)
         assertRepo.assertRelationSharingStates(actual, PageDto(1L, 1, 0, 1, listOf(expected)))
     }
 
@@ -350,22 +350,22 @@ class FindRelationSharingStatesV7IT : UnscheduledGateTestBaseV7() {
      * GIVEN an IsManagedBy relation where the source has a legal entity output and the target has an additional address output,
      *   and the golden record task creation has been triggered
      * WHEN input consumer searches for the relation sharing state
-     * THEN the sharing state shows Error because IsManagedBy requires both sides to be legal entities
+     * THEN the sharing state shows Pending because IsManagedBy relates the legal entities of both sides
      */
     @Test
-    fun `IsManagedBy between legal entity source and additional address target leads to sharing error`() {
+    fun `IsManagedBy between legal entity source and additional address target is shared as legal entity relation`() {
         //GIVEN
         val relation = testDataClient.relation.createRelationWithOutputs(testName, RelationTypeV7.IsManagedBy,
             { testDataClient.businessPartner.refineToLegalEntity(it) },
             { testDataClient.businessPartner.refineToAdditionalAddressOfSite(it) }
         )
-        relationTaskCreationService.createTasksForReadyRelations()
+        val createdTask = testDataClient.relation.setRelationStateToPending(relation.externalId, testName)
 
         //WHEN
         val actual = gateClient.relationSharingState.get(externalIds = listOf(relation.externalId))
 
         //THEN
-        val expected = expectedErrorState(relation.externalId)
+        val expected = expectedPendingState(relation.externalId, createdTask.taskId)
         assertRepo.assertRelationSharingStates(actual, PageDto(1L, 1, 0, 1, listOf(expected)))
     }
 
@@ -373,22 +373,22 @@ class FindRelationSharingStatesV7IT : UnscheduledGateTestBaseV7() {
      * GIVEN an IsManagedBy relation where the source has an additional address output and the target has a legal entity output,
      *   and the golden record task creation has been triggered
      * WHEN input consumer searches for the relation sharing state
-     * THEN the sharing state shows Error because IsManagedBy requires both sides to be legal entities
+     * THEN the sharing state shows Pending because IsManagedBy relates the legal entities of both sides
      */
     @Test
-    fun `IsManagedBy between additional address source and legal entity target leads to sharing error`() {
+    fun `IsManagedBy between additional address source and legal entity target is shared as legal entity relation`() {
         //GIVEN
         val relation = testDataClient.relation.createRelationWithOutputs(testName, RelationTypeV7.IsManagedBy,
             { testDataClient.businessPartner.refineToAdditionalAddressOfSite(it) },
             { testDataClient.businessPartner.refineToLegalEntity(it) }
         )
-        relationTaskCreationService.createTasksForReadyRelations()
+        val createdTask = testDataClient.relation.setRelationStateToPending(relation.externalId, testName)
 
         //WHEN
         val actual = gateClient.relationSharingState.get(externalIds = listOf(relation.externalId))
 
         //THEN
-        val expected = expectedErrorState(relation.externalId)
+        val expected = expectedPendingState(relation.externalId, createdTask.taskId)
         assertRepo.assertRelationSharingStates(actual, PageDto(1L, 1, 0, 1, listOf(expected)))
     }
 
@@ -396,22 +396,22 @@ class FindRelationSharingStatesV7IT : UnscheduledGateTestBaseV7() {
      * GIVEN an IsOwnedBy relation where both source and target have site outputs,
      *   and the golden record task creation has been triggered
      * WHEN input consumer searches for the relation sharing state
-     * THEN the sharing state shows Error because IsOwnedBy requires both sides to be legal entities
+     * THEN the sharing state shows Pending because IsOwnedBy relates the legal entities of both sides
      */
     @Test
-    fun `IsOwnedBy between two sites leads to sharing error`() {
+    fun `IsOwnedBy between two sites is shared as legal entity relation`() {
         //GIVEN
         val relation = testDataClient.relation.createRelationWithOutputs(testName, RelationTypeV7.IsOwnedBy,
             { testDataClient.businessPartner.refineToSite(it) },
             { testDataClient.businessPartner.refineToSite(it) }
         )
-        relationTaskCreationService.createTasksForReadyRelations()
+        val createdTask = testDataClient.relation.setRelationStateToPending(relation.externalId, testName)
 
         //WHEN
         val actual = gateClient.relationSharingState.get(externalIds = listOf(relation.externalId))
 
         //THEN
-        val expected = expectedErrorState(relation.externalId)
+        val expected = expectedPendingState(relation.externalId, createdTask.taskId)
         assertRepo.assertRelationSharingStates(actual, PageDto(1L, 1, 0, 1, listOf(expected)))
     }
 
@@ -419,22 +419,22 @@ class FindRelationSharingStatesV7IT : UnscheduledGateTestBaseV7() {
      * GIVEN an IsAlternativeHeadquarterFor relation where both source and target have additional address outputs,
      *   and the golden record task creation has been triggered
      * WHEN input consumer searches for the relation sharing state
-     * THEN the sharing state shows Error because IsAlternativeHeadquarterFor requires both sides to be legal entities
+     * THEN the sharing state shows Pending because IsAlternativeHeadquarterFor relates the legal entities of both sides
      */
     @Test
-    fun `IsAlternativeHeadquarterFor between two additional addresses leads to sharing error`() {
+    fun `IsAlternativeHeadquarterFor between two additional addresses is shared as legal entity relation`() {
         //GIVEN
         val relation = testDataClient.relation.createRelationWithOutputs(testName, RelationTypeV7.IsAlternativeHeadquarterFor,
             { testDataClient.businessPartner.refineToAdditionalAddressOfSite(it) },
             { testDataClient.businessPartner.refineToAdditionalAddressOfSite(it) }
         )
-        relationTaskCreationService.createTasksForReadyRelations()
+        val createdTask = testDataClient.relation.setRelationStateToPending(relation.externalId, testName)
 
         //WHEN
         val actual = gateClient.relationSharingState.get(externalIds = listOf(relation.externalId))
 
         //THEN
-        val expected = expectedErrorState(relation.externalId)
+        val expected = expectedPendingState(relation.externalId, createdTask.taskId)
         assertRepo.assertRelationSharingStates(actual, PageDto(1L, 1, 0, 1, listOf(expected)))
     }
 
@@ -537,14 +537,6 @@ class FindRelationSharingStatesV7IT : UnscheduledGateTestBaseV7() {
         externalId = externalId,
         sharingStateType = RelationSharingStateTypeV7.Pending,
         taskId = taskId,
-        updatedAt = Instant.MIN
-    )
-
-    private fun expectedErrorState(externalId: String) = RelationSharingStateV7Dto(
-        externalId = externalId,
-        sharingStateType = RelationSharingStateTypeV7.Error,
-        sharingErrorCode = RelationSharingStateErrorCodeV7.SharingProcessError,
-        taskId = null,
         updatedAt = Instant.MIN
     )
 }

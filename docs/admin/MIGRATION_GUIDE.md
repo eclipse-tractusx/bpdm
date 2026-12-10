@@ -2,6 +2,8 @@
 
 <!-- TOC -->
 * [Migration Guide](#migration-guide)
+  * [7.6.x to 7.7.x](#76x-to-77x)
+    * [Helm: Generated Application Config Secrets](#helm-generated-application-config-secrets)
   * [7.5.x to 7.6.x](#75x-to-76x)
     * [Country Catalogue](#country-catalogue)
     * [Region and Field Quality Rule Countries](#region-and-field-quality-rule-countries)
@@ -31,6 +33,13 @@
     * [Business Partner Identifier Amount Limit](#business-partner-identifier-amount-limit)
 <!-- TOC -->
 
+
+## 7.6.x to 7.7.x
+
+### Helm: Generated Application Config Secrets
+
+Before upgrading the `bpdm` chart, remove every `externalApplicationConfig` entry from your values that includes `bpdm.gateKeycloakConfig.name`, `bpdm.poolKeycloakConfig.name`, `bpdm.cleaningDummyKeycloakConfig.name`, `bpdm.orchestratorKeycloakConfig.name` or `bpdm.clientUrlConfig.name`.
+The chart no longer generates those config Secrets and fails to render while the entries remain.
 
 ## 7.5.x to 7.6.x
 

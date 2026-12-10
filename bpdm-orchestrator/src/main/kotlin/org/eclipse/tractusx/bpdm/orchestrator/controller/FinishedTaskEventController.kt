@@ -20,21 +20,25 @@
 package org.eclipse.tractusx.bpdm.orchestrator.controller
 
 import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
+import org.eclipse.tractusx.bpdm.common.service.toPageRequest
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.OrchestratorFinishedTaskEventV7Api
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.FinishedTaskEventsV7Response
 import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.service.application.v7.GoldenRecordTaskEventApplicationV7Service
-import org.eclipse.tractusx.orchestrator.api.FinishedTaskEventApi
-import org.eclipse.tractusx.orchestrator.api.model.FinishedTaskEventsResponse
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.ApiV7TaskMapper
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskFinishedEventSearchApplicationService
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RestController
 import java.time.Instant
 
 @RestController
 class FinishedTaskEventController(
-    private val taskEventApplicationService: GoldenRecordTaskEventApplicationV7Service
-): FinishedTaskEventApi {
+    private val goldenRecordTaskFinishedEventSearchApplicationService: GoldenRecordTaskFinishedEventSearchApplicationService,
+    private val apiV7TaskMapper: ApiV7TaskMapper
+): OrchestratorFinishedTaskEventV7Api {
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
-    override fun getEvents(timestamp: Instant, paginationRequest: PaginationRequest): FinishedTaskEventsResponse {
-        return taskEventApplicationService.getFinishedTaskEvents(timestamp, paginationRequest)
-    }
+    override fun getEvents(timestamp: Instant, paginationRequest: PaginationRequest): FinishedTaskEventsV7Response =
+        apiV7TaskMapper.toFinishedTaskEventsResponse(
+            goldenRecordTaskFinishedEventSearchApplicationService.search(timestamp, paginationRequest.toPageRequest())
+        )
 }

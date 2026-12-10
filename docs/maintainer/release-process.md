@@ -17,7 +17,7 @@ It is the ordering narrative: each step links to the checklist, template or guid
   * [5. Run the End-to-End Tests](#5-run-the-end-to-end-tests)
   * [6. Quality Gate Assessment](#6-quality-gate-assessment)
   * [7. Cut the Release](#7-cut-the-release)
-    * [Tag the application release by hand](#tag-the-application-release-by-hand)
+    * [Tag the release](#tag-the-release)
     * [Write the release entries](#write-the-release-entries)
   * [8. Update INT to the Release](#8-update-int-to-the-release)
   * [9. Post-Release Switch](#9-post-release-switch)
@@ -41,20 +41,22 @@ TRGs are added, updated and deprecated between releases, and one marked as a pre
 A BPDM release publishes two independently versioned artifact families from the same commit:
 
 - **The applications** — Pool, Gate, Orchestrator and Cleaning Service Dummy, published as container images on Docker Hub under the Maven `<revision>` version (e.g. `7.5.0`).
-- **The Helm charts** — the umbrella `bpdm` chart and its four subcharts, published to the chart repository on the `gh-pages` branch. Each chart carries its own semantic version, independent of the application version (e.g. application `7.5.0` shipped with umbrella chart `7.1.0`).
+- **The Helm chart** — the umbrella `bpdm` chart, which packages its four subcharts, published to the chart repository on the `gh-pages` branch. It carries its own semantic version, independent of the application version (e.g. application `7.5.0` shipped with umbrella chart `7.1.0`).
 
-Both are driven off the version fields in `pom.xml` and the `Chart.yaml` files; the workflows decide what to publish from the version suffix.
-See [Apps and Charts](../developer/README.md#apps-and-charts) and [GitHub Workflows](../developer/README.md#github-workflows) for the mechanics.
+Merging a version change publishes nothing. **Pushing a tag releases**, and each family has its own:
 
-Each family also gets its own git tag and GitHub release, and the two are created in different ways:
+| Tag         | Example                          | Workflow           | What it does                                                                                   |
+|-------------|----------------------------------|--------------------|------------------------------------------------------------------------------------------------|
+| Application | `v7.5.0`, `v7.5.0-rc1`           | `Release - Apps`   | Retags the tagged commit's `sha-<commit>` images with the version; nothing is rebuilt          |
+| Chart       | `bpdm-7.1.0`, `bpdm-7.1.0-rc1`   | `Release - Chart`  | Packages the chart, creates the GitHub release entry with the chart attached, updates `index.yaml` on `gh-pages` |
 
-| Tag              | Example         | Tag and entry created by                                       | Created for            |
-|------------------|-----------------|----------------------------------------------------------------|------------------------|
-| Chart, per chart | `bpdm-7.1.0`    | Automatically by the chart release workflow on merge to `main`   | Releases **and** release candidates |
-| Application      | `v7.5.0`        | **By hand, by the maintainer**                                  | Full releases only     |
+Both are created by hand, as annotated tags, on the commit of the merged version PR — see [tagging a release](#tag-the-release).
+Both workflows refuse a tag that does not match the version fields, that is not on `main` or a release branch, or whose commit did not pass the chart and system tests.
+The chart workflow also refuses a chart whose `appVersion` images are not released yet, so **the application tag always goes first**.
 
-The asymmetry is deliberate: INT deploys the chart, so a candidate needs a chart tag; an application tag for a candidate would add nothing.
-Automatic creation covers the tag and an empty-ish entry, not the release notes — [both entries are written by hand](#write-the-release-entries) for a full release.
+Every commit on `main` is published as `main` and `sha-<commit>` images, so the exact images a release will consist of can be deployed and tested before the tag is pushed.
+See [GitHub Workflows](../developer/README.md#github-workflows) for the image tags.
+The release notes are not generated — [both entries are written by hand](#write-the-release-entries) for a full release.
 
 A release is part of a Tractus-X **release train**, named by year and month (e.g. `26.09`).
 The train, not this repository, sets the schedule.
@@ -113,7 +115,7 @@ Check it when the cycle opens, because the dates — not this repository — det
 ## 2. Development Phase
 
 `main` carries a `X.Y.0-SNAPSHOT` version.
-Every merge to `main` publishes the application images as `latest` SNAPSHOTs; nothing is released.
+Every merge to `main` publishes the application images as `main`, `sha-<commit>` and `X.Y.0-SNAPSHOT`; nothing is released.
 
 During this phase the maintainer keeps three things aligned:
 
@@ -131,11 +133,9 @@ A release candidate is a pull request that only changes version fields.
 2. Open the PR with the [snapshot / release candidate switch template](../../.github/PULL_REQUEST_TEMPLATE/snapshot-release-candidate-switch.md), selecting the **Create release candidate** scenario and setting the target version to `X.Y.0-rcN`.
 3. Work the checklist in the template: `pom.xml` revision, `appVersion` and `version` in all five charts, the umbrella chart's dependency versions, regenerated chart READMEs, and the `info.version` of the OpenAPI documents.
 4. Get the PR reviewed and merged.
+5. [Tag the release candidate](#tag-the-release): `vX.Y.0-rcN` first, then `bpdm-X.Y.Z-rcN`. The application tag publishes the `X.Y.0-rcN` images, the chart tag releases the candidate chart and creates its GitHub release entry.
 
-On merge the workflows publish the `X.Y.0-rcN` application images to Docker Hub and release the release-candidate charts — which includes tagging each chart (`bpdm-X.Y.Z-rcN` and one tag per subchart) and creating its GitHub release entry.
-
-No application tag is created for a release candidate, and none should be added by hand.
-The candidate's chart release entries are left as the workflow generated them; only the [final release's entries](#write-the-release-entries) get written up.
+The candidate's chart release entry is left as the workflow generated it; only the [final release's entries](#write-the-release-entries) get written up.
 
 **The changelogs are not touched here.** Both keep their `unreleased` / `tbd` headings through every release candidate; the release date goes in when the release is cut, in [step 7](#7-cut-the-release).
 
@@ -193,23 +193,25 @@ When the end-to-end tests are green and the quality gate is passed, the release 
 2. Open the PR with the [snapshot / release candidate switch template](../../.github/PULL_REQUEST_TEMPLATE/snapshot-release-candidate-switch.md), this time with the bare `X.Y.0` as target version — the same checklist, with the `-rcN` suffix dropped everywhere.
 3. Additionally set the release date in `CHANGELOG.md` and `charts/bpdm/CHANGELOG.md`, replacing the `unreleased` / `tbd` heading each has carried since the cycle opened. This is the only point in the cycle where a release date is written.
 4. Merge.
+5. [Tag the release](#tag-the-release): `vX.Y.0` first, then `bpdm-X.Y.Z`. Verify both workflows succeeded before continuing.
 
-On merge the workflows publish the release images to Docker Hub and release the charts, tagging each chart and creating its GitHub release entry.
-Verify both landed before continuing.
+### Tag the release
 
-### Tag the application release by hand
-
-The chart tags are automatic; the application tag is not.
-Create it on the released commit — the version PR's merge commit — and push it:
+Tag the version PR's merge commit, once its push workflows have finished — the release workflows need its images and its test results.
+The application tag goes first, because the chart release checks that the images of its `appVersion` exist:
 
 ```bash
 git checkout main && git pull
-git tag v<X.Y.0>
-git push origin v<X.Y.0>
+git tag -a v<X.Y.Z> -m "BPDM <X.Y.Z>"
+git push origin v<X.Y.Z>
+# wait for "Release - Apps" to succeed
+git tag -a bpdm-<chart version> -m "BPDM Chart <chart version>"
+git push origin bpdm-<chart version>
 ```
 
-The tag name is the bare application version prefixed with `v` (`v7.4.0`), lightweight rather than annotated, matching the existing tags.
-Never tag a release candidate this way — there are no `v…-rcN` tags in the repository.
+Tag names are the version with a `v` prefix for the applications and a `bpdm-` prefix for the chart, release candidates included.
+The tags must be annotated; the workflows refuse lightweight tags.
+If a workflow refuses a tag, delete the tag (`git push origin :refs/tags/<tag>`), fix the cause and tag again.
 
 ### Write the release entries
 
@@ -221,9 +223,7 @@ Both release entries follow the same three-part body, and both need writing by h
 3. **The generated commit history** — GitHub's *Generate release notes* button, which appends `What's Changed`, `New Contributors` and the `Full Changelog` compare link.
 
 Naming follows the existing entries: `BPDM: <app version>` for the application, `BPDM Chart: <chart version>` for the umbrella chart.
-The chart entry carries the packaged chart as an asset; the application entry has none.
-
-Only the umbrella chart's entry is written up this way — the per-subchart tags and entries the workflow also creates are left as generated.
+The chart entry carries the packaged chart as an asset; the application entry has none, and is created by hand from the `v` tag.
 
 ## 8. Update INT to the Release
 

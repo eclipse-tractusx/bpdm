@@ -57,65 +57,28 @@ jobs:
           POM_VERSION=$(mvn -q -Dexec.executable=echo -Dexec.args='${project.version}' -B --non-recursive exec:exec)
           echo "version=$POM_VERSION" >> $GITHUB_OUTPUT
 
-      - name: Parse semantic version from string
-        id: semVer
-        uses: release-kit/semver@97491c46500b6e758ced599794164a234b8aa08c  #v2.0.7
-        with:
-          string: 'v${{ steps.pomVersion.outputs.version }}'
-
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e  #v4.3.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  #v4.4.1
 
-      - name: Create Main Docker Tags
-        id: dockerMainTags
-        env:
-          IMAGE_NAMESPACE: ${{ env.IMAGE_NAMESPACE }}
-          IMAGE_NAME: ${{ env.IMAGE_NAME }}
-        run: |
-          FULL_IMAGE_NAME="$IMAGE_NAMESPACE/$IMAGE_NAME"
-          SUFFIX="${{ steps.semVer.outputs.prerelease &&  '-' || '' }}${{ steps.semVer.outputs.prerelease }}"
-          MAJOR="${{ steps.semVer.outputs.major }}"
-          MINOR="${MAJOR}.${{ steps.semVer.outputs.minor }}"
-          PATCH="${MINOR}.${{ steps.semVer.outputs.patch }}"
-          LATEST_TAG="${FULL_IMAGE_NAME}:latest${SUFFIX}"
-          MAJOR_TAG="${FULL_IMAGE_NAME}:${MAJOR}${SUFFIX}"
-          MINOR_TAG="${FULL_IMAGE_NAME}:${MINOR}${SUFFIX}"
-          PATCH_TAG="${FULL_IMAGE_NAME}:${PATCH}${SUFFIX}"
-          if ${{ steps.semVer.outputs.prerelease == 'SNAPSHOT' &&  true || false }}; then
-            ALL_TAGS="${LATEST_TAG},${PATCH_TAG}"
-          else
-             if ${{ steps.semVer.outputs.prerelease &&  true || false }}; then
-               ALL_TAGS="${PATCH_TAG}"
-             else
-               ALL_TAGS="${LATEST_TAG},${MAJOR_TAG},${MINOR_TAG},${PATCH_TAG}"
-             fi
-          fi
-          echo "tags=${ALL_TAGS}" >> $GITHUB_OUTPUT
-          echo "tags=${ALL_TAGS}"
-
-      - name: Create Feature Docker Tags
-        id: dockerFeatureTags
+      # Every build is tagged with its branch (main, feat-xyz).
+      # Builds of commits that may be released (main, release branches, a release tag) are also tagged with the commit (sha-a1b2c3d).
+      # Snapshot builds of main and release branches also get their version, the image tag the chart's appVersion defaults to.
+      # Release versions are published only by the release workflow, which retags the sha image.
+      - name: Create Docker Tags
+        id: dockerTags
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  #v6.2.0
         with:
           images: |
             ${{ env.IMAGE_NAMESPACE }}/${{ env.IMAGE_NAME }}
-
-      - name: Create Docker Tags
-        id: dockerTags
-        env:
-          MAIN_TAGS: ${{ steps.dockerMainTags.outputs.tags }}
-          FEATURE_TAGS: ${{ steps.dockerFeatureTags.outputs.tags }}
-        run: |
-          if ${{ github.ref_name == 'main' &&  true || false }}; then
-            echo "tags=${MAIN_TAGS}" >> $GITHUB_OUTPUT
-            echo "tags=${MAIN_TAGS}"
-          else
-            echo "tags=${FEATURE_TAGS}" >> $GITHUB_OUTPUT
-            echo "tags=${FEATURE_TAGS}"
-          fi
+          flavor: |
+            latest=false
+          tags: |
+            type=ref,event=branch
+            type=sha,enable=${{ github.ref_name == 'main' || startsWith(github.ref_name, 'release/') || github.ref_type == 'tag' }}
+            type=raw,value=${{ steps.pomVersion.outputs.version }},enable=${{ endsWith(steps.pomVersion.outputs.version, '-SNAPSHOT') && (github.ref_name == 'main' || startsWith(github.ref_name, 'release/')) }}
 
       - name: DockerHub login
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f  #v4.6.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  #v4.8.0
         with:
           username: ${{ secrets.DOCKER_HUB_USER }}
           password: ${{ secrets.DOCKER_HUB_TOKEN }}

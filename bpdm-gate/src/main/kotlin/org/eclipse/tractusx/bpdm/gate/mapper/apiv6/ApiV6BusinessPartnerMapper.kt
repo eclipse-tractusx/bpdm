@@ -15,7 +15,6 @@ package org.eclipse.tractusx.bpdm.gate.mapper.apiv6
 
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerType
 import org.eclipse.tractusx.bpdm.common.dto.BusinessStateDates
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.*
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.input.*
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.output.AddressComponentOutputV6Dto
@@ -117,30 +116,30 @@ class ApiV6BusinessPartnerMapper {
 
     private fun toDto(legalEntity: BusinessPartnerOutputRecord.LegalEntity) =
         LegalEntityRepresentationOutputV6Dto(
-            legalEntityBpn = legalEntity.bpn,
+            legalEntityBpn = requireNotNull(legalEntity.bpn),
             legalName = legalEntity.legalName,
             shortName = legalEntity.shortName,
             legalForm = legalEntity.legalForm,
-            confidenceCriteria = toDto(legalEntity.confidence),
+            confidenceCriteria = toDto(requireNotNull(legalEntity.confidence)),
             states = legalEntity.states.map(::toDto)
         )
 
     private fun toDto(site: BusinessPartnerOutputRecord.Site) =
         SiteRepresentationOutputV6Dto(
-            siteBpn = site.bpn,
+            siteBpn = requireNotNull(site.bpn),
             name = site.name,
-            confidenceCriteria = toDto(site.confidence),
+            confidenceCriteria = toDto(requireNotNull(site.confidence)),
             states = site.states.map(::toDto)
         )
 
     private fun toDto(address: BusinessPartnerOutputRecord.Address) =
         AddressComponentOutputV6Dto(
-            addressBpn = address.bpn,
+            addressBpn = requireNotNull(address.bpn),
             name = address.name,
             addressType = address.addressType,
             physicalPostalAddress = address.physicalPostalAddress?.let(::toDto) ?: PhysicalPostalAddressV6Dto(),
             alternativePostalAddress = address.alternativePostalAddress?.let(::toDto) ?: AlternativePostalAddressV6Dto(),
-            confidenceCriteria = toDto(address.confidence),
+            confidenceCriteria = toDto(requireNotNull(address.confidence)),
             states = address.states.map(::toDto)
         )
 
@@ -209,7 +208,7 @@ class ApiV6BusinessPartnerMapper {
         )
 
     private fun toDto(coordinate: GeoCoordinateRaw) =
-        GeoCoordinateDto(longitude = coordinate.longitude, latitude = coordinate.latitude, altitude = coordinate.altitude)
+        GeoCoordinateV6Dto(longitude = coordinate.longitude, latitude = coordinate.latitude, altitude = coordinate.altitude)
 
     private fun toDto(scriptVariant: BusinessPartnerValuesRaw.ScriptVariant) =
         BusinessPartnerScriptVariantV6Dto(

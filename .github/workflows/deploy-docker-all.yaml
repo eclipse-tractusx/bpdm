@@ -20,13 +20,11 @@
 name: Deploy - All Docker Images
 on:
   workflow_dispatch:
+  # No path filter: a release retags the image of the tagged commit, so every commit on these branches needs one.
   push:
-    paths:
-      - 'pom.xml'
-      - 'bpdm-**'
     branches:
       - main
-      - 'feat/headquarter-relocation'
+      - 'release/**'
 
 jobs:
   build-docker-pool:
@@ -56,10 +54,3 @@ jobs:
     with:
       imageName: bpdm-orchestrator
       dockerfilePath: ./docker/orchestrator
-
-  build-docker-system-tester:
-    uses: ./.github/workflows/deploy-docker.yaml
-    secrets: inherit
-    with:
-      imageName: bpdm-system-tester
-      dockerfilePath: ./docker/system-tester

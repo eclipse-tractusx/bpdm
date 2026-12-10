@@ -15,6 +15,7 @@ package org.eclipse.tractusx.bpdm.gate.service.parser.businesspartner
 
 import org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner.BusinessPartnerInputUpsertRaw
 import org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner.BusinessPartnerValuesRaw
+import org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner.GeoCoordinateRaw
 import org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner.StreetRaw
 import org.springframework.stereotype.Component
 
@@ -46,13 +47,19 @@ class BusinessPartnerInputUpsertNormalizer {
     private fun normalize(address: BusinessPartnerInputUpsertRaw.Address) =
         address.copy(
             physicalPostalAddress = address.physicalPostalAddress
-                ?.let { it.copy(street = it.street?.takeIf { street -> street != EMPTY_STREET }) }
+                ?.let { it.copy(geographicCoordinates = normalize(it.geographicCoordinates), street = it.street?.takeIf { street -> street != EMPTY_STREET }) }
                 ?.takeIf { it != EMPTY_PHYSICAL_ADDRESS },
-            alternativePostalAddress = address.alternativePostalAddress?.takeIf { it != EMPTY_ALTERNATIVE_ADDRESS },
+            alternativePostalAddress = address.alternativePostalAddress
+                ?.let { it.copy(geographicCoordinates = normalize(it.geographicCoordinates)) }
+                ?.takeIf { it != EMPTY_ALTERNATIVE_ADDRESS },
             states = normalize(address.states)
         )
 
+    private fun normalize(coordinate: GeoCoordinateRaw?) =
+        coordinate?.takeIf { it != EMPTY_COORDINATE }
+
     private companion object {
+        val EMPTY_COORDINATE = GeoCoordinateRaw(longitude = null, latitude = null, altitude = null)
         val EMPTY_STREET = StreetRaw(
             namePrefix = null, additionalNamePrefix = null, name = null, nameSuffix = null, additionalNameSuffix = null,
             houseNumber = null, houseNumberSupplement = null, milestone = null, direction = null

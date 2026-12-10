@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
+## [5.3.0] - tbd
+
+### Added
+
+- Dedicated values for the typical deployment settings: `auth` and `clients.orchestrator`. `externalApplicationConfig`, `applicationConfig` and `applicationSecrets` override them. Credentials are read from existing Secrets. Host names, URLs and Secret names may use templates such as `{{ .Release.Name }}`.
+- `auth.enabled: false` activates the `no-auth` profile.
+
 ## [5.2.0] - unreleased
 
 ### Changed

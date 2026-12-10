@@ -56,23 +56,26 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             - name: SPRING_PROFILES_ACTIVE
-              value: {{ .Values.springProfiles | join ","  }}
+              value: {{ include "bpdm-common.springProfiles" . | quote }}
             - name: SPRING_CONFIG_IMPORT
-              {{- $imports := list -}}
+              {{- $imports := list "/etc/conf/chart.yml" -}}
               {{- range $i, $name := $externalConfigs }}{{ $imports = append $imports (printf "optional:/etc/conf/application-%d.yml" $i) }}{{ end }}
               {{- $imports = concat $imports (list "/etc/conf/deployment.yml" "/etc/conf/secrets.yml") }}
               value: {{ join "," $imports | quote }}
+            {{- with include "bpdm-common.chartConfigEnv" . | trim }}
+            {{- . | nindent 12 }}
+            {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.service.targetPort }}
               protocol: TCP
           # @url: https://cloud.google.com/blog/products/containers-kubernetes/kubernetes-best-practices-setting-up-health-checks-with-readiness-and-liveness-probes
           livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
+            {{- include "bpdm-common.probe" (list .Values.livenessProbe .) | nindent 12 }}
           readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
+            {{- include "bpdm-common.probe" (list .Values.readinessProbe .) | nindent 12 }}
           startupProbe:
-            {{- toYaml .Values.startupProbe | nindent 12 }}
+            {{- include "bpdm-common.probe" (list .Values.startupProbe .) | nindent 12 }}
           resources:
             {{- toYaml $.Values.resources | nindent 12 }}
           volumeMounts:

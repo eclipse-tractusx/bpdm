@@ -14,10 +14,48 @@
 package org.eclipse.tractusx.bpdm.gate.v7.sharingstate
 
 import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
-import org.eclipse.tractusx.orchestrator.api.model.SharingMemberRecordUpdateRequest
+import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordUpdateV7Request
 import org.junit.jupiter.api.Test
 
 class SyncGoldenRecordCountedV7IT : UnscheduledGateTestBaseV7() {
+
+    @Test
+    fun `do not sync a partner created for an alternative process`() {
+        // GIVEN
+        val input = testDataClient.businessPartner.upsertInput(testName, "provider")
+        testDataClient.businessPartner.refineAlternatively(input, "provider")
+
+        // WHEN / THEN
+        assertRepo.assertSharingMemberRecordUpdates(
+            testDataClient.businessPartner.goldenRecordCountedSyncedToOrchestrator(), emptyList()
+        )
+    }
+
+    @Test
+    fun `moving a counted partner to an alternative process removes its count and promotes the next partner`() {
+        // GIVEN
+        val golden = poolMockDataFactory.mockAdditionalAddressOfSiteSearchResult(testName)
+        val first = testDataClient.businessPartner.upsertInput("$testName first")
+        val firstTask = testDataClient.businessPartner.setStateToSuccess(first.externalId, first.externalId, golden)
+        val second = testDataClient.businessPartner.upsertInput("$testName second")
+        val secondTask = testDataClient.businessPartner.setStateToSuccess(second.externalId, second.externalId, golden)
+        testDataClient.businessPartner.goldenRecordCountedSyncedToOrchestrator()
+
+        // WHEN
+        testDataClient.businessPartner.upsertInput(
+            org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.BusinessPartnerInputV7Request(
+                externalId = first.externalId, process = "provider"
+            )
+        )
+        val sent = testDataClient.businessPartner.goldenRecordCountedSyncedToOrchestrator()
+
+        // THEN
+        assertRepo.assertSharingMemberRecordUpdates(sent, listOf(
+            SharingMemberRecordUpdateV7Request(firstTask.recordId, false),
+            SharingMemberRecordUpdateV7Request(secondTask.recordId, true)
+        ))
+        assertRepo.assertSharingMemberRecordUpdates(testDataClient.businessPartner.goldenRecordCountedSyncedToOrchestrator(), emptyList())
+    }
 
     /**
      * GIVEN successfully shared business partner
@@ -34,7 +72,7 @@ class SyncGoldenRecordCountedV7IT : UnscheduledGateTestBaseV7() {
         val sentUpdates = testDataClient.businessPartner.goldenRecordCountedSyncedToOrchestrator()
 
         //THEN
-        assertRepo.assertSharingMemberRecordUpdates(sentUpdates, listOf(SharingMemberRecordUpdateRequest(task.recordId, true)))
+        assertRepo.assertSharingMemberRecordUpdates(sentUpdates, listOf(SharingMemberRecordUpdateV7Request(task.recordId, true)))
     }
 
     /**
@@ -54,7 +92,7 @@ class SyncGoldenRecordCountedV7IT : UnscheduledGateTestBaseV7() {
         val sentUpdates = testDataClient.businessPartner.goldenRecordCountedSyncedToOrchestrator()
 
         //THEN
-        assertRepo.assertSharingMemberRecordUpdates(sentUpdates, tasks.map { SharingMemberRecordUpdateRequest(it.recordId, true) })
+        assertRepo.assertSharingMemberRecordUpdates(sentUpdates, tasks.map { SharingMemberRecordUpdateV7Request(it.recordId, true) })
     }
 
     /**

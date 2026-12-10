@@ -27,9 +27,6 @@ import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDesc
  */
 interface IBasePhysicalPostalAddressDto {
 
-    // OpenAPI description for complex field does not work!
-    val geographicCoordinates: GeoCoordinateDto?
-
     @get:Schema(description = PostalAddressDescription.country)
     val country: String?
 

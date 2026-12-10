@@ -21,9 +21,9 @@ package org.eclipse.tractusx.bpdm.test.testdata.gate
 
 import org.eclipse.tractusx.bpdm.common.dto.AddressType
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerRole
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.AlternativePostalAddressV7Dto
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.GeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.PhysicalPostalAddressV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.StreetV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.AddressRepresentationInputV7Dto
@@ -106,7 +106,7 @@ class GateInputFactory(
 
         private fun createPhysicalAddress(): PhysicalPostalAddressV7Dto{
             return PhysicalPostalAddressV7Dto(
-                geographicCoordinates = GeoCoordinateDto(longitude = random.nextDouble(), latitude = random.nextDouble(), altitude = random.nextDouble()),
+                geographicCoordinates = GeoCoordinateV7Dto(longitude = random.nextDouble(), latitude = random.nextDouble(), altitude = random.nextDouble()),
                 country = getCountryReference(),
                 administrativeAreaLevel1 = testMetadata.adminAreas.random(random),
                 administrativeAreaLevel2 = "Admin Level 2 $seed",
@@ -136,7 +136,7 @@ class GateInputFactory(
 
         private fun createAlternativeAddress(): AlternativePostalAddressV7Dto{
             return AlternativePostalAddressV7Dto(
-                geographicCoordinates = GeoCoordinateDto(longitude = random.nextDouble(), latitude = random.nextDouble(), altitude = random.nextDouble()),
+                geographicCoordinates = GeoCoordinateV7Dto(longitude = random.nextDouble(), latitude = random.nextDouble(), altitude = random.nextDouble()),
                 country = getCountryReference(),
                 administrativeAreaLevel1 =  testMetadata.adminAreas.random(random),
                 postalCode = "Alt Postal Code $seed",

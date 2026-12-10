@@ -25,6 +25,7 @@ import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.IdentifierBusinessPa
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.IdentifierTypeDetailV6Dto
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.IdentifierTypeV6Dto
 import org.eclipse.tractusx.bpdm.pool.v6.UnscheduledPoolTestBaseV6
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.springframework.web.reactive.function.client.WebClientResponseException
@@ -49,6 +50,7 @@ class IdentifierTypeCreateV6IT: UnscheduledPoolTestBaseV6() {
      * WHEN operator creates valid identifier type
      * THEN operator can find new identifier type in available metadata
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @ParameterizedTest(name = "{displayName} - {arguments}")
     @EnumSource(IdentifierBusinessPartnerTypeV6::class)
     fun `create new identifier type and find it`(type: IdentifierBusinessPartnerTypeV6){

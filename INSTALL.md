@@ -155,13 +155,12 @@ The following sections provide example use cases for default overrides.
 #### Overriding the Postgres Password
 
 The bundled Postgres uses a dedicated BPDM database user whose password is generated once and preserved across upgrades in the umbrella-managed `<release-name>-postgres-connection-config` Secret.
-To pin a known password instead, set it once at the umbrella level.
-The same value is shared with both the database and the applications automatically, so no per-service datasource configuration is required:
+To pin a known password instead, set it under `bpdmDatabase`, which also configures the user and database names.
+The database and the applications read the same Secret, so no per-service datasource configuration is required:
 
 ```yaml
-postgres:
-  customUser:
-    password: $PASSWORD
+bpdmDatabase:
+  password: $PASSWORD
 ```
 
 #### Overriding OAuth Client Secrets
@@ -184,29 +183,30 @@ bpdmRealm:
 ```
 
 The available client keys are `admin`, `gate`, `pool`, `orchestrator`, `cleaningDummy`, `gateInputConsumer`, `gateInputManager`, `gateOutputConsumer`, `participant`, `sharingMember`, `taskCreator`, `refinerClean`, `refinerCleanAndSync` and `refinerPoolSync`.
-The umbrella wires each application to its client automatically, so no per-service client configuration is needed when using the bundled Keycloak.
+The umbrella wires each application to its client in its `values.yaml` (the `clients` values of each service), so no per-service client configuration is needed when using the bundled Keycloak.
 
 #### Insecure Installation
 
 For non-production purposes you may want to install BPDM applications that are not authenticated.
 All BPDM applications offer a Spring profile to quickly remove all authentication configuration for their APIs and client connections.
+Setting `auth.enabled` to `false` activates that profile.
 In this case you can also disable the bundled Keycloak dependency from being deployed.
 
 ```yaml
 keycloak:
   enabled: false
 bpdm-gate:
-  springProfiles:
-    - no-auth
+  auth:
+    enabled: false
 bpdm-pool:
-  springProfiles:
-    - no-auth
+  auth:
+    enabled: false
 bpdm-cleaning-service-dummy:
-  springProfiles:
-    - no-auth
+  auth:
+    enabled: false
 bpdm-orchestrator:
-  springProfiles:
-    - no-auth
+  auth:
+    enabled: false
 ```
 
 You can also more fine-granularly remove authentication on APIs and BPDM client connections.
@@ -222,9 +222,19 @@ However, for production it is recommended to host dedicated Postgres and Keycloa
 > * Postgres (18.0 supported)
 > * Keycloak (26.7.0 supported)
 
-Disable the bundled dependencies and supply the connection settings through each service's `applicationConfig` (non-secret values) and `applicationSecrets` (credentials).
+Disable the bundled dependencies and override the connection settings in each service's `database`, `auth` and `clients` values; the umbrella's `values.yaml` shows how they point to the bundled dependencies by default.
 Gate, Pool and Orchestrator connect to the database; the Cleaning Service Dummy only needs the authentication settings.
-When connecting to an external IdP you also need to provide the client secrets for the outbound BPDM client connections (under `applicationSecrets.bpdm.client`), matching the clients configured in that IdP.
+Credentials are read from existing Secrets, so create those first.
+When connecting to an external IdP, the client secrets must match the clients configured in that IdP.
+
+```bash
+kubectl create secret generic bpdm-database --from-literal=password=$DB_PASSWORD
+kubectl create secret generic bpdm-clients \
+  --from-literal=gate-orchestrator=$GATE_ORCH_CLIENT_SECRET \
+  --from-literal=gate-pool=$GATE_POOL_CLIENT_SECRET \
+  --from-literal=pool-orchestrator=$POOL_ORCH_CLIENT_SECRET \
+  --from-literal=cleaning-dummy-orchestrator=$CLEANING_DUMMY_ORCH_CLIENT_SECRET
+```
 
 ```yaml
 postgres:
@@ -232,78 +242,53 @@ postgres:
 keycloak:
   enabled: false
 bpdm-gate:
-  applicationConfig:
-    bpdm:
-      datasource:
-        host: remote-postgres
-      security:
-        auth-server-url: "https://remote-keycloak/auth"
-        realm: BPDM
-  applicationSecrets:
-    spring:
-      datasource:
-        username: bpdm
-        password: $DB_PASSWORD
-    bpdm:
-      client:
-        orchestrator:
-          registration:
-            client-secret: $GATE_ORCH_CLIENT_SECRET
-        pool:
-          registration:
-            client-secret: $GATE_POOL_CLIENT_SECRET
+  database:
+    host: remote-postgres
+    existingSecret: bpdm-database
+  auth:
+    serverUrl: "https://remote-keycloak/auth"
+  clients:
+    orchestrator:
+      existingSecret: bpdm-clients
+      existingSecretKey: gate-orchestrator
+    pool:
+      existingSecret: bpdm-clients
+      existingSecretKey: gate-pool
 bpdm-pool:
-  applicationConfig:
-    bpdm:
-      datasource:
-        host: remote-postgres
-      security:
-        auth-server-url: "https://remote-keycloak/auth"
-        realm: BPDM
-  applicationSecrets:
-    spring:
-      datasource:
-        username: bpdm
-        password: $DB_PASSWORD
-    bpdm:
-      client:
-        orchestrator:
-          registration:
-            client-secret: $POOL_ORCH_CLIENT_SECRET
+  database:
+    host: remote-postgres
+    existingSecret: bpdm-database
+  auth:
+    serverUrl: "https://remote-keycloak/auth"
+  clients:
+    orchestrator:
+      existingSecret: bpdm-clients
+      existingSecretKey: pool-orchestrator
 bpdm-orchestrator:
-  applicationConfig:
-    bpdm:
-      datasource:
-        host: remote-postgres
-      security:
-        auth-server-url: "https://remote-keycloak/auth"
-        realm: BPDM
-  applicationSecrets:
-    spring:
-      datasource:
-        username: bpdm
-        password: $DB_PASSWORD
+  database:
+    host: remote-postgres
+    existingSecret: bpdm-database
+  auth:
+    serverUrl: "https://remote-keycloak/auth"
 bpdm-cleaning-service-dummy:
-  applicationConfig:
-    bpdm:
-      client:
-        orchestrator:
-          provider:
-            issuer-uri: "https://remote-keycloak/auth/realms/BPDM"
-  applicationSecrets:
-    bpdm:
-      client:
-        orchestrator:
-          registration:
-            client-secret: $CLEANING_DUMMY_ORCH_CLIENT_SECRET
+  auth:
+    serverUrl: "https://remote-keycloak/auth"
+  clients:
+    orchestrator:
+      existingSecret: bpdm-clients
+      existingSecretKey: cleaning-dummy-orchestrator
 ```
 
-You can combine this configuration with the examples for overriding passwords and secrets to adapt BPDM's connection configuration to your wishes.
+The services keep using the `BPDM` realm and their default client IDs; set `auth.realm` and `clients.<service>.clientId` when your IdP names them differently.
+Each chart's README lists all of its values.
 
 ### Fine-granular Configuration
 
-You can configure all BPDM applications over Helm values more fine-granularly via the `applicationConfig` and `applicationSecrets`.
-Values under these groups are directly injected as application properties in the deployed containers.
+Each service chart offers dedicated values for the settings a deployment typically changes, such as `database`, `auth`, `clients` and `contextPath`; its README documents them.
+Host names, URLs and Secret names in these values may use templates such as `{{ .Release.Name }}`, and credentials are always read from existing Secrets.
+Beyond those, you can configure all BPDM applications via `applicationConfig` and `applicationSecrets`, which are injected directly as application properties, or via Secrets listed in `externalApplicationConfig`, each holding an `application.yml`.
+
+The sources override each other in this order, last one wins: dedicated values, `externalApplicationConfig` (in list order), `applicationConfig`, `applicationSecrets`.
 
 As a reference of what can be changed have a look at the respective application properties files of each application:
 - [BPDM Gate](bpdm-gate/src/main/resources/application.yml)
@@ -396,10 +381,10 @@ The following instructions assume you are using the BPDM helm chart to deploy th
 
 1. Disable the bundled Keycloak dependency
 2. Set the authentication server to the Central-IDP instance used by the Portal
-3. Override the default client secrets with the ones used in the Portal's Central-IDP
+3. Override the default client secrets with the ones used in the Portal's Central-IDP, stored in a Secret as shown in [Use External Dependencies](#use-external-dependencies)
 4. Expose the Pool over ingress on context path `pool` to make it available to the Portal
 5. Expose the Portal Gate over ingress on context path `companies/test-company` to make it available to the Portal
-6. Configure the Gate to have **no** owner as it needs to be used by multiple companies to manage their own sites and addresses
+6. Leave the Gate without an owner (`ownerBpnL` empty) as it needs to be used by multiple companies to manage their own sites and addresses
 
 ```yaml
 # Helm Values Overwrite
@@ -418,69 +403,54 @@ bpdm-pool:
         paths:
           - path: "/pool(/|$)(.*)"
             pathType: "ImplementationSpecific"
+  auth:
+    serverUrl: "http://central-idp-host-name/auth"
+    realm: CX-Central
+  clients:
+    orchestrator:
+      existingSecret: bpdm-clients
+      existingSecretKey: pool-orchestrator
   applicationConfig:
     server:
       forward-headers-strategy: "FRAMEWORK"
-    bpdm:
-      security:
-        auth-server-url: "http://central-idp-host-name/auth"
-  applicationSecrets:
-    bpdm:
-      client:
-        orchestrator:
-          registration:
-            client-secret: $POOL_ORCH_CLIENT_SECRET
 bpdm-gate:
   ingress:
     enabled: true
     annotations:
-        nginx.ingress.kubernetes.io/rewrite-target: "/$2"
-        nginx.ingress.kubernetes.io/use-regex: "true"
-        nginx.ingress.kubernetes.io/x-forwarded-prefix: "/companies/test-company"
+      nginx.ingress.kubernetes.io/rewrite-target: "/$2"
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/x-forwarded-prefix: "/companies/test-company"
     hosts:
-        - host: "bpdm-host-name"
-          paths:
-            - path: "/companies/test-company(/|$)(.*)"
-              pathType: "ImplementationSpecific"
+      - host: "bpdm-host-name"
+        paths:
+          - path: "/companies/test-company(/|$)(.*)"
+            pathType: "ImplementationSpecific"
+  manualSharing: true
+  auth:
+    serverUrl: "http://central-idp-host-name/auth"
+    realm: CX-Central
+  clients:
+    orchestrator:
+      existingSecret: bpdm-clients
+      existingSecretKey: gate-orchestrator
+    pool:
+      existingSecret: bpdm-clients
+      existingSecretKey: gate-pool
   applicationConfig:
     server:
       forward-headers-strategy: "FRAMEWORK"
-    bpdm:
-      bpn:
-        owner-bpn-l: null
-      tasks:
-        creation:
-          fromSharingMember:
-            starts-as-ready: false
-      security:
-        auth-server-url: "http://central-idp-host-name/auth"
-  applicationSecrets:
-    bpdm:
-      client:
-        orchestrator:
-          registration:
-            client-secret: $GATE_ORCH_CLIENT_SECRET
-        pool:
-          registration:
-            client-secret: $GATE_POOL_CLIENT_SECRET
 bpdm-orchestrator:
-  applicationConfig:
-    bpdm:
-      security:
-        auth-server-url: "http://central-idp-host-name/auth"
+  auth:
+    serverUrl: "http://central-idp-host-name/auth"
+    realm: CX-Central
 bpdm-cleaning-service-dummy:
-  applicationConfig:
-    bpdm:
-      client:
-        orchestrator:
-          provider:
-            issuer-uri: "https://central-idp-host-name/auth/realms/CX-Central"
-  applicationSecrets:
-    bpdm:
-      client:
-        orchestrator:
-          registration:
-            client-secret: $CLEANING_DUMMY_ORCH_CLIENT_SECRET
+  auth:
+    serverUrl: "http://central-idp-host-name/auth"
+    realm: CX-Central
+  clients:
+    orchestrator:
+      existingSecret: bpdm-clients
+      existingSecretKey: cleaning-dummy-orchestrator
 ```
 
 #### Create BPDM marketplace apps
@@ -520,7 +490,7 @@ The new Gate should be configured in the following way:
 2. Set the subscribing company's BPNL as the owner of that Gate
 3. Set the authentication server to the Central-IDP instance used by the Portal
 4. Set the Gate's Orchestrator and Pool client base-urls so that the Gate can find the existing components
-5. Use the client credentials of the created technical users to configure the connection to the Orchestrator and Pool
+5. Use the client credentials of the created technical users to configure the connection to the Orchestrator and Pool; store their client secrets in a Secret (here `bpdm-gate-clients` with the keys `orchestrator` and `pool`)
 6. Make sure the Gate is accessible to your EDC (either by local host name or ingress)
 7. Optionally, configure whether uploaded business partner data should be automatically shared to the golden record process according to the subscribing companies wishes
 
@@ -536,36 +506,22 @@ bpdm-orchestrator:
 bpdm-cleaning-service-dummy:
   enabled: false
 bpdm-gate:
-  applicationConfig:
-    bpdm:
-      bpn:
-        owner-bpn-l: BPNLXXXXXXXXXXXX
-      tasks:
-        creation:
-          fromSharingMember:
-            starts-as-ready: false/true
-      security:
-        auth-server-url: "http://central-idp-host-name/auth"
-      client:
-        orchestrator:
-          base-url: "orchestrator-api-url"
-          registration:
-            client-id: $BPDM_ORCHESTRATOR_TASK_CREATOR_CLIENT_ID
-        pool:
-          base-url: "pool-api-url"
-          registration:
-            client-id: $BPDM_POOL_SHARING_CONSUMER_CLIENT_ID
-  applicationSecrets:
-    bpdm:
-      client:
-        orchestrator:
-          registration:
-            client-secret: $BPDM_ORCHESTRATOR_TASK_CREATOR_CLIENT_SECRET
-        pool:
-          registration:
-            client-secret: $BPDM_POOL_SHARING_CONSUMER_CLIENT_SECRET
-
-
+  ownerBpnL: BPNLXXXXXXXXXXXX
+  manualSharing: false/true
+  auth:
+    serverUrl: "http://central-idp-host-name/auth"
+    realm: CX-Central
+  clients:
+    orchestrator:
+      url: "orchestrator-api-url"
+      clientId: $BPDM_ORCHESTRATOR_TASK_CREATOR_CLIENT_ID
+      existingSecret: bpdm-gate-clients
+      existingSecretKey: orchestrator
+    pool:
+      url: "pool-api-url"
+      clientId: $BPDM_POOL_SHARING_CONSUMER_CLIENT_ID
+      existingSecret: bpdm-gate-clients
+      existingSecretKey: pool
 ```
 
 ## NOTICE

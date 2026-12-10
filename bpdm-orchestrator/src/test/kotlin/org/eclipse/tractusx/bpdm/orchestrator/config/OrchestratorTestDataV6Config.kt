@@ -19,13 +19,14 @@
 
 package org.eclipse.tractusx.bpdm.orchestrator.config
 
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv7.TaskV7Mapper.toV7
 import org.eclipse.tractusx.bpdm.orchestrator.v6.util.OrchestratorAssertRepositoryV6
 import org.eclipse.tractusx.bpdm.orchestrator.v6.util.OrchestratorTestDataClientV6
 import org.eclipse.tractusx.bpdm.test.testdata.orchestrator.OrchestratorExpectedResultFactoryV6
 import org.eclipse.tractusx.bpdm.test.testdata.orchestrator.OrchestratorRequestFactoryCommon
 import org.eclipse.tractusx.bpdm.test.testdata.orchestrator.OrchestratorRequestFactoryV6
 import org.eclipse.tractusx.bpdm.test.testdata.orchestrator.TestMetadataReferences
-import org.eclipse.tractusx.orchestrator.api.v6.client.OrchestratorApiClientV6
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.client.OrchestratorV6Client
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -55,7 +56,7 @@ class OrchestratorTestDataV6Config {
         return OrchestratorExpectedResultFactoryV6(
             taskConfigProperties.taskPendingTimeout,
             taskConfigProperties.taskRetentionTimeout,
-            stateMachineConfigProperties.modeSteps
+            stateMachineConfigProperties.modeSteps.entries.associate { (mode, steps) -> mode.toV7() to steps.map { it.toV7() } }
         )
     }
 
@@ -66,7 +67,7 @@ class OrchestratorTestDataV6Config {
 
     @Bean
     fun orchestratorTestDataClientV6(
-        orchestratorClient: OrchestratorApiClientV6,
+        orchestratorClient: OrchestratorV6Client,
         requestFactory: OrchestratorRequestFactoryV6
     ): OrchestratorTestDataClientV6{
         return OrchestratorTestDataClientV6(

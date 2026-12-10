@@ -11,7 +11,7 @@ maven/mavencentral/com.fasterxml.jackson.jakarta.rs/jackson-jakarta-rs-json-prov
 maven/mavencentral/com.fasterxml.jackson.jakarta.rs/jackson-jakarta-rs-yaml-provider/2.21.7, Apache-2.0, approved, #29992
 maven/mavencentral/com.fasterxml.jackson.module/jackson-module-jakarta-xmlbind-annotations/2.21.7, Apache-2.0, approved, #25588
 maven/mavencentral/com.fasterxml/classmate/1.7.3, Apache-2.0, approved, #24482
-maven/mavencentral/com.github.dasniko/testcontainers-keycloak/4.3.1, Apache-2.0, approved, #31028
+maven/mavencentral/com.github.dasniko/testcontainers-keycloak/4.4.1, Apache-2.0, approved, #32913
 maven/mavencentral/com.github.docker-java/docker-java-api/3.7.1, Apache-2.0, approved, #26612
 maven/mavencentral/com.github.docker-java/docker-java-transport-zerodep/3.7.1, Apache-2.0 AND MPL-2.0, approved, #25269
 maven/mavencentral/com.github.docker-java/docker-java-transport/3.7.1, Apache-2.0, approved, #26615
@@ -22,8 +22,8 @@ maven/mavencentral/com.github.java-json-tools/msg-simple/1.2, Apache-2.0 OR LGPL
 maven/mavencentral/com.github.stephenc.jcip/jcip-annotations/1.0-1, Apache-2.0, approved, CQ21949
 maven/mavencentral/com.ibm.async/asyncutil/0.1.0, Apache-2.0, approved, clearlydefined
 maven/mavencentral/com.jayway.jsonpath/json-path/2.10.0, Apache-2.0, approved, clearlydefined
-maven/mavencentral/com.nimbusds/content-type/2.3, Apache-2.0, approved, clearlydefined
-maven/mavencentral/com.nimbusds/lang-tag/1.7, Apache-2.0, approved, clearlydefined
+maven/mavencentral/com.nimbusds/content-type/2.3, Apache-2.0, approved, #33103
+maven/mavencentral/com.nimbusds/lang-tag/1.7, Apache-2.0, approved, #33046
 maven/mavencentral/com.nimbusds/nimbus-jose-jwt/10.9.1, Apache-2.0, approved, #29000
 maven/mavencentral/com.nimbusds/oauth2-oidc-sdk/11.38.2, Apache-2.0, approved, #30381
 maven/mavencentral/com.ninja-squad/springmockk/5.0.1, Apache-2.0, approved, clearlydefined
@@ -113,7 +113,7 @@ maven/mavencentral/net.bytebuddy/byte-buddy-agent/1.18.15, Apache-2.0, approved,
 maven/mavencentral/net.bytebuddy/byte-buddy/1.18.15, Apache-2.0 AND BSD-3-Clause, approved, #24658
 maven/mavencentral/net.java.dev.jna/jna/5.18.1, Apache-2.0 AND LGPL-2.1-or-later, approved, #23404
 maven/mavencentral/net.minidev/accessors-smart/2.6.0, Apache-2.0, approved, #24380
-maven/mavencentral/net.minidev/json-smart/2.6.0, Apache-2.0, approved, clearlydefined
+maven/mavencentral/net.minidev/json-smart/2.6.0, Apache-2.0, approved, #33266
 maven/mavencentral/org.antlr/antlr4-runtime/4.13.2, BSD-3-Clause, approved, #10767
 maven/mavencentral/org.apache.commons/commons-collections4/4.5.0, Apache-2.0 AND LicenseRef-Public-Domain, approved, #20791
 maven/mavencentral/org.apache.commons/commons-compress/1.28.0, Apache-2.0 AND (Apache-2.0 AND BSD-3-Clause), approved, #22677
@@ -138,15 +138,15 @@ maven/mavencentral/org.checkerframework/checker-qual/3.55.1, MIT, approved, #299
 maven/mavencentral/org.eclipse.angus/angus-activation/2.0.3, EPL-2.0 OR GPL-2.0-only with Classpath-exception-2.0, approved, ee4j.angus
 maven/mavencentral/org.eclipse.angus/angus-mail/2.0.5, EPL-2.0 OR GPL-2.0-only with Classpath-exception-2.0, approved, ee4j.angus
 maven/mavencentral/org.eclipse.microprofile.openapi/microprofile-openapi-api/4.1.1, Apache-2.0, approved, technology.microprofile
-maven/mavencentral/org.eclipse.tractusx/bpdm-cleaning-service-dummy/7.6.0,Apache-2.0, approved, automotive.tractusx
-maven/mavencentral/org.eclipse.tractusx/bpdm-common-test/7.6.0,Apache-2.0, approved, automotive.tractusx
-maven/mavencentral/org.eclipse.tractusx/bpdm-common/7.6.0,Apache-2.0, approved, automotive.tractusx
-maven/mavencentral/org.eclipse.tractusx/bpdm-gate-api/7.6.0,Apache-2.0, approved, automotive.tractusx
-maven/mavencentral/org.eclipse.tractusx/bpdm-gate/7.6.0,Apache-2.0, approved, automotive.tractusx
-maven/mavencentral/org.eclipse.tractusx/bpdm-orchestrator-api/7.6.0,Apache-2.0, approved, automotive.tractusx
-maven/mavencentral/org.eclipse.tractusx/bpdm-orchestrator/7.6.0,Apache-2.0, approved, automotive.tractusx
-maven/mavencentral/org.eclipse.tractusx/bpdm-pool-api/7.6.0,Apache-2.0, approved, automotive.tractusx
-maven/mavencentral/org.eclipse.tractusx/bpdm-pool/7.6.0,Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-cleaning-service-dummy/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-common-test/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-common/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-gate-api/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-gate/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-orchestrator-api/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-orchestrator/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-pool-api/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
+maven/mavencentral/org.eclipse.tractusx/bpdm-pool/7.7.0-SNAPSHOT, Apache-2.0, approved, automotive.tractusx
 maven/mavencentral/org.flywaydb/flyway-core/12.4.0, Apache-2.0, approved, #28718
 maven/mavencentral/org.flywaydb/flyway-database-postgresql/12.4.0, Apache-2.0, approved, #28703
 maven/mavencentral/org.glassfish.jaxb/codemodel/4.0.9, BSD-3-Clause, approved, ee4j.jaxb-impl
@@ -171,9 +171,9 @@ maven/mavencentral/org.jboss.resteasy/resteasy-core/6.2.15.Final, Apache-2.0, ap
 maven/mavencentral/org.jboss.resteasy/resteasy-jackson2-provider/6.2.15.Final, Apache-2.0, approved, clearlydefined
 maven/mavencentral/org.jboss.resteasy/resteasy-jaxb-provider/6.2.15.Final, Apache-2.0, approved, clearlydefined
 maven/mavencentral/org.jboss.resteasy/resteasy-multipart-provider/6.2.15.Final, Apache-2.0, approved, clearlydefined
-maven/mavencentral/org.jboss.shrinkwrap/shrinkwrap-api/2.0.0-beta-3, Apache-2.0, approved, #31029
-maven/mavencentral/org.jboss.shrinkwrap/shrinkwrap-impl-base/2.0.0-beta-3, Apache-2.0, approved, #31026
-maven/mavencentral/org.jboss.shrinkwrap/shrinkwrap-spi/2.0.0-beta-3, Apache-2.0, approved, #31027
+maven/mavencentral/org.jboss.shrinkwrap/shrinkwrap-api/2.0.0.Final, Apache-2.0, approved, #31029
+maven/mavencentral/org.jboss.shrinkwrap/shrinkwrap-impl-base/2.0.0.Final, Apache-2.0, approved, #31026
+maven/mavencentral/org.jboss.shrinkwrap/shrinkwrap-spi/2.0.0.Final, Apache-2.0, approved, #31027
 maven/mavencentral/org.jboss/jandex/2.4.5.Final, Apache-2.0, approved, clearlydefined
 maven/mavencentral/org.jetbrains.kotlin/kotlin-reflect/2.4.21, Apache-2.0, approved, #30182
 maven/mavencentral/org.jetbrains.kotlin/kotlin-stdlib-common/1.8.0, Apache-2.0, approved, #8910
@@ -190,8 +190,8 @@ maven/mavencentral/org.junit.jupiter/junit-jupiter-params/6.0.3, EPL-2.0, approv
 maven/mavencentral/org.junit.jupiter/junit-jupiter/6.0.3, EPL-2.0, approved, #25620
 maven/mavencentral/org.junit.platform/junit-platform-commons/6.0.3, EPL-2.0, approved, #22893
 maven/mavencentral/org.junit.platform/junit-platform-engine/6.0.3, EPL-2.0, approved, #23933
-maven/mavencentral/org.keycloak/keycloak-admin-client/26.0.11, Apache-2.0, approved, #26481
-maven/mavencentral/org.keycloak/keycloak-client-common-synced/26.0.11, Apache-2.0, approved, #22754
+maven/mavencentral/org.keycloak/keycloak-admin-client/26.0.13, Apache-2.0, approved, #26481
+maven/mavencentral/org.keycloak/keycloak-client-common-synced/26.0.13, Apache-2.0, approved, #22754
 maven/mavencentral/org.mockito/mockito-junit-jupiter/5.23.0, MIT, approved, #26528
 maven/mavencentral/org.objenesis/objenesis/3.3, Apache-2.0, approved, #19727
 maven/mavencentral/org.opentest4j/opentest4j/1.3.0, Apache-2.0, approved, #9713

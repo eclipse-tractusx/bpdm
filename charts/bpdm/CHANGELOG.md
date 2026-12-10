@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
+## [7.3.0] - tbd
+
+### Breaking
+
+- The umbrella connects the BPDM services to the bundled Postgres and Keycloak and to each other through their `database`, `auth` and `clients` values, set in its `values.yaml`, instead of generated config Secrets. The `<release>-client-url-config` and `<release>-*-keycloak-config` Secrets, their name helpers and the `application.yml` key of `<release>-postgres-connection-config` are removed, and the services no longer default to `externalApplicationConfig` entries. Values that still list those helpers in `externalApplicationConfig` fail to render.
+- The `helm test` hook no longer runs the bpdm-system-tester. It now checks that the release deployed correctly: every BPDM application answers its readiness probe through its Service, and the Gate rejects anonymous requests but accepts a token the bundled Keycloak issued to `BPDM_GATE_INPUT_MANAGER`. `tests.image` now names a curl image, `tests.filterTags` and the tester Keycloak config Secret are removed, and the client-url-config Secret no longer carries Gate base-urls.
+
+### Added
+
+- The BPDM service charts offer dedicated values for the typical deployment settings: `database`, `auth`, `clients`, `contextPath`, and for the Gate `ownerBpnL` and `manualSharing`. Each chart's README documents them. `externalApplicationConfig`, `applicationConfig` and `applicationSecrets` override them.
+- `bpdmDatabase` configures the BPDM database user in the bundled Postgres: user name, database name and password. The services read all three from the generated `<release>-postgres-connection-config` Secret. `postgres.customUser.name`, `database` and `password` still take precedence when set.
+
+### Changed
+
+- The bundled Keycloak now imports a minimal `BPDM` realm: the BPDM clients, their roles and service accounts, and the `bpn` claim. Keycloak supplies its own defaults for everything else. Tokens no longer carry the `client_id`, `clientHost` and `clientAddress` claims, the `uma_protection` role or the default realm and `account` roles. `BPDM_ORCHESTRATOR` tokens now carry the `bpn` claim like those of the other clients. An existing realm is not re-imported, so upgraded installations keep their current realm.
+
 ## [7.2.0] - 2026-11-26
 
 ### Breaking

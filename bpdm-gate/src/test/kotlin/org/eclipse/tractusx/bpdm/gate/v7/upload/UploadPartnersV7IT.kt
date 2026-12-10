@@ -21,7 +21,6 @@ package org.eclipse.tractusx.bpdm.gate.v7.upload
 
 import org.assertj.core.api.Assertions
 import org.eclipse.tractusx.bpdm.common.dto.AddressType
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.*
@@ -207,7 +206,7 @@ class UploadPartnersV7IT: UnscheduledGateTestBaseV7() {
                 name = "Address Name",
                 addressType = AddressType.SiteMainAddress,
                 physicalPostalAddress =  PhysicalPostalAddressV7Dto(
-                    geographicCoordinates = GeoCoordinateDto(7.619, 45.976, 4478.0),
+                    geographicCoordinates = GeoCoordinateV7Dto(7.619, 45.976, 4478.0),
                     country = "US",
                     postalCode = "70547",
                     city = "Atlanta",
@@ -234,7 +233,7 @@ class UploadPartnersV7IT: UnscheduledGateTestBaseV7() {
                     deliveryServiceType = DeliveryServiceType.PO_BOX,
                     deliveryServiceQualifier = "DHL",
                     deliveryServiceNumber = "1234",
-                    geographicCoordinates = GeoCoordinateDto(7.619, 45.976, 4478.0),
+                    geographicCoordinates = GeoCoordinateV7Dto(7.619, 45.976, 4478.0),
                     postalCode = "70547",
                     administrativeAreaLevel1 = "adminAreaLevel1RegionCode_2",
                 )
@@ -267,6 +266,34 @@ class UploadPartnersV7IT: UnscheduledGateTestBaseV7() {
                 alternativePostalAddress = validEntry1.address.alternativePostalAddress?.copy(country = "YY")
             )
         )
+
+        val partialCoordinatesEntry = validEntry1.copy(
+            externalId = "external-partial-coordinates",
+            address = validEntry1.address.copy(
+                physicalPostalAddress = validEntry1.address.physicalPostalAddress.copy(
+                    geographicCoordinates = GeoCoordinateV7Dto(longitude = 7.619, latitude = null, altitude = 4478.0)
+                ),
+                alternativePostalAddress = validEntry1.address.alternativePostalAddress?.copy(
+                    geographicCoordinates = GeoCoordinateV7Dto(longitude = null, latitude = 45.976, altitude = 4478.0)
+                )
+            )
+        )
+    }
+
+    /**
+     * WHEN uploading CSV file whose geographic coordinates lack a longitude or a latitude
+     * THEN business partner inputs returned with the missing coordinate values absent
+     */
+    @Test
+    fun `upload CSV file with partial geographic coordinates`() {
+        //WHEN
+        val partnerUploadFile = ClassPathResource("testData/partial_coordinates_partner_data.csv")
+        val response = gateClient.partnerUpload.uploadPartnerCsvFile(partnerUploadFile).body!!
+
+        //THEN
+        val expectedResponse = listOf(ExpectedResponses.partialCoordinatesEntry)
+
+        assertRepo.assertBusinessPartnerInput(response, expectedResponse)
     }
 
     /**

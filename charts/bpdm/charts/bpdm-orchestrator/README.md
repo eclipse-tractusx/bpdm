@@ -31,12 +31,26 @@ A Helm chart for deploying the BPDM Orchestrator service
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchExpressions[0].operator | string | `"DoesNotExist"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `100` |  |
-| applicationConfig | string | `nil` |  |
-| applicationSecrets | string | `nil` |  |
+| applicationConfig | string | `nil` | Spring Boot properties |
+| applicationSecrets | string | `nil` | Spring Boot properties stored in a Secret |
+| auth.enabled | bool | `true` | `false` activates the `no-auth` profile |
+| auth.realm | string | `""` | Realm (app default `BPDM`) |
+| auth.resourceClientId | string | `""` | Client whose token roles grant permissions here (app default `BPDM_ORCHESTRATOR`) |
+| auth.serverUrl | string | `""` | Identity provider base URL, e.g. `https://idp.example.com/auth`; also issues the client tokens |
 | autoscaling.enabled | bool | `false` |  |
 | configMountSecurity.readOnly | bool | `true` |  |
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
-| externalApplicationConfig | list | `[]` |  |
+| contextPath | string | `""` | Servlet context path, e.g. `/pool`; probe paths are prefixed with it |
+| database.existingSecret | string | `""` | Existing Secret with the database password |
+| database.existingSecretDatabaseKey | string | `""` | Database name key in `existingSecret`; `name` applies when the Secret lacks it |
+| database.existingSecretPasswordKey | string | `"password"` | Password key in `existingSecret` |
+| database.existingSecretUsernameKey | string | `""` | Username key in `existingSecret`; `username` applies when the Secret lacks it |
+| database.host | string | `""` | PostgreSQL host (app default `localhost`) |
+| database.maxPoolSize | int | `nil` | Maximum connection pool size (app default `10`) |
+| database.name | string | `""` | Database name (app default `bpdm`) |
+| database.port | int | `nil` | PostgreSQL port (app default `5432`) |
+| database.username | string | `""` | Database user (app default `bpdm`) |
+| externalApplicationConfig | list | `[]` | Existing Secrets, each with an `application.yml` key, loaded as Spring config |
 | fullnameOverride | string | `nil` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |

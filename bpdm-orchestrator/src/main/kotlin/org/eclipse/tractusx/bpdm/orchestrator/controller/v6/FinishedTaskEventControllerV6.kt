@@ -20,21 +20,25 @@
 package org.eclipse.tractusx.bpdm.orchestrator.controller.v6
 
 import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
+import org.eclipse.tractusx.bpdm.common.service.toPageRequest
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.OrchestratorFinishedTaskEventV6Api
+import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.FinishedTaskEventsV6Response
 import org.eclipse.tractusx.bpdm.orchestrator.config.PermissionConfigProperties
-import org.eclipse.tractusx.bpdm.orchestrator.service.application.v6.GoldenRecordTaskEventApplicationV6Service
-import org.eclipse.tractusx.orchestrator.api.v6.FinishedTaskEventApiV6
-import org.eclipse.tractusx.orchestrator.api.v6.model.FinishedTaskEventsResponseV6
+import org.eclipse.tractusx.bpdm.orchestrator.mapper.apiv6.ApiV6TaskMapper
+import org.eclipse.tractusx.bpdm.orchestrator.service.application.GoldenRecordTaskFinishedEventSearchApplicationService
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.RestController
 import java.time.Instant
 
 @RestController
 class FinishedTaskEventControllerV6(
-    private val taskEventApplicationService: GoldenRecordTaskEventApplicationV6Service
-): FinishedTaskEventApiV6 {
+    private val goldenRecordTaskFinishedEventSearchApplicationService: GoldenRecordTaskFinishedEventSearchApplicationService,
+    private val apiV6TaskMapper: ApiV6TaskMapper
+): OrchestratorFinishedTaskEventV6Api {
 
     @PreAuthorize("hasAuthority(${PermissionConfigProperties.VIEW_TASK})")
-    override fun getEvents(timestamp: Instant, paginationRequest: PaginationRequest): FinishedTaskEventsResponseV6 {
-        return taskEventApplicationService.getFinishedTaskEvents(timestamp, paginationRequest)
-    }
+    override fun getEvents(timestamp: Instant, paginationRequest: PaginationRequest): FinishedTaskEventsV6Response =
+        apiV6TaskMapper.toFinishedTaskEventsResponse(
+            goldenRecordTaskFinishedEventSearchApplicationService.search(timestamp, paginationRequest.toPageRequest())
+        )
 }
