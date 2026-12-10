@@ -95,25 +95,25 @@ jobs:
         uses: helm/chart-testing-action@720270857a28afd41e2426521a7801db09e9b510  #v2.9.0
 
       - name: Download Pool Image
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  #v8.1
         with:
           name: bpdm-pool-docker
           path: /tmp
 
       - name: Download Gate Image
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  #v8.1
         with:
           name: bpdm-gate-docker
           path: /tmp
 
       - name: Download Orchestrator Image
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  #v8.1
         with:
           name: bpdm-orchestrator-docker
           path: /tmp
 
       - name: Download Cleaning Service Dummy Image
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  #v8.1
         with:
           name: bpdm-cleaning-service-dummy-docker
           path: /tmp
@@ -193,25 +193,25 @@ jobs:
           version: ${{ github.event.inputs.helm_version || 'latest' }}
 
       - name: Download Pool Image
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  #v8.1
         with:
           name: bpdm-pool-docker
           path: /tmp
 
       - name: Download Gate Image
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  #v8.1
         with:
           name: bpdm-gate-docker
           path: /tmp
 
       - name: Download Orchestrator Image
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  #v8.1
         with:
           name: bpdm-orchestrator-docker
           path: /tmp
 
       - name: Download Cleaning Service Dummy Image
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  #v8.1
         with:
           name: bpdm-cleaning-service-dummy-docker
           path: /tmp
