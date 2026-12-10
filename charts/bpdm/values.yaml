@@ -19,7 +19,7 @@
 
 # Connects the services to each other and to the bundled Postgres and Keycloak, with credentials from the
 # bpdmDatabase and bpdmRealm Secrets. Host names follow the nameOverride of postgres and keycloak below;
-# override them when you disable those dependencies.
+# override them when you disable those dependencies. The Secret names follow the release name only.
 bpdm-gate:
   enabled: true
   database:
