@@ -15,10 +15,15 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 
 - The BPDM service charts offer dedicated values for the typical deployment settings: `database`, `auth`, `clients`, `contextPath`, and for the Gate `ownerBpnL` and `manualSharing`. Each chart's README documents them. `externalApplicationConfig`, `applicationConfig` and `applicationSecrets` override them.
 - `bpdmDatabase` configures the BPDM database user in the bundled Postgres: user name, database name and password. The services read all three from the generated `<release>-postgres-connection-config` Secret. `postgres.customUser.name`, `database` and `password` still take precedence when set.
+- The bundled Postgres, Keycloak and Keycloak's Postgres have CPU and memory requests and limits. Without them they ran with the lowest priority and were the first to be starved of CPU and evicted on a busy node.
+- The BPDM service charts take JVM flags through `javaToolOptions`, defaulting to `-XX:MaxRAMPercentage=65` so the heap can use 65% of the container memory limit instead of the JVM's default 25%.
 
 ### Changed
 
 - The bundled Keycloak now imports a minimal `BPDM` realm: the BPDM clients, their roles and service accounts, and the `bpn` claim. Keycloak supplies its own defaults for everything else. Tokens no longer carry the `client_id`, `clientHost` and `clientAddress` claims, the `uma_protection` role or the default realm and `account` roles. `BPDM_ORCHESTRATOR` tokens now carry the `bpn` claim like those of the other clients. An existing realm is not re-imported, so upgraded installations keep their current realm.
+- The BPDM services request and are limited to less memory: Pool 900Mi (was 1200Mi), Gate 640Mi, Orchestrator 600Mi and Cleaning Service Dummy 400Mi (each was 1Gi).
+- The BPDM services request 50m CPU instead of 100m, and their probes time out after 3 seconds instead of 1.
+- The BPDM services' liveness and readiness probes all run every 10 seconds; Gate, Orchestrator and Cleaning Service Dummy probed every 5. Their startup probes start after 10 seconds instead of 30, with the same 230 seconds a start may take.
 
 ## [7.2.0] - 2026-11-26
 

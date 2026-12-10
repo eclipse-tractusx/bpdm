@@ -96,7 +96,15 @@ end, showcasing how a golden record process is realized for a single sharing mem
 | keycloak.mariadb.enabled | bool | `false` |  |
 | keycloak.nameOverride | string | `"bpdm-keycloak"` |  |
 | keycloak.postgres.enabled | bool | `true` |  |
+| keycloak.postgres.resources.limits.cpu | string | `"500m"` |  |
+| keycloak.postgres.resources.limits.memory | string | `"256Mi"` |  |
+| keycloak.postgres.resources.requests.cpu | string | `"50m"` |  |
+| keycloak.postgres.resources.requests.memory | string | `"128Mi"` |  |
 | keycloak.realm.import | bool | `true` |  |
+| keycloak.resources.limits.cpu | int | `1` |  |
+| keycloak.resources.limits.memory | string | `"1Gi"` |  |
+| keycloak.resources.requests.cpu | string | `"100m"` |  |
+| keycloak.resources.requests.memory | string | `"1Gi"` |  |
 | keycloak.service.httpPort | int | `80` |  |
 | postgres.customUser.existingSecret | string | `"{{ include \"bpdm.postgresConnectionConfig.name\" . }}"` |  |
 | postgres.customUser.secretKeys.database | string | `"database"` |  |
@@ -104,6 +112,10 @@ end, showcasing how a golden record process is realized for a single sharing mem
 | postgres.customUser.secretKeys.password | string | `"password"` |  |
 | postgres.enabled | bool | `true` |  |
 | postgres.nameOverride | string | `"bpdm-postgres"` |  |
+| postgres.resources.limits.cpu | int | `1` |  |
+| postgres.resources.limits.memory | string | `"1Gi"` |  |
+| postgres.resources.requests.cpu | string | `"100m"` |  |
+| postgres.resources.requests.memory | string | `"256Mi"` |  |
 | tests.enabled | bool | `false` |  |
 | tests.image.pullPolicy | string | `"IfNotPresent"` |  |
 | tests.image.registry | string | `"docker.io"` |  |

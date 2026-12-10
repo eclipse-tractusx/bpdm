@@ -89,6 +89,14 @@ postgres:
       name: username
       password: password
       database: database
+  # Memory request below the limit: Postgres releases memory, and part of its usage is file cache.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
 
 # BPDM database user in the bundled Postgres, stored in the generated "<release>-postgres-connection-config" Secret.
 bpdmDatabase:
@@ -116,8 +124,23 @@ keycloak:
       readOnly: true
   service:
     httpPort: 80
+  # Keycloak sizes its heap from the memory limit.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 1Gi
+    limits:
+      cpu: 1
+      memory: 1Gi
   postgres:
     enabled: true
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
   mariadb:
     enabled: false
 

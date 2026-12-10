@@ -12,6 +12,14 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 - `database.existingSecretUsernameKey` and `database.existingSecretDatabaseKey` read the database user and name from `database.existingSecret`.
 - Probe paths are prefixed with `contextPath`, so they stay relative to it.
 - `auth.enabled: false` activates the `no-auth` profile.
+- `javaToolOptions` passes JVM flags to the application as `JAVA_TOOL_OPTIONS`. It defaults to `-XX:MaxRAMPercentage=65`, which raises the heap limit from the JVM's default of 25% of the container memory limit to 65%.
+
+### Changed
+
+- The memory request and limit are lowered from 1200Mi to 900Mi.
+- The CPU request is lowered from 100m to 50m.
+- The probes time out after 3 seconds instead of 1.
+- The startup probe starts after 10 seconds instead of 30 and allows 44 failures instead of 40, keeping the 230 seconds a start may take.
 
 ## [9.2.0] - unreleased
 
