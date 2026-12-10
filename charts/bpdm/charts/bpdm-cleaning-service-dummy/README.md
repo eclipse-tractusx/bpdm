@@ -31,12 +31,19 @@ A Helm chart for deploying the BPDM cleaning service
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchExpressions[0].operator | string | `"DoesNotExist"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `100` |  |
-| applicationConfig | string | `nil` |  |
-| applicationSecrets | string | `nil` |  |
+| applicationConfig | string | `nil` | Spring Boot application properties; they override every other configuration value |
+| applicationSecrets | string | `nil` | Spring Boot application properties holding secrets, stored in a Secret; they override every other configuration value |
+| auth.enabled | bool | `true` | Whether the client connections are authenticated; `false` activates the `no-auth` profile |
+| auth.realm | string | `""` | Realm issuing the access tokens (application default: `BPDM`) |
+| auth.serverUrl | string | `""` | Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too |
 | autoscaling.enabled | bool | `false` |  |
+| clients.orchestrator.clientId | string | `""` | OAuth2 client the Cleaning Service Dummy requests its Orchestrator tokens with (application default: `BPDM_CLEANING_SERVICE_DUMMY`) |
+| clients.orchestrator.existingSecret | string | `""` | Name of an existing Secret holding that client's secret; rendered through `tpl` |
+| clients.orchestrator.existingSecretKey | string | `"client-secret"` | Key of the client secret in `existingSecret` |
+| clients.orchestrator.url | string | `""` | Base URL of the Orchestrator API (application default: `http://localhost:8085/`) |
 | configMountSecurity.readOnly | bool | `true` |  |
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
-| externalApplicationConfig | list | `[]` |  |
+| externalApplicationConfig | list | `[]` | Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is loaded as an additional application config source; rendered through `tpl`. Later entries override earlier ones, and every other configuration value overrides them. |
 | fullnameOverride | string | `nil` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |

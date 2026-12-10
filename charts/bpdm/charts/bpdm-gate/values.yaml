@@ -122,18 +122,71 @@ startupProbe:
   timeoutSeconds: 1
   successThreshold: 1
 
-# List of existing Secrets (managed outside this chart), each containing an 'application.yml',
-# loaded as additional, lower-precedence application config sources. Entries are applied in list
-# order (later entries override earlier ones); the chart's own applicationConfig still wins.
-externalApplicationConfig: []
-# - # Full name of the existing Secret. When set, it is used as-is.
-#   fullname:
-#   # Name of the existing Secret. When 'fullname' is empty, the actual Secret name is
-#   # calculated from the release name and this value (like the chart fullname calculation).
-#   name:
+# Connection to the PostgreSQL database. Values left empty keep the application's default.
+database:
+  # -- Host name of the PostgreSQL server (application default: `localhost`)
+  host: ""
+  # -- (int) Port of the PostgreSQL server (application default: `5432`)
+  port:
+  # -- Name of the database (application default: `bpdm`)
+  name: ""
+  # -- Database user (application default: `bpdm`)
+  username: ""
+  # -- Name of an existing Secret holding the database user's password; rendered through `tpl`
+  existingSecret: ""
+  # -- Key of the password in `existingSecret`
+  existingSecretPasswordKey: password
+  # -- (int) Maximum number of connections in the connection pool (application default: `10`)
+  maxPoolSize:
 
-# Used to overwrite the default property values of the application configuration
+# OAuth2 authentication against the identity provider. Values left empty keep the application's default.
+auth:
+  # -- Whether the API and the client connections are authenticated; `false` activates the `no-auth` profile
+  enabled: true
+  # -- Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too
+  serverUrl: ""
+  # -- Realm issuing the access tokens (application default: `BPDM`)
+  realm: ""
+  # -- Client whose roles in the access token grant permissions in this application (application default: `BPDM_GATE`)
+  resourceClientId: ""
+
+# Connections to the other BPDM services. Values left empty keep the application's default.
+clients:
+  orchestrator:
+    # -- Base URL of the Orchestrator API (application default: `http://localhost:8085`)
+    url: ""
+    # -- OAuth2 client the Gate requests its Orchestrator tokens with (application default: `BPDM_TASK_CREATOR`)
+    clientId: ""
+    # -- Name of an existing Secret holding that client's secret; rendered through `tpl`
+    existingSecret: ""
+    # -- Key of the client secret in `existingSecret`
+    existingSecretKey: client-secret
+  pool:
+    # -- Base URL of the Pool API (application default: `http://localhost:8080`)
+    url: ""
+    # -- OAuth2 client the Gate requests its Pool tokens with (application default: `BPDM_SHARING_MEMBER`)
+    clientId: ""
+    # -- Name of an existing Secret holding that client's secret; rendered through `tpl`
+    existingSecret: ""
+    # -- Key of the client secret in `existingSecret`
+    existingSecretKey: client-secret
+
+# -- Servlet context path the API is served under, e.g. `/pool`. The probe paths are prefixed with it, so keep them relative to it.
+contextPath: ""
+
+# -- BPNL of the company owning this Gate. When set, only that company's users can access the Gate; when empty, each company gets its own tenant.
+ownerBpnL: ""
+
+# -- Whether uploaded business partners wait to be set ready before they enter the golden record process
+manualSharing: false
+
+# -- Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is
+# loaded as an additional application config source; rendered through `tpl`. Later entries override earlier
+# ones, and every other configuration value overrides them.
+externalApplicationConfig: []
+
+# -- Spring Boot application properties; they override every other configuration value
 applicationConfig:
 
-# Used to overwrite the secret property values of the application configuration
+# -- Spring Boot application properties holding secrets, stored in a Secret; they override every other configuration value
 applicationSecrets:
