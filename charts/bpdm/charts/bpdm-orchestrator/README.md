@@ -31,24 +31,24 @@ A Helm chart for deploying the BPDM Orchestrator service
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchExpressions[0].operator | string | `"DoesNotExist"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `100` |  |
-| applicationConfig | string | `nil` | Spring Boot application properties; they override the chart's dedicated values and externalApplicationConfig |
-| applicationSecrets | string | `nil` | Spring Boot application properties holding secrets, stored in a Secret; they override every other configuration value |
-| auth.enabled | bool | `true` | Whether the API and the client connections are authenticated; `false` activates the `no-auth` profile |
-| auth.realm | string | `""` | Realm issuing the access tokens (application default: `BPDM`) |
-| auth.resourceClientId | string | `""` | Client whose roles in the access token grant permissions in this application (application default: `BPDM_ORCHESTRATOR`) |
-| auth.serverUrl | string | `""` | Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too; rendered through `tpl` |
+| applicationConfig | string | `nil` | Spring Boot properties |
+| applicationSecrets | string | `nil` | Spring Boot properties stored in a Secret |
+| auth.enabled | bool | `true` | `false` activates the `no-auth` profile |
+| auth.realm | string | `""` | Realm (app default `BPDM`) |
+| auth.resourceClientId | string | `""` | Client whose token roles grant permissions here (app default `BPDM_ORCHESTRATOR`) |
+| auth.serverUrl | string | `""` | Identity provider base URL, e.g. `https://idp.example.com/auth`; also issues the client tokens |
 | autoscaling.enabled | bool | `false` |  |
 | configMountSecurity.readOnly | bool | `true` |  |
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
-| contextPath | string | `""` | Servlet context path the API is served under, e.g. `/pool`. The probe paths are prefixed with it, so keep them relative to it. |
-| database.existingSecret | string | `""` | Name of an existing Secret holding the database user's password; rendered through `tpl` |
-| database.existingSecretPasswordKey | string | `"password"` | Key of the password in `existingSecret` |
-| database.host | string | `""` | Host name of the PostgreSQL server (application default: `localhost`); rendered through `tpl` |
-| database.maxPoolSize | int | `nil` | Maximum number of connections in the connection pool (application default: `10`) |
-| database.name | string | `""` | Name of the database (application default: `bpdm`) |
-| database.port | int | `nil` | Port of the PostgreSQL server (application default: `5432`) |
-| database.username | string | `""` | Database user (application default: `bpdm`) |
-| externalApplicationConfig | list | `[]` | Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is loaded as an additional application config source; rendered through `tpl`. Later entries override earlier ones. They override the chart's dedicated values; applicationConfig and applicationSecrets override them. |
+| contextPath | string | `""` | Servlet context path, e.g. `/pool`; probe paths are prefixed with it |
+| database.existingSecret | string | `""` | Existing Secret with the database password |
+| database.existingSecretPasswordKey | string | `"password"` | Password key in `existingSecret` |
+| database.host | string | `""` | PostgreSQL host (app default `localhost`) |
+| database.maxPoolSize | int | `nil` | Maximum connection pool size (app default `10`) |
+| database.name | string | `""` | Database name (app default `bpdm`) |
+| database.port | int | `nil` | PostgreSQL port (app default `5432`) |
+| database.username | string | `""` | Database user (app default `bpdm`) |
+| externalApplicationConfig | list | `[]` | Existing Secrets, each with an `application.yml` key, loaded as Spring config |
 | fullnameOverride | string | `nil` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |

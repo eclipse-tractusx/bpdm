@@ -124,56 +124,54 @@ startupProbe:
   timeoutSeconds: 1
   successThreshold: 1
 
-# Connection to the PostgreSQL database. Values left empty keep the application's default.
+# PostgreSQL connection. Empty values keep the application default.
 database:
-  # -- Host name of the PostgreSQL server (application default: `localhost`); rendered through `tpl`
+  # -- PostgreSQL host (app default `localhost`)
   host: ""
-  # -- (int) Port of the PostgreSQL server (application default: `5432`)
+  # -- (int) PostgreSQL port (app default `5432`)
   port:
-  # -- Name of the database (application default: `bpdm`)
+  # -- Database name (app default `bpdm`)
   name: ""
-  # -- Database user (application default: `bpdm`)
+  # -- Database user (app default `bpdm`)
   username: ""
-  # -- Name of an existing Secret holding the database user's password; rendered through `tpl`
+  # -- Existing Secret with the database password
   existingSecret: ""
-  # -- Key of the password in `existingSecret`
+  # -- Password key in `existingSecret`
   existingSecretPasswordKey: password
-  # -- (int) Maximum number of connections in the connection pool (application default: `10`)
+  # -- (int) Maximum connection pool size (app default `10`)
   maxPoolSize:
 
-# OAuth2 authentication against the identity provider. Values left empty keep the application's default.
+# OAuth2 authentication. Empty values keep the application default.
 auth:
-  # -- Whether the API and the client connections are authenticated; `false` activates the `no-auth` profile
+  # -- `false` activates the `no-auth` profile
   enabled: true
-  # -- Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too; rendered through `tpl`
+  # -- Identity provider base URL, e.g. `https://idp.example.com/auth`; also issues the client tokens
   serverUrl: ""
-  # -- Realm issuing the access tokens (application default: `BPDM`)
+  # -- Realm (app default `BPDM`)
   realm: ""
-  # -- Client whose roles in the access token grant permissions in this application (application default: `BPDM_POOL`)
+  # -- Client whose token roles grant permissions here (app default `BPDM_POOL`)
   resourceClientId: ""
 
-# Connections to the other BPDM services. Values left empty keep the application's default.
+# Connections to the other BPDM services. Empty values keep the application default.
 clients:
   orchestrator:
-    # -- Base URL of the Orchestrator API; rendered through `tpl` (application default: `http://localhost:8085/`)
+    # -- Orchestrator API base URL (app default `http://localhost:8085/`)
     url: ""
-    # -- OAuth2 client the Pool requests its Orchestrator tokens with (application default: `BPDM_REFINER_POOL_SYNC`)
+    # -- OAuth2 client for Orchestrator tokens (app default `BPDM_REFINER_POOL_SYNC`)
     clientId: ""
-    # -- Name of an existing Secret holding that client's secret; rendered through `tpl`
+    # -- Existing Secret with the client secret
     existingSecret: ""
-    # -- Key of the client secret in `existingSecret`
+    # -- Client secret key in `existingSecret`
     existingSecretKey: client-secret
 
-# -- Servlet context path the API is served under, e.g. `/pool`. The probe paths are prefixed with it, so keep them relative to it.
+# -- Servlet context path, e.g. `/pool`; probe paths are prefixed with it
 contextPath: ""
 
-# -- Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is
-# loaded as an additional application config source; rendered through `tpl`. Later entries override earlier
-# ones. They override the chart's dedicated values; applicationConfig and applicationSecrets override them.
+# -- Existing Secrets, each with an `application.yml` key, loaded as Spring config
 externalApplicationConfig: []
 
-# -- Spring Boot application properties; they override the chart's dedicated values and externalApplicationConfig
+# -- Spring Boot properties
 applicationConfig:
 
-# -- Spring Boot application properties holding secrets, stored in a Secret; they override every other configuration value
+# -- Spring Boot properties stored in a Secret
 applicationSecrets:

@@ -286,8 +286,10 @@ Each chart's README lists all of its values.
 ### Fine-granular Configuration
 
 Each service chart offers dedicated values for the settings a deployment typically changes, such as `database`, `auth`, `clients` and `contextPath`; its README documents them.
-Beyond those, you can configure all BPDM applications via `applicationConfig` and `applicationSecrets`.
-Values under these groups are directly injected as application properties in the deployed containers and override the dedicated values, as do the Secrets listed in `externalApplicationConfig`.
+Host names, URLs and Secret names in these values may use templates such as `{{ .Release.Name }}`, and credentials are always read from existing Secrets.
+Beyond those, you can configure all BPDM applications via `applicationConfig` and `applicationSecrets`, which are injected directly as application properties, or via Secrets listed in `externalApplicationConfig`, each holding an `application.yml`.
+
+The sources override each other in this order, last one wins: dedicated values, `externalApplicationConfig` (in list order), `applicationConfig`, `applicationSecrets`.
 
 As a reference of what can be changed have a look at the respective application properties files of each application:
 - [BPDM Gate](bpdm-gate/src/main/resources/application.yml)
