@@ -31,32 +31,34 @@ A Helm chart for deploying the BPDM gate service
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchExpressions[0].operator | string | `"DoesNotExist"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `100` |  |
-| applicationConfig | string | `nil` | Spring Boot application properties; they override every other configuration value |
-| applicationSecrets | string | `nil` | Spring Boot application properties holding secrets, stored in a Secret; they override every other configuration value |
-| auth.enabled | bool | `true` | Whether the API and the client connections are authenticated; `false` activates the `no-auth` profile |
-| auth.realm | string | `""` | Realm issuing the access tokens (application default: `BPDM`) |
-| auth.resourceClientId | string | `""` | Client whose roles in the access token grant permissions in this application (application default: `BPDM_GATE`) |
-| auth.serverUrl | string | `""` | Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too |
+| applicationConfig | string | `nil` | Spring Boot properties |
+| applicationSecrets | string | `nil` | Spring Boot properties stored in a Secret |
+| auth.enabled | bool | `true` | `false` activates the `no-auth` profile |
+| auth.realm | string | `""` | Realm (app default `BPDM`) |
+| auth.resourceClientId | string | `""` | Client whose token roles grant permissions here (app default `BPDM_GATE`) |
+| auth.serverUrl | string | `""` | Identity provider base URL, e.g. `https://idp.example.com/auth`; also issues the client tokens |
 | autoscaling.enabled | bool | `false` |  |
-| clients.orchestrator.clientId | string | `""` | OAuth2 client the Gate requests its Orchestrator tokens with (application default: `BPDM_TASK_CREATOR`) |
-| clients.orchestrator.existingSecret | string | `""` | Name of an existing Secret holding that client's secret; rendered through `tpl` |
-| clients.orchestrator.existingSecretKey | string | `"client-secret"` | Key of the client secret in `existingSecret` |
-| clients.orchestrator.url | string | `""` | Base URL of the Orchestrator API (application default: `http://localhost:8085`) |
-| clients.pool.clientId | string | `""` | OAuth2 client the Gate requests its Pool tokens with (application default: `BPDM_SHARING_MEMBER`) |
-| clients.pool.existingSecret | string | `""` | Name of an existing Secret holding that client's secret; rendered through `tpl` |
-| clients.pool.existingSecretKey | string | `"client-secret"` | Key of the client secret in `existingSecret` |
-| clients.pool.url | string | `""` | Base URL of the Pool API (application default: `http://localhost:8080`) |
+| clients.orchestrator.clientId | string | `""` | OAuth2 client for Orchestrator tokens (app default `BPDM_TASK_CREATOR`) |
+| clients.orchestrator.existingSecret | string | `""` | Existing Secret with the client secret |
+| clients.orchestrator.existingSecretKey | string | `"client-secret"` | Client secret key in `existingSecret` |
+| clients.orchestrator.url | string | `""` | Orchestrator API base URL (app default `http://localhost:8085`) |
+| clients.pool.clientId | string | `""` | OAuth2 client for Pool tokens (app default `BPDM_SHARING_MEMBER`) |
+| clients.pool.existingSecret | string | `""` | Existing Secret with the client secret |
+| clients.pool.existingSecretKey | string | `"client-secret"` | Client secret key in `existingSecret` |
+| clients.pool.url | string | `""` | Pool API base URL (app default `http://localhost:8080`) |
 | configMountSecurity.readOnly | bool | `true` |  |
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
-| contextPath | string | `""` | Servlet context path the API is served under, e.g. `/pool`. The probe paths are prefixed with it, so keep them relative to it. |
-| database.existingSecret | string | `""` | Name of an existing Secret holding the database user's password; rendered through `tpl` |
-| database.existingSecretPasswordKey | string | `"password"` | Key of the password in `existingSecret` |
-| database.host | string | `""` | Host name of the PostgreSQL server (application default: `localhost`) |
-| database.maxPoolSize | int | `nil` | Maximum number of connections in the connection pool (application default: `10`) |
-| database.name | string | `""` | Name of the database (application default: `bpdm`) |
-| database.port | int | `nil` | Port of the PostgreSQL server (application default: `5432`) |
-| database.username | string | `""` | Database user (application default: `bpdm`) |
-| externalApplicationConfig | list | `[]` | Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is loaded as an additional application config source; rendered through `tpl`. Later entries override earlier ones, and every other configuration value overrides them. |
+| contextPath | string | `""` | Servlet context path, e.g. `/pool`; probe paths are prefixed with it |
+| database.existingSecret | string | `""` | Existing Secret with the database password |
+| database.existingSecretDatabaseKey | string | `""` | Database name key in `existingSecret`; `name` applies when the Secret lacks it |
+| database.existingSecretPasswordKey | string | `"password"` | Password key in `existingSecret` |
+| database.existingSecretUsernameKey | string | `""` | Username key in `existingSecret`; `username` applies when the Secret lacks it |
+| database.host | string | `""` | PostgreSQL host (app default `localhost`) |
+| database.maxPoolSize | int | `nil` | Maximum connection pool size (app default `10`) |
+| database.name | string | `""` | Database name (app default `bpdm`) |
+| database.port | int | `nil` | PostgreSQL port (app default `5432`) |
+| database.username | string | `""` | Database user (app default `bpdm`) |
+| externalApplicationConfig | list | `[]` | Existing Secrets, each with an `application.yml` key, loaded as Spring config |
 | fullnameOverride | string | `nil` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |
@@ -75,10 +77,10 @@ A Helm chart for deploying the BPDM gate service
 | livenessProbe.periodSeconds | int | `5` |  |
 | livenessProbe.successThreshold | int | `1` |  |
 | livenessProbe.timeoutSeconds | int | `1` |  |
-| manualSharing | bool | `false` | Whether uploaded business partners wait to be set ready before they enter the golden record process |
+| manualSharing | bool | `false` | If true, uploaded business partners wait to be set ready before entering the golden record process |
 | nameOverride | string | `nil` |  |
 | nodeSelector | object | `{}` |  |
-| ownerBpnL | string | `""` | BPNL of the company owning this Gate. When set, only that company's users can access the Gate; when empty, each company gets its own tenant. |
+| ownerBpnL | string | `""` | BPNL owning this Gate; when empty, every company gets its own tenant |
 | podAnnotations | object | `{}` |  |
 | readinessProbe.failureThreshold | int | `5` |  |
 | readinessProbe.httpGet.path | string | `"/actuator/health/readiness"` |  |

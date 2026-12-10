@@ -62,22 +62,6 @@ Usage: include "bpdm.postgresConnectionConfig.name" .
 {{- printf "%s-realm" .Release.Name | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
-{{- define "bpdm.gateKeycloakConfig.name" -}}
-{{- printf "%s-gate-keycloak-config" .Release.Name | trunc 63 | trimSuffix "-" -}}
-{{- end -}}
-
-{{- define "bpdm.poolKeycloakConfig.name" -}}
-{{- printf "%s-pool-keycloak-config" .Release.Name | trunc 63 | trimSuffix "-" -}}
-{{- end -}}
-
-{{- define "bpdm.cleaningDummyKeycloakConfig.name" -}}
-{{- printf "%s-cleaning-dummy-keycloak-config" .Release.Name | trunc 63 | trimSuffix "-" -}}
-{{- end -}}
-
-{{- define "bpdm.orchestratorKeycloakConfig.name" -}}
-{{- printf "%s-orchestrator-keycloak-config" .Release.Name | trunc 63 | trimSuffix "-" -}}
-{{- end -}}
-
 {{/*
 Compute the base HTTP URL of the bundled Keycloak dependency.
 Incorporates a non-80 httpPort when set; otherwise omits the port for a clean URL.
@@ -171,10 +155,6 @@ Usage: include "bpdm.resolveOrGenerateSecret" (list ctx secretName key configure
 {{-     randAlphaNum 32 -}}
 {{-   end -}}
 {{- end -}}
-{{- end -}}
-
-{{- define "bpdm.clientUrlConfig.name" -}}
-{{- printf "%s-client-url-config" .Release.Name | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
 {{/*

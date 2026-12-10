@@ -19,27 +19,39 @@ SPDX-License-Identifier: Apache-2.0
 
 {{/*
 Translates the chart's curated values (database, auth, clients, contextPath, ownerBpnL, manualSharing)
-into Spring properties. A value renders only when it is set, so the application default applies
-otherwise. Each chart declares only the values that apply to its application; absent ones are skipped.
-Secrets are never rendered here: they reach the container as environment variables from the referenced
-existing Secrets (see bpdm-common.chartConfigEnv) and are referenced through placeholders.
+into Spring properties, the lowest-precedence config source: externalApplicationConfig,
+applicationConfig and applicationSecrets override it. A value renders only when it is set, so the
+application default applies otherwise. Each chart declares only the values that apply to its application; absent ones are skipped.
+Host names, URLs and Secret names are rendered through `tpl`, so an umbrella chart can derive them from
+the release name. Secrets are never rendered here: they reach the container as environment variables
+from the referenced existing Secrets (see bpdm-common.chartConfigEnv) and are referenced through
+placeholders. The database user and name fall back to their plain values when the Secret lacks the
+configured key. With auth.enabled false, no authentication properties render.
 */}}
 {{- define "bpdm-common.chartConfig" -}}
+{{- $ctx := . -}}
 {{- $v := .Values -}}
 {{- $auth := $v.auth | default dict -}}
+{{- $authEnabled := include "bpdm-common.authEnabled" . -}}
 {{- $bpdm := dict -}}
 {{- $spring := dict -}}
 {{- $server := dict -}}
 
 {{- with $v.database -}}
 {{-   if .host -}}
-{{-     $_ := set $bpdm "datasource" (dict "host" .host) -}}
+{{-     $_ := set $bpdm "datasource" (dict "host" (tpl .host $ctx)) -}}
 {{-   end -}}
 {{-   $datasource := dict -}}
-{{-   if or .port .name -}}
-{{-     $_ := set $datasource "url" (printf "jdbc:postgresql://${bpdm.datasource.host}:%v/%s" (.port | default 5432) (.name | default "bpdm")) -}}
+{{-   $name := .name -}}
+{{-   if and .existingSecret .existingSecretDatabaseKey -}}
+{{-     $name = printf "${CHART_DATABASE_NAME:%s}" (.name | default "bpdm") -}}
 {{-   end -}}
-{{-   if .username -}}
+{{-   if or .port $name -}}
+{{-     $_ := set $datasource "url" (printf "jdbc:postgresql://${bpdm.datasource.host}:%v/%s" (.port | default 5432) ($name | default "bpdm")) -}}
+{{-   end -}}
+{{-   if and .existingSecret .existingSecretUsernameKey -}}
+{{-     $_ := set $datasource "username" (printf "${CHART_DATABASE_USERNAME:%s}" (.username | default "bpdm")) -}}
+{{-   else if .username -}}
 {{-     $_ := set $datasource "username" .username -}}
 {{-   end -}}
 {{-   if .existingSecret -}}
@@ -54,14 +66,16 @@ existing Secrets (see bpdm-common.chartConfigEnv) and are referenced through pla
 {{- end -}}
 
 {{- $security := dict -}}
-{{- if $auth.serverUrl -}}
-{{-   $_ := set $security "auth-server-url" ($auth.serverUrl | trimSuffix "/") -}}
-{{- end -}}
-{{- if $auth.realm -}}
-{{-   $_ := set $security "realm" $auth.realm -}}
-{{- end -}}
-{{- if $auth.resourceClientId -}}
-{{-   $_ := set $security "client-id" $auth.resourceClientId -}}
+{{- if $authEnabled -}}
+{{-   if $auth.serverUrl -}}
+{{-     $_ := set $security "auth-server-url" (tpl $auth.serverUrl $ctx | trimSuffix "/") -}}
+{{-   end -}}
+{{-   if $auth.realm -}}
+{{-     $_ := set $security "realm" $auth.realm -}}
+{{-   end -}}
+{{-   if $auth.resourceClientId -}}
+{{-     $_ := set $security "client-id" $auth.resourceClientId -}}
+{{-   end -}}
 {{- end -}}
 {{- if $security -}}
 {{-   $_ := set $bpdm "security" $security -}}
@@ -72,17 +86,17 @@ existing Secrets (see bpdm-common.chartConfigEnv) and are referenced through pla
 {{-   $client = $client | default dict -}}
 {{-   $rendered := dict -}}
 {{-   if $client.url -}}
-{{-     $_ := set $rendered "base-url" $client.url -}}
+{{-     $_ := set $rendered "base-url" (tpl $client.url $ctx) -}}
 {{-   end -}}
-{{-   if $auth.serverUrl -}}
-{{-     $issuer := printf "%s/realms/%s" ($auth.serverUrl | trimSuffix "/") ($auth.realm | default "BPDM") -}}
-{{-     $_ := set $rendered "provider" (dict "issuer-uri" $issuer) -}}
+{{-   if and $authEnabled $auth.serverUrl -}}
+{{- /* Follows the security properties, so an applicationConfig override of them reaches the clients too. */ -}}
+{{-     $_ := set $rendered "provider" (dict "issuer-uri" "${bpdm.security.auth-server-url}/realms/${bpdm.security.realm:BPDM}") -}}
 {{-   end -}}
 {{-   $registration := dict -}}
-{{-   if $client.clientId -}}
+{{-   if and $authEnabled $client.clientId -}}
 {{-     $_ := set $registration "client-id" $client.clientId -}}
 {{-   end -}}
-{{-   if $client.existingSecret -}}
+{{-   if and $authEnabled $client.existingSecret -}}
 {{-     $_ := set $registration "client-secret" (printf "${%s}" (include "bpdm-common.clientSecretEnvName" $name)) -}}
 {{-   end -}}
 {{-   if $registration -}}
@@ -119,26 +133,36 @@ existing Secrets (see bpdm-common.chartConfigEnv) and are referenced through pla
 {{/*
 Environment variables carrying the secrets referenced by bpdm-common.chartConfig. Their names are not
 bound by Spring on their own, so they only take effect through the placeholders, and a secret set in
-applicationSecrets still overrides them.
+applicationSecrets still overrides them. The references are optional: a missing Secret only fails the
+startup when nothing overrides the property, and then Spring names the unresolved placeholder.
 */}}
 {{- define "bpdm-common.chartConfigEnv" -}}
 {{- $ctx := . -}}
 {{- with .Values.database -}}
-{{-   if .existingSecret }}
-- name: CHART_DATABASE_PASSWORD
+{{-   if .existingSecret -}}
+{{-     $secret := tpl .existingSecret $ctx -}}
+{{-     $keys := dict "CHART_DATABASE_PASSWORD" (.existingSecretPasswordKey | default "password") -}}
+{{-     if .existingSecretUsernameKey }}{{ $_ := set $keys "CHART_DATABASE_USERNAME" .existingSecretUsernameKey }}{{ end -}}
+{{-     if .existingSecretDatabaseKey }}{{ $_ := set $keys "CHART_DATABASE_NAME" .existingSecretDatabaseKey }}{{ end -}}
+{{-     range $env, $key := $keys }}
+- name: {{ $env }}
   valueFrom:
     secretKeyRef:
-      name: {{ tpl .existingSecret $ctx | quote }}
-      key: {{ .existingSecretPasswordKey | default "password" | quote }}
+      name: {{ $secret | quote }}
+      key: {{ $key | quote }}
+      optional: true
+{{-     end -}}
 {{-   end -}}
 {{- end -}}
+{{- $authEnabled := include "bpdm-common.authEnabled" . -}}
 {{- range $name, $client := .Values.clients | default dict -}}
-{{-   if ($client | default dict).existingSecret }}
+{{-   if and $authEnabled ($client | default dict).existingSecret }}
 - name: {{ include "bpdm-common.clientSecretEnvName" $name }}
   valueFrom:
     secretKeyRef:
       name: {{ tpl $client.existingSecret $ctx | quote }}
       key: {{ $client.existingSecretKey | default "client-secret" | quote }}
+      optional: true
 {{-   end -}}
 {{- end -}}
 {{- end -}}
@@ -152,11 +176,18 @@ The active Spring profiles: springProfiles, plus no-auth when auth.enabled is fa
 */}}
 {{- define "bpdm-common.springProfiles" -}}
 {{- $profiles := .Values.springProfiles | default list -}}
-{{- $enabled := (.Values.auth | default dict).enabled -}}
-{{- if and (kindIs "bool" $enabled) (not $enabled) (not (has "no-auth" $profiles)) -}}
+{{- if and (not (include "bpdm-common.authEnabled" .)) (not (has "no-auth" $profiles)) -}}
 {{-   $profiles = append $profiles "no-auth" -}}
 {{- end -}}
 {{- join "," $profiles -}}
+{{- end -}}
+
+{{/*
+"true" unless auth.enabled is false, empty otherwise, so it can be used as a template condition.
+*/}}
+{{- define "bpdm-common.authEnabled" -}}
+{{- $enabled := (.Values.auth | default dict).enabled -}}
+{{- if not (and (kindIs "bool" $enabled) (not $enabled)) -}}true{{- end -}}
 {{- end -}}
 
 {{/*

@@ -17,11 +17,112 @@
 # SPDX-License-Identifier: Apache-2.0
 ################################################################################
 
-# OAuth client secrets for the service-account clients in the bundled Keycloak realm
-# (rendered into the "<release-name>-realm" Secret by templates/bpdmRealm.yaml). For each entry,
-# leave secret empty to auto-generate a 32-char value that is then preserved across upgrades in
-# that Secret, or set it to pin a known secret (e.g. to match an external IdP or to share the
-# credential with an outside consumer of that client).
+# Connects the services to each other and to the bundled Postgres and Keycloak, with credentials from the
+# bpdmDatabase and bpdmRealm Secrets. Host names follow the nameOverride of postgres and keycloak below;
+# override them when you disable those dependencies. The Secret names follow the release name only.
+bpdm-gate:
+  enabled: true
+  database:
+    host: '{{ .Release.Name }}-bpdm-postgres'
+    existingSecret: '{{ .Release.Name }}-postgres-connection-config'
+    existingSecretUsernameKey: username
+    existingSecretDatabaseKey: database
+  auth:
+    serverUrl: 'http://{{ .Release.Name }}-bpdm-keycloak'
+  clients:
+    orchestrator:
+      url: 'http://{{ .Release.Name }}-bpdm-orchestrator'
+      clientId: BPDM_TASK_CREATOR
+      existingSecret: '{{ .Release.Name }}-realm'
+      existingSecretKey: task-creator-client-secret
+    pool:
+      url: 'http://{{ .Release.Name }}-bpdm-pool'
+      clientId: BPDM_SHARING_MEMBER
+      existingSecret: '{{ .Release.Name }}-realm'
+      existingSecretKey: sharing-member-client-secret
+
+bpdm-pool:
+  enabled: true
+  database:
+    host: '{{ .Release.Name }}-bpdm-postgres'
+    existingSecret: '{{ .Release.Name }}-postgres-connection-config'
+    existingSecretUsernameKey: username
+    existingSecretDatabaseKey: database
+  auth:
+    serverUrl: 'http://{{ .Release.Name }}-bpdm-keycloak'
+  clients:
+    orchestrator:
+      url: 'http://{{ .Release.Name }}-bpdm-orchestrator'
+      clientId: BPDM_REFINER_POOL_SYNC
+      existingSecret: '{{ .Release.Name }}-realm'
+      existingSecretKey: refiner-pool-sync-client-secret
+
+bpdm-cleaning-service-dummy:
+  enabled: true
+  auth:
+    serverUrl: 'http://{{ .Release.Name }}-bpdm-keycloak'
+  clients:
+    orchestrator:
+      url: 'http://{{ .Release.Name }}-bpdm-orchestrator'
+      clientId: BPDM_CLEANING_SERVICE_DUMMY
+      existingSecret: '{{ .Release.Name }}-realm'
+      existingSecretKey: cleaning-dummy-client-secret
+
+bpdm-orchestrator:
+  enabled: true
+  database:
+    host: '{{ .Release.Name }}-bpdm-postgres'
+    existingSecret: '{{ .Release.Name }}-postgres-connection-config'
+    existingSecretUsernameKey: username
+    existingSecretDatabaseKey: database
+  auth:
+    serverUrl: 'http://{{ .Release.Name }}-bpdm-keycloak'
+
+# Bundled Postgres.
+postgres:
+  enabled: true
+  nameOverride: bpdm-postgres
+  customUser:
+    # Creates the BPDM database user from the bpdmDatabase Secret.
+    existingSecret: '{{ include "bpdm.postgresConnectionConfig.name" . }}'
+    secretKeys:
+      name: username
+      password: password
+      database: database
+
+# BPDM database user in the bundled Postgres, stored in the generated "<release>-postgres-connection-config" Secret.
+bpdmDatabase:
+  username: bpdm
+  database: bpdm
+  # Pins the password; when empty, it is generated once and kept across upgrades.
+  password: ""
+
+# Bundled Keycloak, importing the BPDM realm from the bpdmRealm Secret.
+keycloak:
+  enabled: true
+  nameOverride: bpdm-keycloak
+  keycloak:
+    production: false  # dev mode: relaxes the TLS/hostname requirements; do not use in production
+  realm:
+    import: true
+  # Mounts the realm Secret; see templates/bpdmRealm.yaml for why not realm.existingSecret.
+  extraVolumes:
+    - name: realm-config
+      secret:
+        secretName: '{{ include "bpdm.realmConfig.name" . }}'
+  extraVolumeMounts:
+    - name: realm-config
+      mountPath: /opt/keycloak/data/import
+      readOnly: true
+  service:
+    httpPort: 80
+  postgres:
+    enabled: true
+  mariadb:
+    enabled: false
+
+# BPDM realm in the bundled Keycloak, stored in the generated "<release>-realm" Secret.
+# Empty client secrets are generated once and kept across upgrades.
 bpdmRealm:
   clients:
     admin:
@@ -53,113 +154,15 @@ bpdmRealm:
     refinerPoolSync:
       secret: ""
 
-# The four blocks below configure the bundled BPDM services. For each, `enabled` toggles whether
-# that service is deployed as part of this release. They share the same wiring pattern:
-# externalApplicationConfig entries are fully qualified names of existing Secrets, each carrying an
-# `application.yml` key that is mounted as a low-precedence Spring config import. Entries are rendered
-# through `tpl`, so they may reference helpers - here the connection-config name helpers resolve the
-# same Secret names that the umbrella generates for the bundled Postgres/Keycloak/client-url configs.
-bpdm-gate:
-  enabled: true
-  externalApplicationConfig:
-    - '{{ include "bpdm.postgresConnectionConfig.name" . }}'
-    - '{{ include "bpdm.gateKeycloakConfig.name" . }}'
-    - '{{ include "bpdm.clientUrlConfig.name" . }}'
-
-bpdm-pool:
-  enabled: true
-  externalApplicationConfig:
-    - '{{ include "bpdm.postgresConnectionConfig.name" . }}'
-    - '{{ include "bpdm.poolKeycloakConfig.name" . }}'
-    - '{{ include "bpdm.clientUrlConfig.name" . }}'
-
-bpdm-cleaning-service-dummy:
-  enabled: true
-  externalApplicationConfig:
-    - '{{ include "bpdm.cleaningDummyKeycloakConfig.name" . }}'
-    - '{{ include "bpdm.clientUrlConfig.name" . }}'
-
-bpdm-orchestrator:
-  enabled: true
-  externalApplicationConfig:
-    - '{{ include "bpdm.postgresConnectionConfig.name" . }}'
-    - '{{ include "bpdm.orchestratorKeycloakConfig.name" . }}'
-
-# Bundled Postgres database.
-# When enabled, a "<release-name>-postgres-connection-config" Secret is also generated and applied to
-# the BPDM applications (via their externalApplicationConfig). That umbrella-managed Secret is also the
-# DB user source for this dependency: customUser.existingSecret below points the postgres chart at it
-# (instead of an inline password), so a single Secret feeds both the database and the applications.
-# Disabling postgres removes that Secret (and the apps must then be configured against an external DB).
-postgres:
-  enabled: true
-  nameOverride: bpdm-postgres
-  customUser:
-    name: bpdm
-    database: bpdm
-    # password: optional. When set, that fixed password is used. When left unset, a password is
-    #   generated once and preserved across upgrades in the "<release-name>-postgres-connection-config"
-    #   Secret (it never lives in these values). Set it to pin a known password instead.
-    # password: bpdm
-    # The DB user is created from the umbrella-managed connection-config Secret rather than from an
-    # inline password. The value is a template so it resolves to the same name the apps reference.
-    # It renders in the postgres subchart scope, but `.Release.Name` (and thus this helper) is visible
-    # there, so it resolves to the same generated Secret name.
-    existingSecret: '{{ include "bpdm.postgresConnectionConfig.name" . }}'
-    secretKeys:
-      name: username
-      password: password
-      database: database
-
-# Bundled Keycloak.
-# When enabled, per-service keycloak config Secrets are generated alongside the realm Secret and applied
-# to each BPDM application (via their externalApplicationConfig). Each carries auth-server-url, the
-# outbound client issuer-uri, and the client credentials for that service. Disabling keycloak removes
-# all of these Secrets (and the apps must then be configured against an external IdP).
-keycloak:
-  enabled: true
-  nameOverride: bpdm-keycloak
-  keycloak:
-    production: false  # dev mode: relaxes the TLS/hostname requirements; do not use in production
-  realm:
-    # Enables `--import-realm`. The realm Secret itself is mounted via extraVolumes below, NOT via
-    # realm.existingSecret: that field is not rendered through `tpl`, so it could only hold a static
-    # literal, which would collide across releases in one namespace. Leaving existingSecret/configFile
-    # unset disables the keycloak chart's own realm volume, freeing /opt/keycloak/data/import for ours.
-    import: true
-  # Mount the umbrella-generated realm Secret (templates/bpdmRealm.yaml) into the import directory.
-  # extraVolumes/extraVolumeMounts ARE rendered through `tpl`, so the release-scoped Secret name
-  # resolves here via the same helper the Secret is named with - this is what lets the realm Secret be
-  # per-release instead of a static literal.
-  extraVolumes:
-    - name: realm-config
-      secret:
-        secretName: '{{ include "bpdm.realmConfig.name" . }}'
-  extraVolumeMounts:
-    - name: realm-config
-      mountPath: /opt/keycloak/data/import
-      readOnly: true
-  service:
-    httpPort: 80
-  postgres:
-    enabled: true
-  mariadb:
-    enabled: false
-
-# Helm `test` hook that checks the release deployed correctly (templates/tests/test-connection.yaml):
-# every bundled BPDM application answers its readiness probe through its Service, and the Gate rejects
-# an anonymous request but accepts a token the bundled Keycloak issued to BPDM_GATE_INPUT_MANAGER. It
-# therefore requires the bundled keycloak to be enabled.
+# `helm test` hook checking that the services are ready and the Gate accepts a bundled-Keycloak token.
+# Requires the bundled Keycloak.
 tests:
-  # Toggles whether the `helm test` hook pod is rendered for this release.
   enabled: false
-  # The curl container image run by the test pod.
   image:
     registry: docker.io
     repository: curlimages/curl
     pullPolicy: IfNotPresent
     tag: "8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93"
-  # Matches the hardened securityContext used by the bundled BPDM applications.
   securityContext:
     seccompProfile:
       type: RuntimeDefault

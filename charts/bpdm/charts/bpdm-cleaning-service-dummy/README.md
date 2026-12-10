@@ -31,19 +31,19 @@ A Helm chart for deploying the BPDM cleaning service
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchExpressions[0].operator | string | `"DoesNotExist"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `100` |  |
-| applicationConfig | string | `nil` | Spring Boot application properties; they override every other configuration value |
-| applicationSecrets | string | `nil` | Spring Boot application properties holding secrets, stored in a Secret; they override every other configuration value |
-| auth.enabled | bool | `true` | Whether the client connections are authenticated; `false` activates the `no-auth` profile |
-| auth.realm | string | `""` | Realm issuing the access tokens (application default: `BPDM`) |
-| auth.serverUrl | string | `""` | Base URL of the identity provider, e.g. `https://idp.example.com/auth`; the client connections request their tokens there too |
+| applicationConfig | string | `nil` | Spring Boot properties |
+| applicationSecrets | string | `nil` | Spring Boot properties stored in a Secret |
+| auth.enabled | bool | `true` | `false` activates the `no-auth` profile |
+| auth.realm | string | `""` | Realm (app default `BPDM`) |
+| auth.serverUrl | string | `""` | Identity provider base URL, e.g. `https://idp.example.com/auth`; also issues the client tokens |
 | autoscaling.enabled | bool | `false` |  |
-| clients.orchestrator.clientId | string | `""` | OAuth2 client the Cleaning Service Dummy requests its Orchestrator tokens with (application default: `BPDM_CLEANING_SERVICE_DUMMY`) |
-| clients.orchestrator.existingSecret | string | `""` | Name of an existing Secret holding that client's secret; rendered through `tpl` |
-| clients.orchestrator.existingSecretKey | string | `"client-secret"` | Key of the client secret in `existingSecret` |
-| clients.orchestrator.url | string | `""` | Base URL of the Orchestrator API (application default: `http://localhost:8085/`) |
+| clients.orchestrator.clientId | string | `""` | OAuth2 client for Orchestrator tokens (app default `BPDM_CLEANING_SERVICE_DUMMY`) |
+| clients.orchestrator.existingSecret | string | `""` | Existing Secret with the client secret |
+| clients.orchestrator.existingSecretKey | string | `"client-secret"` | Client secret key in `existingSecret` |
+| clients.orchestrator.url | string | `""` | Orchestrator API base URL (app default `http://localhost:8085/`) |
 | configMountSecurity.readOnly | bool | `true` |  |
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
-| externalApplicationConfig | list | `[]` | Names of existing Secrets (managed outside this chart), each holding an `application.yml` that is loaded as an additional application config source; rendered through `tpl`. Later entries override earlier ones, and every other configuration value overrides them. |
+| externalApplicationConfig | list | `[]` | Existing Secrets, each with an `application.yml` key, loaded as Spring config |
 | fullnameOverride | string | `nil` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |

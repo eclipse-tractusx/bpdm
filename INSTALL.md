@@ -155,13 +155,12 @@ The following sections provide example use cases for default overrides.
 #### Overriding the Postgres Password
 
 The bundled Postgres uses a dedicated BPDM database user whose password is generated once and preserved across upgrades in the umbrella-managed `<release-name>-postgres-connection-config` Secret.
-To pin a known password instead, set it once at the umbrella level.
-The same value is shared with both the database and the applications automatically, so no per-service datasource configuration is required:
+To pin a known password instead, set it under `bpdmDatabase`, which also configures the user and database names.
+The database and the applications read the same Secret, so no per-service datasource configuration is required:
 
 ```yaml
-postgres:
-  customUser:
-    password: $PASSWORD
+bpdmDatabase:
+  password: $PASSWORD
 ```
 
 #### Overriding OAuth Client Secrets
@@ -184,7 +183,7 @@ bpdmRealm:
 ```
 
 The available client keys are `admin`, `gate`, `pool`, `orchestrator`, `cleaningDummy`, `gateInputConsumer`, `gateInputManager`, `gateOutputConsumer`, `participant`, `sharingMember`, `taskCreator`, `refinerClean`, `refinerCleanAndSync` and `refinerPoolSync`.
-The umbrella wires each application to its client automatically, so no per-service client configuration is needed when using the bundled Keycloak.
+The umbrella wires each application to its client in its `values.yaml` (the `clients` values of each service), so no per-service client configuration is needed when using the bundled Keycloak.
 
 #### Insecure Installation
 
@@ -223,7 +222,7 @@ However, for production it is recommended to host dedicated Postgres and Keycloa
 > * Postgres (18.0 supported)
 > * Keycloak (26.7.0 supported)
 
-Disable the bundled dependencies and supply the connection settings through each service's `database`, `auth` and `clients` values.
+Disable the bundled dependencies and override the connection settings in each service's `database`, `auth` and `clients` values; the umbrella's `values.yaml` shows how they point to the bundled dependencies by default.
 Gate, Pool and Orchestrator connect to the database; the Cleaning Service Dummy only needs the authentication settings.
 Credentials are read from existing Secrets, so create those first.
 When connecting to an external IdP, the client secrets must match the clients configured in that IdP.
@@ -286,8 +285,10 @@ Each chart's README lists all of its values.
 ### Fine-granular Configuration
 
 Each service chart offers dedicated values for the settings a deployment typically changes, such as `database`, `auth`, `clients` and `contextPath`; its README documents them.
-Beyond those, you can configure all BPDM applications via `applicationConfig` and `applicationSecrets`.
-Values under these groups are directly injected as application properties in the deployed containers and override the dedicated values.
+Host names, URLs and Secret names in these values may use templates such as `{{ .Release.Name }}`, and credentials are always read from existing Secrets.
+Beyond those, you can configure all BPDM applications via `applicationConfig` and `applicationSecrets`, which are injected directly as application properties, or via Secrets listed in `externalApplicationConfig`, each holding an `application.yml`.
+
+The sources override each other in this order, last one wins: dedicated values, `externalApplicationConfig` (in list order), `applicationConfig`, `applicationSecrets`.
 
 As a reference of what can be changed have a look at the respective application properties files of each application:
 - [BPDM Gate](bpdm-gate/src/main/resources/application.yml)
