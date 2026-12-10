@@ -69,14 +69,15 @@ A Helm chart for deploying the BPDM gate service
 | ingress.enabled | bool | `false` |  |
 | ingress.hosts | list | `[]` |  |
 | ingress.tls | list | `[]` |  |
+| javaToolOptions | string | `"-XX:MaxRAMPercentage=65"` | JVM flags passed as `JAVA_TOOL_OPTIONS`; the JVM logs them at startup, so never put secrets here |
 | livenessProbe.failureThreshold | int | `5` |  |
 | livenessProbe.httpGet.path | string | `"/actuator/health/liveness"` |  |
 | livenessProbe.httpGet.port | int | `8081` |  |
 | livenessProbe.httpGet.scheme | string | `"HTTP"` |  |
 | livenessProbe.initialDelaySeconds | int | `5` |  |
-| livenessProbe.periodSeconds | int | `5` |  |
+| livenessProbe.periodSeconds | int | `10` |  |
 | livenessProbe.successThreshold | int | `1` |  |
-| livenessProbe.timeoutSeconds | int | `1` |  |
+| livenessProbe.timeoutSeconds | int | `3` |  |
 | manualSharing | bool | `false` | If true, uploaded business partners wait to be set ready before entering the golden record process |
 | nameOverride | string | `nil` |  |
 | nodeSelector | object | `{}` |  |
@@ -87,14 +88,14 @@ A Helm chart for deploying the BPDM gate service
 | readinessProbe.httpGet.port | int | `8081` |  |
 | readinessProbe.httpGet.scheme | string | `"HTTP"` |  |
 | readinessProbe.initialDelaySeconds | int | `5` |  |
-| readinessProbe.periodSeconds | int | `5` |  |
+| readinessProbe.periodSeconds | int | `10` |  |
 | readinessProbe.successThreshold | int | `1` |  |
-| readinessProbe.timeoutSeconds | int | `1` |  |
+| readinessProbe.timeoutSeconds | int | `3` |  |
 | replicaCount | int | `1` |  |
 | resources.limits.cpu | int | `1` |  |
-| resources.limits.memory | string | `"1Gi"` |  |
-| resources.requests.cpu | string | `"100m"` |  |
-| resources.requests.memory | string | `"1Gi"` |  |
+| resources.limits.memory | string | `"640Mi"` |  |
+| resources.requests.cpu | string | `"50m"` |  |
+| resources.requests.memory | string | `"640Mi"` |  |
 | securityContext.allowPrivilegeEscalation | bool | `false` |  |
 | securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | securityContext.readOnlyRootFilesystem | bool | `true` |  |
@@ -107,14 +108,14 @@ A Helm chart for deploying the BPDM gate service
 | service.type | string | `"ClusterIP"` |  |
 | springProfiles | list | `[]` |  |
 | startupDelaySeconds | int | `90` |  |
-| startupProbe.failureThreshold | int | `40` |  |
+| startupProbe.failureThreshold | int | `44` |  |
 | startupProbe.httpGet.path | string | `"/actuator/health/readiness"` |  |
 | startupProbe.httpGet.port | int | `8081` |  |
 | startupProbe.httpGet.scheme | string | `"HTTP"` |  |
-| startupProbe.initialDelaySeconds | int | `30` |  |
+| startupProbe.initialDelaySeconds | int | `10` |  |
 | startupProbe.periodSeconds | int | `5` |  |
 | startupProbe.successThreshold | int | `1` |  |
-| startupProbe.timeoutSeconds | int | `1` |  |
+| startupProbe.timeoutSeconds | int | `3` |  |
 | tolerations | list | `[]` |  |
 
 ----------------------------------------------

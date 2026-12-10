@@ -62,6 +62,10 @@ spec:
               {{- range $i, $name := $externalConfigs }}{{ $imports = append $imports (printf "optional:/etc/conf/application-%d.yml" $i) }}{{ end }}
               {{- $imports = concat $imports (list "/etc/conf/deployment.yml" "/etc/conf/secrets.yml") }}
               value: {{ join "," $imports | quote }}
+            {{- with .Values.javaToolOptions }}
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ . | quote }}
+            {{- end }}
             {{- with include "bpdm-common.chartConfigEnv" . | trim }}
             {{- . | nindent 12 }}
             {{- end }}

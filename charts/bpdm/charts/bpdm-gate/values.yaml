@@ -66,13 +66,16 @@ ingress:
   hosts: []
   tls: []
 
+# -- JVM flags passed as `JAVA_TOOL_OPTIONS`; the JVM logs them at startup, so never put secrets here
+javaToolOptions: "-XX:MaxRAMPercentage=65"
+
 resources:
   limits:
     cpu: 1
-    memory: 1Gi
+    memory: 640Mi
   requests:
-    cpu: 100m
-    memory: 1Gi
+    cpu: 50m
+    memory: 640Mi
 
 nodeSelector: {}
 
@@ -98,9 +101,9 @@ livenessProbe:
     scheme: HTTP
   failureThreshold: 5
   initialDelaySeconds: 5
-  periodSeconds: 5
+  periodSeconds: 10
   successThreshold: 1
-  timeoutSeconds: 1
+  timeoutSeconds: 3
 readinessProbe:
   httpGet:
     path: "/actuator/health/readiness"
@@ -108,18 +111,18 @@ readinessProbe:
     scheme: HTTP
   failureThreshold: 5
   initialDelaySeconds: 5
-  periodSeconds: 5
+  periodSeconds: 10
   successThreshold: 1
-  timeoutSeconds: 1
+  timeoutSeconds: 3
 startupProbe:
   httpGet:
     path: "/actuator/health/readiness"
     port: 8081
     scheme: HTTP
-  initialDelaySeconds: 30
-  failureThreshold: 40
+  initialDelaySeconds: 10
+  failureThreshold: 44
   periodSeconds: 5
-  timeoutSeconds: 1
+  timeoutSeconds: 3
   successThreshold: 1
 
 # PostgreSQL connection. Empty values keep the application default.
