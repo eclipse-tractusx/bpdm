@@ -292,18 +292,52 @@ The `CLIENT_SECRET_PATH_…` variables are vault paths, not secrets; the EDC res
 
 ## 8. Run the End-to-End Tests
 
-How to run the suite, its pitfalls and the Jira reporting are covered in the [End-to-End Testing
-guide](https://github.com/eclipse-tractusx/bpdm/blob/main/docs/maintainer/e2e-testing.md) on `main`.
-Its *Trying the suite on the snapshot deployment first* section covers this deployment. This
-environment supplies the credentials:
+The suite reaches the member Gates over the EDC, the way a sharing member does: each member's own
+EDC negotiates the offers from [step 7](#7-create-the-edc-offers) with `edc-bpdm-snapshot`. The Pool
+and the Orchestrator stay on the direct route with the operator's credentials.
 
-| Variable                                 | Source                                                        |
-|------------------------------------------|---------------------------------------------------------------|
-| `BPDM_INT_CLIENT_ID` / `_SECRET`         | The operator's technical user, step 1                         |
-| `BPDM_INT_GATE_INPUT_CLIENT_*`           | Member 1's Sharing Input Manager, step 4                      |
-| `BPDM_INT_GATE_OUTPUT_CLIENT_*`          | Member 1's Sharing Output Consumer, step 4                    |
-| `BPDM_INT_GATE_2_*`, `BPDM_INT_GATE_3_*` | The same pair for members 2 and 3, with the member's base URL |
-| `BPDM_INT_EDC_*_API_KEY`                 | The member EDCs' `api#management-key`, step 5                 |
+1. **Scale the cleaning service dummy down.** In ArgoCD, scale the cleaning service dummy deployment
+   of `bpdm-snapshot` to 0. The tester resolves the golden record tasks itself; a running dummy takes
+   them first and most scenarios time out. The app does not synchronize on its own, so the scale holds
+   until the next sync, which restores it.
+2. **Build the tester** from a checkout of `main`:
+
+   ```bash
+   mvn -pl bpdm-system-tester -am clean package -DskipTests
+   ```
+
+3. **Run it** with the `snapshot` and `int-edc` profiles:
+
+   ```bash
+   SPRING_PROFILES_ACTIVE=snapshot,int-edc \
+   BPDM_INT_EDC_PROVIDER_DATASPACE_API=https://bpdm-snapshot-edc.test.tractus-x.com/api/v1/dsp/2025-1 \
+   BPDM_INT_CLIENT_ID=... BPDM_INT_CLIENT_SECRET=... \
+   BPDM_INT_EDC_API_KEY=... BPDM_INT_EDC_2_API_KEY=... BPDM_INT_EDC_3_API_KEY=... \
+     java -jar bpdm-system-tester/target/bpdm-system-tester.jar --plugin json:target/cucumber-report.json
+   ```
+
+   | Variable                              | Source                                                                        |
+   |---------------------------------------|-------------------------------------------------------------------------------|
+   | `BPDM_INT_EDC_PROVIDER_DATASPACE_API` | Fixed as above. Without it the tester negotiates with the release EDC         |
+   | `BPDM_INT_CLIENT_ID` / `_SECRET`      | The operator's technical user, step 1                                         |
+   | `BPDM_INT_EDC_API_KEY`                | `int/edc-test-sharing-member/api#management-key`, step 5                      |
+   | `BPDM_INT_EDC_2_API_KEY`, `_3_`       | The same key of `edc-test-sharing-member-2` and `edc-test-sharing-member-3`   |
+
+   Everything else defaults to this landscape: the member EDC addresses, the provider's DID and the
+   member BPNLs. No Gate credentials are needed on this route.
+
+4. **Scale the dummy back up** by synchronizing `bpdm-snapshot`.
+
+The negotiations run once at startup. A failed one does not stop the run; the Gate client it belongs
+to fails on its first call and names the failure. The Pool's `@EdcAccess` scenario reports as skipped
+by design: no dataspace offer grants the Pool reads the suite needs.
+
+The [End-to-End Testing
+guide](https://github.com/eclipse-tractusx/bpdm/blob/main/docs/maintainer/e2e-testing.md) on `main`
+covers the pitfalls and the Jira reporting, and its *Testing over the EDC* section the route itself.
+To test the Gates directly instead, drop `int-edc` and the EDC variables and pass each member's Sharing
+Input Manager and Sharing Output Consumer from step 4 as `BPDM_INT_GATE_INPUT_CLIENT_*`,
+`BPDM_INT_GATE_OUTPUT_CLIENT_*`, and `BPDM_INT_GATE_2_*` / `BPDM_INT_GATE_3_*` for members 2 and 3.
 
 ## NOTICE
 
