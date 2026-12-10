@@ -9,6 +9,7 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 - Dedicated values for the typical deployment settings: `database`, `auth`, `clients.orchestrator`, `clients.pool`, `contextPath`, `ownerBpnL` and `manualSharing`. `externalApplicationConfig`, `applicationConfig` and `applicationSecrets` override them. Credentials are read from existing Secrets. Host names, URLs and Secret names may use templates such as `{{ .Release.Name }}`.
+- `database.existingSecretUsernameKey` and `database.existingSecretDatabaseKey` read the database user and name from `database.existingSecret`.
 - Probe paths are prefixed with `contextPath`, so they stay relative to it.
 - `auth.enabled: false` activates the `no-auth` profile.
 

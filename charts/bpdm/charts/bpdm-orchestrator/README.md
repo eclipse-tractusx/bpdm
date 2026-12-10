@@ -42,7 +42,9 @@ A Helm chart for deploying the BPDM Orchestrator service
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
 | contextPath | string | `""` | Servlet context path, e.g. `/pool`; probe paths are prefixed with it |
 | database.existingSecret | string | `""` | Existing Secret with the database password |
+| database.existingSecretDatabaseKey | string | `""` | Database name key in `existingSecret`; `name` applies when the Secret lacks it |
 | database.existingSecretPasswordKey | string | `"password"` | Password key in `existingSecret` |
+| database.existingSecretUsernameKey | string | `""` | Username key in `existingSecret`; `username` applies when the Secret lacks it |
 | database.host | string | `""` | PostgreSQL host (app default `localhost`) |
 | database.maxPoolSize | int | `nil` | Maximum connection pool size (app default `10`) |
 | database.name | string | `""` | Database name (app default `bpdm`) |

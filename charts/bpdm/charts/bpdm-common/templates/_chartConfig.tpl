@@ -25,7 +25,8 @@ application default applies otherwise. Each chart declares only the values that 
 Host names, URLs and Secret names are rendered through `tpl`, so an umbrella chart can derive them from
 the release name. Secrets are never rendered here: they reach the container as environment variables
 from the referenced existing Secrets (see bpdm-common.chartConfigEnv) and are referenced through
-placeholders. With auth.enabled false, no authentication properties render.
+placeholders. The database user and name fall back to their plain values when the Secret lacks the
+configured key. With auth.enabled false, no authentication properties render.
 */}}
 {{- define "bpdm-common.chartConfig" -}}
 {{- $ctx := . -}}
@@ -41,10 +42,16 @@ placeholders. With auth.enabled false, no authentication properties render.
 {{-     $_ := set $bpdm "datasource" (dict "host" (tpl .host $ctx)) -}}
 {{-   end -}}
 {{-   $datasource := dict -}}
-{{-   if or .port .name -}}
-{{-     $_ := set $datasource "url" (printf "jdbc:postgresql://${bpdm.datasource.host}:%v/%s" (.port | default 5432) (.name | default "bpdm")) -}}
+{{-   $name := .name -}}
+{{-   if and .existingSecret .existingSecretDatabaseKey -}}
+{{-     $name = printf "${CHART_DATABASE_NAME:%s}" (.name | default "bpdm") -}}
 {{-   end -}}
-{{-   if .username -}}
+{{-   if or .port $name -}}
+{{-     $_ := set $datasource "url" (printf "jdbc:postgresql://${bpdm.datasource.host}:%v/%s" (.port | default 5432) ($name | default "bpdm")) -}}
+{{-   end -}}
+{{-   if and .existingSecret .existingSecretUsernameKey -}}
+{{-     $_ := set $datasource "username" (printf "${CHART_DATABASE_USERNAME:%s}" (.username | default "bpdm")) -}}
+{{-   else if .username -}}
 {{-     $_ := set $datasource "username" .username -}}
 {{-   end -}}
 {{-   if .existingSecret -}}
@@ -132,13 +139,19 @@ startup when nothing overrides the property, and then Spring names the unresolve
 {{- define "bpdm-common.chartConfigEnv" -}}
 {{- $ctx := . -}}
 {{- with .Values.database -}}
-{{-   if .existingSecret }}
-- name: CHART_DATABASE_PASSWORD
+{{-   if .existingSecret -}}
+{{-     $secret := tpl .existingSecret $ctx -}}
+{{-     $keys := dict "CHART_DATABASE_PASSWORD" (.existingSecretPasswordKey | default "password") -}}
+{{-     if .existingSecretUsernameKey }}{{ $_ := set $keys "CHART_DATABASE_USERNAME" .existingSecretUsernameKey }}{{ end -}}
+{{-     if .existingSecretDatabaseKey }}{{ $_ := set $keys "CHART_DATABASE_NAME" .existingSecretDatabaseKey }}{{ end -}}
+{{-     range $env, $key := $keys }}
+- name: {{ $env }}
   valueFrom:
     secretKeyRef:
-      name: {{ tpl .existingSecret $ctx | quote }}
-      key: {{ .existingSecretPasswordKey | default "password" | quote }}
+      name: {{ $secret | quote }}
+      key: {{ $key | quote }}
       optional: true
+{{-     end -}}
 {{-   end -}}
 {{- end -}}
 {{- $authEnabled := include "bpdm-common.authEnabled" . -}}

@@ -49,13 +49,15 @@ end, showcasing how a golden record process is realized for a single sharing mem
 | bpdm-gate.clients.pool.existingSecretKey | string | `"sharing-member-client-secret"` |  |
 | bpdm-gate.clients.pool.url | string | `"http://{{ .Release.Name }}-bpdm-pool"` |  |
 | bpdm-gate.database.existingSecret | string | `"{{ .Release.Name }}-postgres-connection-config"` |  |
+| bpdm-gate.database.existingSecretDatabaseKey | string | `"database"` |  |
+| bpdm-gate.database.existingSecretUsernameKey | string | `"username"` |  |
 | bpdm-gate.database.host | string | `"{{ .Release.Name }}-bpdm-postgres"` |  |
-| bpdm-gate.database.username | string | `"bpdm"` |  |
 | bpdm-gate.enabled | bool | `true` |  |
 | bpdm-orchestrator.auth.serverUrl | string | `"http://{{ .Release.Name }}-bpdm-keycloak"` |  |
 | bpdm-orchestrator.database.existingSecret | string | `"{{ .Release.Name }}-postgres-connection-config"` |  |
+| bpdm-orchestrator.database.existingSecretDatabaseKey | string | `"database"` |  |
+| bpdm-orchestrator.database.existingSecretUsernameKey | string | `"username"` |  |
 | bpdm-orchestrator.database.host | string | `"{{ .Release.Name }}-bpdm-postgres"` |  |
-| bpdm-orchestrator.database.username | string | `"bpdm"` |  |
 | bpdm-orchestrator.enabled | bool | `true` |  |
 | bpdm-pool.auth.serverUrl | string | `"http://{{ .Release.Name }}-bpdm-keycloak"` |  |
 | bpdm-pool.clients.orchestrator.clientId | string | `"BPDM_REFINER_POOL_SYNC"` |  |
@@ -63,9 +65,13 @@ end, showcasing how a golden record process is realized for a single sharing mem
 | bpdm-pool.clients.orchestrator.existingSecretKey | string | `"refiner-pool-sync-client-secret"` |  |
 | bpdm-pool.clients.orchestrator.url | string | `"http://{{ .Release.Name }}-bpdm-orchestrator"` |  |
 | bpdm-pool.database.existingSecret | string | `"{{ .Release.Name }}-postgres-connection-config"` |  |
+| bpdm-pool.database.existingSecretDatabaseKey | string | `"database"` |  |
+| bpdm-pool.database.existingSecretUsernameKey | string | `"username"` |  |
 | bpdm-pool.database.host | string | `"{{ .Release.Name }}-bpdm-postgres"` |  |
-| bpdm-pool.database.username | string | `"bpdm"` |  |
 | bpdm-pool.enabled | bool | `true` |  |
+| bpdmDatabase.database | string | `"bpdm"` |  |
+| bpdmDatabase.password | string | `""` |  |
+| bpdmDatabase.username | string | `"bpdm"` |  |
 | bpdmRealm.clients.admin.secret | string | `""` |  |
 | bpdmRealm.clients.cleaningDummy.secret | string | `""` |  |
 | bpdmRealm.clients.gate.secret | string | `""` |  |
@@ -92,9 +98,7 @@ end, showcasing how a golden record process is realized for a single sharing mem
 | keycloak.postgres.enabled | bool | `true` |  |
 | keycloak.realm.import | bool | `true` |  |
 | keycloak.service.httpPort | int | `80` |  |
-| postgres.customUser.database | string | `"bpdm"` |  |
 | postgres.customUser.existingSecret | string | `"{{ include \"bpdm.postgresConnectionConfig.name\" . }}"` |  |
-| postgres.customUser.name | string | `"bpdm"` |  |
 | postgres.customUser.secretKeys.database | string | `"database"` |  |
 | postgres.customUser.secretKeys.name | string | `"username"` |  |
 | postgres.customUser.secretKeys.password | string | `"password"` |  |

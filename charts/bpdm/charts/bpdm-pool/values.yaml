@@ -138,6 +138,10 @@ database:
   existingSecret: ""
   # -- Password key in `existingSecret`
   existingSecretPasswordKey: password
+  # -- Username key in `existingSecret`; `username` applies when the Secret lacks it
+  existingSecretUsernameKey: ""
+  # -- Database name key in `existingSecret`; `name` applies when the Secret lacks it
+  existingSecretDatabaseKey: ""
   # -- (int) Maximum connection pool size (app default `10`)
   maxPoolSize:
 

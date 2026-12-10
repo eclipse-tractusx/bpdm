@@ -155,13 +155,12 @@ The following sections provide example use cases for default overrides.
 #### Overriding the Postgres Password
 
 The bundled Postgres uses a dedicated BPDM database user whose password is generated once and preserved across upgrades in the umbrella-managed `<release-name>-postgres-connection-config` Secret.
-To pin a known password instead, set it once at the umbrella level.
-The same value is shared with both the database and the applications automatically, so no per-service datasource configuration is required:
+To pin a known password instead, set it under `bpdmDatabase`, which also configures the user and database names.
+The database and the applications read the same Secret, so no per-service datasource configuration is required:
 
 ```yaml
-postgres:
-  customUser:
-    password: $PASSWORD
+bpdmDatabase:
+  password: $PASSWORD
 ```
 
 #### Overriding OAuth Client Secrets

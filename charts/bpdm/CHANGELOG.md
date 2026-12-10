@@ -14,6 +14,7 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 - The BPDM service charts offer dedicated values for the typical deployment settings: `database`, `auth`, `clients`, `contextPath`, and for the Gate `ownerBpnL` and `manualSharing`. Each chart's README documents them. `externalApplicationConfig`, `applicationConfig` and `applicationSecrets` override them.
+- `bpdmDatabase` configures the BPDM database user in the bundled Postgres: user name, database name and password. The services read all three from the generated `<release>-postgres-connection-config` Secret. `postgres.customUser.name`, `database` and `password` still take precedence when set.
 
 ### Changed
 
