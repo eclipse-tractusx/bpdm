@@ -95,8 +95,8 @@ class TestDataConfiguration {
     }
 
     @Bean
-    fun taskReservationWatcher(orchestrationApiClient: OrchestratorV7Client): TaskReservationWatcher {
-        return TaskReservationWatcher(orchestrationApiClient)
+    fun taskReservationWatcher(orchestrationApiClient: OrchestratorV7Client, polling: PollingConfigProperties): TaskReservationWatcher {
+        return TaskReservationWatcher(orchestrationApiClient, polling)
     }
 
     @Bean
@@ -213,9 +213,10 @@ class TestDataConfiguration {
     @Bean
     fun confidenceAssertHelper(
         sharingMemberGates: SharingMemberGates,
-        apiCallEvidence: ApiCallEvidence
+        apiCallEvidence: ApiCallEvidence,
+        polling: PollingConfigProperties
     ): ConfidenceAssertHelper {
-        return ConfidenceAssertHelper(sharingMemberGates, apiCallEvidence)
+        return ConfidenceAssertHelper(sharingMemberGates, apiCallEvidence, polling)
     }
 
     @Bean

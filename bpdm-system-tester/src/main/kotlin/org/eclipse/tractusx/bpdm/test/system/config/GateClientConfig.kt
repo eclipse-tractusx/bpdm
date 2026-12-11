@@ -163,7 +163,8 @@ class GateClientConfig{
         webClientProvider: BpdmWebClientProvider,
         credentials: SharingMemberCredentialSet,
         clientConnector: ClientHttpConnector,
-        credentialCompanyCheck: GateCredentialCompanyCheck
+        credentialCompanyCheck: GateCredentialCompanyCheck,
+        polling: PollingConfigProperties
     ): SharingMemberGates {
         credentialCompanyCheck.verify()
 
@@ -173,7 +174,7 @@ class GateClientConfig{
             }
         }
 
-        return SharingMemberGates(credentials.map { gateOf(it, webClientProvider, clientConnector) })
+        return SharingMemberGates(credentials.map { gateOf(it, webClientProvider, clientConnector, polling) })
     }
 
     /**
@@ -199,11 +200,12 @@ class GateClientConfig{
     private fun gateOf(
         credentials: SharingMemberCredentials,
         webClientProvider: BpdmWebClientProvider,
-        clientConnector: ClientHttpConnector
+        clientConnector: ClientHttpConnector,
+        polling: PollingConfigProperties
     ): SharingMemberGate {
         val inputCredential = DefaultGateV7Client { webClientProvider.builder(credentials.input).clientConnector(clientConnector).build() }
         val outputCredential = DefaultGateV7Client { webClientProvider.builder(credentials.output).clientConnector(clientConnector).build() }
         val client = RoleSplitGateClient(inputCredential, outputCredential)
-        return SharingMemberGate(credentials.member, client, SharingStateWatcher(client, credentials.member))
+        return SharingMemberGate(credentials.member, client, SharingStateWatcher(client, credentials.member, polling))
     }
 }

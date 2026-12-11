@@ -23,9 +23,9 @@ import mu.KotlinLogging
 import org.assertj.core.api.Assertions.assertThat
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.ConfidenceCriteriaV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.BusinessPartnerOutputV7Dto
+import org.eclipse.tractusx.bpdm.test.system.config.PollingConfigProperties
 import java.time.Duration
 import java.time.Instant
-import java.util.concurrent.TimeUnit
 
 enum class OutputComponent { LEGAL_ENTITY, LEGAL_ADDRESS, ADDITIONAL_ADDRESS, SITE }
 
@@ -38,14 +38,14 @@ enum class ConfidenceLevel(val sharedByOwner: Boolean, val checkedByExternalData
 
 class ConfidenceAssertHelper(
     private val sharingMemberGates: SharingMemberGates,
-    private val apiCallEvidence: ApiCallEvidence
+    private val apiCallEvidence: ApiCallEvidence,
+    private val polling: PollingConfigProperties
 ) {
 
     companion object {
         private val logger = KotlinLogging.logger { }
 
         private val CRITERION_WAIT_TIMEOUT = Duration.ofMinutes(6)
-        private const val CRITERION_POLL_INTERVAL_SECONDS = 10L
     }
 
     private val context: ScenarioContext get() = ScenarioContext.current()!!
@@ -107,7 +107,7 @@ class ConfidenceAssertHelper(
                 "[${context.scenarioName}] Waiting for $criterion of $component of '$recordId' to reach" +
                         " $expected, currently $actual"
             }
-            TimeUnit.SECONDS.sleep(CRITERION_POLL_INTERVAL_SECONDS)
+            Thread.sleep(polling.interval.toMillis())
             outputPage = gateOf(recordId).businessParters.getBusinessPartnersOutput(listOf(runId))
             actual = actualOf(confidenceOf(outputPage.content.single(), component))
         }

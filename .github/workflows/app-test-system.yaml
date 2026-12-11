@@ -31,9 +31,9 @@ on:
         default: 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
         required: false
         type: string
-      test_scope:
-        description: 'system-tester scope: "smoke" (fast round-trip only) or "full" (entire suite)'
-        default: 'smoke'
+      polling:
+        description: 'polling schedules of services and tester: "fast" (every second) or "default" (as released)'
+        default: 'fast'
         required: false
         type: string
   workflow_dispatch:
@@ -43,9 +43,9 @@ on:
         default: 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
         required: false
         type: string
-      test_scope:
-        description: 'system-tester scope: "smoke" (fast round-trip only) or "full" (entire suite)'
-        default: 'smoke'
+      polling:
+        description: 'polling schedules of services and tester: "fast" (every second) or "default" (as released)'
+        default: 'fast'
         required: false
         type: string
   pull_request:
@@ -117,43 +117,55 @@ jobs:
           done
 
       - name: Install Chart
+        env:
+          POLLING: ${{ inputs.polling || 'fast' }}
         run: |
-          # The tester reserves and resolves the golden record tasks itself, so the release runs
-          # without the Cleaning Service Dummy, which would take the tasks first.
-          cat <<EOF > /tmp/system-test-values.yaml
-          bpdm-pool:
-            image:
-              registry: kind-registry:5000
-              repository: bpdm-pool
-              tag: test
-          bpdm-gate:
-            image:
-              registry: kind-registry:5000
-              repository: bpdm-gate
-              tag: test
-          bpdm-orchestrator:
-            image:
-              registry: kind-registry:5000
-              repository: bpdm-orchestrator
-              tag: test
-          bpdm-cleaning-service-dummy:
-            enabled: false
-          EOF
+          # PR and push runs pass no input and poll fast; only "default" keeps the released schedules.
+          values=(-f .github/system-test/system-test-values.yaml)
+          if [ "$POLLING" != "default" ]; then values+=(-f .github/system-test/fast-polling-values.yaml); fi
+
+          kubectl create secret generic system-test-realm \
+            --from-file=BPDM-realm.json=bpdm-common-test/src/main/resources/keycloak/BPDM-realm.json
           helm dependency update charts/bpdm
-          helm install "$RELEASE" charts/bpdm -f /tmp/system-test-values.yaml --wait --timeout 900s
+          helm install "$RELEASE" charts/bpdm "${values[@]}" --wait --timeout 900s
+
+      - name: Install Gates Of Further Sharing Members
+        env:
+          POLLING: ${{ inputs.polling || 'fast' }}
+        run: |
+          gate_values=()
+          if [ "$POLLING" != "default" ]; then
+            yq '.["bpdm-gate"]' .github/system-test/fast-polling-values.yaml > /tmp/fast-polling-gate-values.yaml
+            gate_values+=(-f /tmp/fast-polling-gate-values.yaml)
+          fi
+
+          helm dependency build charts/bpdm/charts/bpdm-gate
+          pids=()
+          for MEMBER in 2 3; do
+            kubectl exec "$RELEASE-bpdm-postgres-0" -- sh -c \
+              "PGPASSWORD=\$POSTGRES_PASSWORD psql -h localhost -U postgres -c 'CREATE DATABASE bpdm_gate_$MEMBER OWNER bpdm'"
+            MEMBER=$MEMBER envsubst '$RELEASE $MEMBER' < .github/system-test/sharing-member-gate-values.yaml > "/tmp/gate-$MEMBER-values.yaml"
+            helm install "$RELEASE-gate-$MEMBER" charts/bpdm/charts/bpdm-gate -f "/tmp/gate-$MEMBER-values.yaml" "${gate_values[@]}" --wait --timeout 600s &
+            pids+=($!)
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
 
       - name: Run System Tester
         env:
-          TEST_SCOPE: ${{ inputs.test_scope }}
+          POLLING: ${{ inputs.polling || 'fast' }}
         run: |
-          # "full" runs the entire suite; anything else (incl. PR/push, which pass no input) narrows to
-          # the fast round-trip smoke scenarios tagged @Smoke.
-          if [ "$TEST_SCOPE" = "full" ]; then TIMEOUT=3600; else TIMEOUT=900; fi
+          # Fast polling finishes the suite in minutes; the released schedules take most of an hour.
+          if [ "$POLLING" = "default" ]; then TIMEOUT=3600; else TIMEOUT=900; fi
           envsubst '$RELEASE $IMAGE' < .github/system-test/system-tester-job.yaml > /tmp/system-tester-job.yaml
-          if [ "$TEST_SCOPE" != "full" ]; then
-            yq -i '(select(.kind == "Job").spec.template.spec.containers[0].env) += [{"name": "CUCUMBER_FILTER_TAGS", "value": "@Smoke"}]' /tmp/system-tester-job.yaml
+          if [ "$POLLING" != "default" ]; then
+            # The settle delay only has to outlast a few polling cycles of the services.
+            yq -i '(select(.kind == "Job").spec.template.spec.containers[0].env) += [
+              {"name": "BPDM_POLLING_INTERVAL", "value": "1s"},
+              {"name": "BPDM_POLLING_OUTPUTSYNCINTERVAL", "value": "1s"},
+              {"name": "BPDM_POLLING_CONFIDENCESETTLEDELAY", "value": "5s"}
+            ]' /tmp/system-tester-job.yaml
           fi
-          echo "system-tester scope: ${TEST_SCOPE:-smoke}, timeout ${TIMEOUT}s"
+          echo "polling: $POLLING, timeout ${TIMEOUT}s"
           kubectl apply -f /tmp/system-tester-job.yaml
 
           deadline=$((SECONDS + TIMEOUT))
