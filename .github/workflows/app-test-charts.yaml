@@ -21,6 +21,11 @@ name: Perform Chart Tests
 on:
   workflow_call:
     inputs:
+      images_built:
+        description: 'the caller has already built the application images as artifacts of this run'
+        default: false
+        required: false
+        type: boolean
       node_image:
         description: 'kindest/node image for k8s kind cluster'
         default: 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
@@ -51,24 +56,15 @@ on:
         default: 'latest'
         required: false
         type: string
-  pull_request:
-    paths:
-      - 'pom.xml'
-      - 'bpdm-**'
-      - 'charts/**'
-      - '.github/workflows/app-test-charts.yaml'
-      - 'docker/**'
-  push:
-    branches:
-      - main
-      - release/**
 jobs:
   build-apps:
+    if: ${{ !inputs.images_built }}
     uses: ./.github/workflows/docker-build-and-cache-all.yaml
 
   # A fresh install of the current chart and code, as a new adopter deploys it.
   install-test:
     needs: build-apps
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -175,6 +171,7 @@ jobs:
   # An upgrade of the latest released chart to the current chart and code, as an operator deploys it.
   upgrade-test:
     needs: build-apps
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -26,6 +26,11 @@ name: Perform System Tests
 on:
   workflow_call:
     inputs:
+      images_built:
+        description: 'the caller has already built the application images as artifacts of this run'
+        default: false
+        required: false
+        type: boolean
       node_image:
         description: 'kindest/node image for k8s kind cluster'
         default: 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
@@ -48,24 +53,14 @@ on:
         default: 'fast'
         required: false
         type: string
-  pull_request:
-    paths:
-      - 'pom.xml'
-      - 'bpdm-**'
-      - 'charts/**'
-      - '.github/workflows/app-test-system.yaml'
-      - '.github/system-test/**'
-      - 'docker/**'
-  push:
-    branches:
-      - main
-      - release/**
 jobs:
   build-apps:
+    if: ${{ !inputs.images_built }}
     uses: ./.github/workflows/docker-build-and-cache-all.yaml
 
   execute-tests:
     needs: build-apps
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     env:
       RELEASE: bpdm-test
