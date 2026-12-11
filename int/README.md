@@ -248,12 +248,14 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out token-private-
 openssl rsa -in token-private-key.pem -pubout -out token-public-key.pem
 ```
 
-Each EDC reads its folder with a vault token, kept in two places: `int/edc-bpdm/vault#token` for the
-provider EDC, and `int/edc-test-sharing-member/vault#token` for all three member EDCs. Your own vault
-token works. A token from an OIDC login expires, though, and the connectors stop reading their secrets
-when it does. If that happens, or the token lacks access, ask the test environment operators for a
-separate long-lived token for the `bpdm` EDC paths. Until you have one, renew the token before every
-test run, as [step 8](#8-run-the-end-to-end-tests) describes.
+Both provider deployments, `edc-bpdm` and `edc-bpdm-snapshot`, and all three member EDCs,
+`edc-test-sharing-member`, `-2`, `-3`, share one vault token, kept in a single place:
+`int/edc-bpdm/vault#token`. Each retains its configured runtime secret folder (`int/edc-bpdm`,
+`int/edc-test-sharing-member`, `-2`, `-3`). Ask the test environment operators for a dedicated token
+with only the permissions needed for those four folders in the `bpdm` engine. A token from an OIDC
+login expires, though, and the connectors stop reading their secrets when it does, so if you use a
+short-lived scoped token, renew it before every test run, as [step 8](#8-run-the-end-to-end-tests)
+describes.
 
 ## 6. Set Up ArgoCD
 
@@ -300,11 +302,11 @@ and the Orchestrator stay on the direct route with the operator's credentials.
 1. **Renew the EDCs' vault token, unless it is long-lived.** The connectors read their secrets from the
    vault while they negotiate, so a run with an expired token fails every negotiation. A token from an
    OIDC login expires after one hour. Log in to the vault, copy your new token
-   (**Copy token** in the user menu), and write it to `int/edc-bpdm/vault#token` and
-   `int/edc-test-sharing-member/vault#token`. ArgoCD resolves the token into the deployments only when
-   it renders them, so for `edc-bpdm-snapshot` and `edc-test-sharing-member`, `-2`, `-3`, run
-   **Refresh → Hard Refresh**, then **Sync**. A plain refresh reuses the cached manifests with the old
-   token. Plan the run to finish within the hour.
+   (**Copy token** in the user menu), and write it to the one shared location,
+   `int/edc-bpdm/vault#token`. ArgoCD resolves the token into the deployments only when
+   it renders them, so for `edc-bpdm`, `edc-bpdm-snapshot`, and `edc-test-sharing-member`, `-2`, `-3`,
+   run **Refresh → Hard Refresh**, then **Sync**. A plain refresh reuses the cached manifests with the
+   old token. Plan the run to finish within the hour.
 2. **Scale the cleaning service dummy down.** In ArgoCD, scale the cleaning service dummy deployment
    of `bpdm-snapshot` to 0. The tester resolves the golden record tasks itself; a running dummy takes
    them first and most scenarios time out. The app does not synchronize on its own, so the scale holds

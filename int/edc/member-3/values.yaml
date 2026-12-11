@@ -76,6 +76,5 @@ postgresql:
 
 vault:
   hashicorp:
-    token: <path:bpdm/data/int/edc-test-sharing-member/vault#token>
     paths:
       folder: "int/edc-test-sharing-member-3"
