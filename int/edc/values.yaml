@@ -112,6 +112,7 @@ postgresql:
 vault:
   hashicorp:
     url: "https://vault.test.tractus-x.com"
+    token: <path:bpdm/data/int/edc-bpdm/vault#token>
     paths:
       # -- The 'bpdm' secret engine, the same one the ArgoCD vault plugin resolves from.
       secret: /v1/bpdm
