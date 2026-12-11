@@ -44,10 +44,10 @@ if [[ "$on_release_line" != "true" ]]; then
   fail "$GITHUB_SHA is on neither main nor a release branch"
 fi
 
-for workflow in app-test-charts.yaml app-test-system.yaml; do
-  conclusion=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --commit "$GITHUB_SHA" --event push \
-    --limit 1 --json conclusion --jq '.[0].conclusion // "missing"')
-  if [[ "$conclusion" != "success" ]]; then
-    fail "$workflow on $GITHUB_SHA: $conclusion. Wait for or fix the run, then re-run this workflow."
-  fi
-done
+# The chart and system tests run inside app-test-images.yaml, so its push run carries their result.
+workflow=app-test-images.yaml
+conclusion=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --commit "$GITHUB_SHA" --event push \
+  --limit 1 --json conclusion --jq '.[0].conclusion // "missing"')
+if [[ "$conclusion" != "success" ]]; then
+  fail "$workflow on $GITHUB_SHA: $conclusion. Wait for or fix the run, then re-run this workflow."
+fi

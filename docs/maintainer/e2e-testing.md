@@ -402,7 +402,7 @@ For GitHub Actions, [`mikepenz/xray-action`](https://github.com/mikepenz/xray-ac
 
 | Run | Scope |
 |---|---|
-| Pull request, and push to `main` or `release/**` | the `@Smoke` subset |
+| Pull request, and push to `main` or `release/**` (as part of *Perform Image Tests*) | the `@Smoke` subset |
 | Nightly (*Perform Nightly System Tests*, 02:20 UTC) | the entire suite |
 
 A release deploys one Gate, so neither run holds a second or third sharing member: the `@TwoSharingMembers` and `@ThreeSharingMembers` scenarios skip themselves in CI and are covered by the release run alone.
