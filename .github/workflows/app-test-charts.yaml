@@ -82,7 +82,7 @@ jobs:
           node_image: ${{ inputs.node_image || 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5' }}
 
       - name: Set up Helm
-        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310  #v5.0.1
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e  #v5.1.0
         with:
           version: ${{ github.event.inputs.helm_version || 'latest' }}
 
@@ -188,7 +188,7 @@ jobs:
           node_image: ${{ inputs.node_image || 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5' }}
 
       - name: Set up Helm
-        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310  #v5.0.1
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e  #v5.1.0
         with:
           version: ${{ github.event.inputs.helm_version || 'latest' }}
 
