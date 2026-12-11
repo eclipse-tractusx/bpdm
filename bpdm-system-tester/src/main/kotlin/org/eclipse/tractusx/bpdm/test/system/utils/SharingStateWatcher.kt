@@ -24,6 +24,7 @@ import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
 import org.eclipse.tractusx.bpdm.gate.api.v7.client.GateV7Client
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.sharingstate.SharingStateTypeV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.sharingstate.RelationSharingStateTypeV7
+import org.eclipse.tractusx.bpdm.test.system.config.PollingConfigProperties
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -33,20 +34,19 @@ import java.util.concurrent.TimeoutException
 
 class SharingStateWatcher(
     private val gateClient: GateV7Client,
-    member: SharingMember
+    member: SharingMember,
+    private val polling: PollingConfigProperties
 ) {
 
     companion object {
         private val logger = KotlinLogging.logger { }
 
-        // Success is completed after a fixed delay (see CONFIDENCE_SYNC_DELAY_SECONDS) rather
+        // Success is completed after a fixed delay (see PollingConfigProperties.confidenceSettleDelay) rather
         // than immediately, because the golden record process may silently adjust confidence
-        // criteria for up to 30 seconds after reporting Success.
+        // criteria for a few polling cycles after reporting Success.
         private val TERMINAL_STATES = setOf(SharingStateTypeV7.Error, SharingStateTypeV7.Initial)
         private val RELATION_TERMINAL_STATES = setOf(RelationSharingStateTypeV7.Error, RelationSharingStateTypeV7.Ready)
         private val WAIT_TIMEOUT = Duration.ofMinutes(6)
-        private const val POLL_INTERVAL_SECONDS = 10L
-        private const val CONFIDENCE_SYNC_DELAY_SECONDS = 35L
         private const val PAGE_SIZE = 100
     }
 
@@ -62,7 +62,7 @@ class SharingStateWatcher(
     }
 
     init {
-        scheduler.scheduleWithFixedDelay(::poll, 0, POLL_INTERVAL_SECONDS, TimeUnit.SECONDS)
+        scheduler.scheduleWithFixedDelay(::poll, 0, polling.interval.toMillis(), TimeUnit.MILLISECONDS)
     }
 
     fun waitForCompletedState(recordId: String): SharingStateTypeV7 {
@@ -160,8 +160,8 @@ class SharingStateWatcher(
                         if (future != null) {
                             scheduler.schedule(
                                 { future.complete(SharingStateTypeV7.Success) },
-                                CONFIDENCE_SYNC_DELAY_SECONDS,
-                                TimeUnit.SECONDS
+                                polling.confidenceSettleDelay.toMillis(),
+                                TimeUnit.MILLISECONDS
                             )
                         }
                     } else if (state.sharingStateType in TERMINAL_STATES) {
@@ -175,7 +175,7 @@ class SharingStateWatcher(
                 page++
             } while (fetched < response.totalElements)
         } catch (e: Exception) {
-            logger.warn(e) { "BP sharing state poll failed, will retry in ${POLL_INTERVAL_SECONDS}s" }
+            logger.warn(e) { "BP sharing state poll failed, will retry in ${polling.interval.toSeconds()}s" }
         }
     }
 
@@ -199,8 +199,8 @@ class SharingStateWatcher(
                         if (future != null) {
                             scheduler.schedule(
                                 { future.complete(RelationSharingStateTypeV7.Success) },
-                                CONFIDENCE_SYNC_DELAY_SECONDS,
-                                TimeUnit.SECONDS
+                                polling.confidenceSettleDelay.toMillis(),
+                                TimeUnit.MILLISECONDS
                             )
                         }
                     } else if (state.sharingStateType in RELATION_TERMINAL_STATES) {
@@ -214,7 +214,7 @@ class SharingStateWatcher(
                 page++
             } while (fetched < response.totalElements)
         } catch (e: Exception) {
-            logger.warn(e) { "Relation sharing state poll failed, will retry in ${POLL_INTERVAL_SECONDS}s" }
+            logger.warn(e) { "Relation sharing state poll failed, will retry in ${polling.interval.toSeconds()}s" }
         }
     }
 }

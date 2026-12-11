@@ -21,8 +21,9 @@
 # Apply it through `envsubst '$RELEASE $IMAGE'`: RELEASE names the chart release, IMAGE the system tester
 # image. The other placeholders are left to Spring, which fills them from the release's realm Secret, so
 # the chart's bundled Keycloak has to be enabled. Disable the release's Cleaning Service Dummy: the tester
-# takes its part. The release deploys one Gate, so the scenarios that take further sharing members skip
-# themselves.
+# takes its part. The Gates of the second and third sharing member are the releases installed from
+# sharing-member-gate-values.yaml; their clients exist only in the imported test realm (see
+# system-test-values.yaml), whose fixed secret they use.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -57,9 +58,23 @@ data:
             client-id: BPDM_GATE_OUTPUT_CONSUMER
             client-secret: ${GATE_OUTPUT_CONSUMER_CLIENT_SECRET}
         gate-2-input:
-          base-url: ""
+          base-url: http://${RELEASE}-bpdm-gate-2
+          registration:
+            client-id: BPDM_GATE_2_INPUT_MANAGER
+            client-secret: "**********"
+        gate-2-output:
+          registration:
+            client-id: BPDM_GATE_2_OUTPUT_CONSUMER
+            client-secret: "**********"
         gate-3-input:
-          base-url: ""
+          base-url: http://${RELEASE}-bpdm-gate-3
+          registration:
+            client-id: BPDM_GATE_3_INPUT_MANAGER
+            client-secret: "**********"
+        gate-3-output:
+          registration:
+            client-id: BPDM_GATE_3_OUTPUT_CONSUMER
+            client-secret: "**********"
 ---
 apiVersion: batch/v1
 kind: Job

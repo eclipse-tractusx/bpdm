@@ -17,9 +17,9 @@
 # SPDX-License-Identifier: Apache-2.0
 ################################################################################
 
-# Runs the system tests once a night with the entire suite instead of the smoke subset a pull request
-# gets. The release holds one Gate either way, so the scenarios that take further sharing members skip
-# themselves here as they do on a pull request; they are run by hand against a real deployment.
+# Runs the system tests once a night on the released polling schedules. A pull request runs the same suite
+# with every service polling each second, which a real deployment never does; this run shows the golden record
+# process still completes on the schedules operators get.
 
 name: Perform Nightly System Tests
 
@@ -33,4 +33,4 @@ jobs:
   full-suite:
     uses: ./.github/workflows/app-test-system.yaml
     with:
-      test_scope: full
+      polling: default
