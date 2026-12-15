@@ -20,7 +20,6 @@
 package org.eclipse.tractusx.bpdm.pool.api.v7.model.address
 
 import io.swagger.v3.oas.annotations.media.Schema
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.dto.IBaseAlternativePostalAddressDto
 import org.eclipse.tractusx.bpdm.common.dto.openapidescription.PostalAddressDescription
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
@@ -34,7 +33,7 @@ import jakarta.validation.constraints.Size
 )
 data class AlternativePostalAddressV7Dto(
 
-    override val geographicCoordinates: GeoCoordinateDto?,
+    val geographicCoordinates: GeoCoordinateV7Dto?,
     @get:Size(max = PoolConstraintsV7.COUNTRY_CODE_MAX_LENGTH)
     @get:Pattern(regexp = PoolConstraintsV7.COUNTRY_CODE_PATTERN)
     override val country: String,

@@ -35,6 +35,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.Additi
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.BusinessPartnerOutputV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.client.PoolV7Client
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.LogisticAddressVerboseV7Dto
+import org.eclipse.tractusx.bpdm.test.system.config.PollingConfigProperties
 import org.eclipse.tractusx.bpdm.test.system.config.UnsupportedCountry
 import org.eclipse.tractusx.bpdm.test.system.utils.ApiCallEvidence
 import org.eclipse.tractusx.bpdm.test.system.utils.BusinessPartnerShareActions
@@ -58,7 +59,8 @@ class GoldenRecordContentsInOutputStepDefs(
     private val testDataFactoryGate: TestDataFactoryGateV7,
     private val assertRepository: GateAssertRepositoryV7,
     private val apiCallEvidence: ApiCallEvidence,
-    private val unsupportedCountry: UnsupportedCountry
+    private val unsupportedCountry: UnsupportedCountry,
+    private val polling: PollingConfigProperties
 ) : SpringTestRunConfiguration() {
 
     companion object {
@@ -66,7 +68,6 @@ class GoldenRecordContentsInOutputStepDefs(
 
         // Bounds the wait for the Gate's Pool synchronisation, which runs every 30 seconds by default.
         private val GATE_POOL_SYNC_TIMEOUT = Duration.ofMinutes(3)
-        private val GATE_POOL_SYNC_POLL_INTERVAL = Duration.ofSeconds(5)
     }
 
     private val context: ScenarioContext get() = ScenarioContext.current()!!
@@ -285,7 +286,7 @@ class GoldenRecordContentsInOutputStepDefs(
                 "The Gate output of '$recordId' still shows its address as updated at $outputUpdatedAt, while the Pool " +
                     "address was updated at $poolUpdatedAt, after ${GATE_POOL_SYNC_TIMEOUT.toMinutes()} minutes"
             }
-            Thread.sleep(GATE_POOL_SYNC_POLL_INTERVAL.toMillis())
+            Thread.sleep(polling.outputSyncInterval.toMillis())
         }
     }
 

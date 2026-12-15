@@ -24,6 +24,7 @@ import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.metadata.LegalFormV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.metadata.LegalFormV7Request
 import org.eclipse.tractusx.bpdm.pool.v7.UnscheduledPoolTestBaseV7
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import org.springframework.web.reactive.function.client.WebClientResponseException
 
@@ -47,6 +48,7 @@ class LegalFormCreateV7IT : UnscheduledPoolTestBaseV7() {
      * WHEN operator creates valid legal form
      * THEN operator can find new legal form in available metadata
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `create new legal form and find it v7`() {
         //WHEN

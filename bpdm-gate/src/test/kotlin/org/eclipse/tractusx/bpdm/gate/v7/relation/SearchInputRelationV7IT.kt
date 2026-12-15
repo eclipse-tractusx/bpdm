@@ -26,6 +26,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input.RelationSearch
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.input.RelationV7Dto
 import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
 import org.eclipse.tractusx.bpdm.test.testdata.gate.v7.other
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
@@ -241,6 +242,7 @@ class SearchInputRelationV7IT : UnscheduledGateTestBaseV7() {
      * WHEN input consumer filters by updatedAtFrom set to that timestamp
      * THEN only relations created after the timestamp are returned
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @Test
     fun `find relations updated after timestamp`() {
         //GIVEN

@@ -28,6 +28,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.changelog.PageChangeLogV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.error.ErrorInfoV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.RelationTypeV7
 import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
@@ -105,6 +106,7 @@ class SearchRelationOutputChangelogV7IT : UnscheduledGateTestBaseV7() {
      * WHEN output consumer searches for relation output changelogs after time X
      * THEN output consumer sees only the changelog entry created after time X
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @Test
     fun `find relation output changelogs by timestamp after`() {
         //GIVEN
@@ -131,6 +133,7 @@ class SearchRelationOutputChangelogV7IT : UnscheduledGateTestBaseV7() {
      * WHEN output consumer searches for changelogs by external-ID of A and after time X
      * THEN output consumer sees only the update changelog entry for A
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @Test
     fun `find relation output changelogs combining external-ID and timestamp filters`() {
         //GIVEN

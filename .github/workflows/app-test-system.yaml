@@ -1,0 +1,182 @@
+################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+################################################################################
+
+# Deploys the bpdm chart on a throwaway cluster and runs the system tester against it as a Job
+# (.github/system-test/system-tester-job.yaml). It is a deployment check, not the release
+# validation: that one is the manual run against the INT deployment, described in
+# docs/maintainer/e2e-testing.md.
+
+name: Perform System Tests
+on:
+  workflow_call:
+    inputs:
+      images_built:
+        description: 'the caller has already built the application images as artifacts of this run'
+        default: false
+        required: false
+        type: boolean
+      node_image:
+        description: 'kindest/node image for k8s kind cluster'
+        default: 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
+        required: false
+        type: string
+      polling:
+        description: 'polling schedules of services and tester: "fast" (every second) or "default" (as released)'
+        default: 'fast'
+        required: false
+        type: string
+  workflow_dispatch:
+    inputs:
+      node_image:
+        description: 'kindest/node image for k8s kind cluster'
+        default: 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
+        required: false
+        type: string
+      polling:
+        description: 'polling schedules of services and tester: "fast" (every second) or "default" (as released)'
+        default: 'fast'
+        required: false
+        type: string
+jobs:
+  build-apps:
+    if: ${{ !inputs.images_built }}
+    uses: ./.github/workflows/docker-build-and-cache-all.yaml
+
+  execute-tests:
+    needs: build-apps
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      RELEASE: bpdm-test
+      IMAGE: kind-registry:5000/bpdm-system-tester:test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7.0.1
+
+      - name: Kubernetes KinD Cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376  #v1.15.2
+        with:
+          version: v0.33.0
+          registry: true
+          node_image: ${{ inputs.node_image || 'kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5' }}
+
+      - name: Set up Helm
+        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310  #v5.0.1
+
+      - name: Download Pool Image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        with:
+          name: bpdm-pool-docker
+          path: /tmp
+
+      - name: Download Gate Image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        with:
+          name: bpdm-gate-docker
+          path: /tmp
+
+      - name: Download Orchestrator Image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        with:
+          name: bpdm-orchestrator-docker
+          path: /tmp
+
+      - name: Download System Tester Image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  #v8.1
+        with:
+          name: bpdm-system-tester-docker
+          path: /tmp
+
+      - name: Push Images to Kind
+        run: |
+          for app in pool gate orchestrator system-tester; do
+            docker load --input "/tmp/bpdm-$app.tar"
+            docker image tag "bpdm-$app:test" "localhost:5000/bpdm-$app:test"
+            docker push "localhost:5000/bpdm-$app:test"
+          done
+
+      - name: Install Chart
+        env:
+          POLLING: ${{ inputs.polling || 'fast' }}
+        run: |
+          # PR and push runs pass no input and poll fast; only "default" keeps the released schedules.
+          values=(-f .github/system-test/system-test-values.yaml)
+          if [ "$POLLING" != "default" ]; then values+=(-f .github/system-test/fast-polling-values.yaml); fi
+
+          kubectl create secret generic system-test-realm \
+            --from-file=BPDM-realm.json=bpdm-common-test/src/main/resources/keycloak/BPDM-realm.json
+          helm dependency update charts/bpdm
+          helm install "$RELEASE" charts/bpdm "${values[@]}" --wait --timeout 900s
+
+      - name: Install Gates Of Further Sharing Members
+        env:
+          POLLING: ${{ inputs.polling || 'fast' }}
+        run: |
+          gate_values=()
+          if [ "$POLLING" != "default" ]; then
+            yq '.["bpdm-gate"]' .github/system-test/fast-polling-values.yaml > /tmp/fast-polling-gate-values.yaml
+            gate_values+=(-f /tmp/fast-polling-gate-values.yaml)
+          fi
+
+          helm dependency build charts/bpdm/charts/bpdm-gate
+          pids=()
+          for MEMBER in 2 3; do
+            kubectl exec "$RELEASE-bpdm-postgres-0" -- sh -c \
+              "PGPASSWORD=\$POSTGRES_PASSWORD psql -h localhost -U postgres -c 'CREATE DATABASE bpdm_gate_$MEMBER OWNER bpdm'"
+            MEMBER=$MEMBER envsubst '$RELEASE $MEMBER' < .github/system-test/sharing-member-gate-values.yaml > "/tmp/gate-$MEMBER-values.yaml"
+            helm install "$RELEASE-gate-$MEMBER" charts/bpdm/charts/bpdm-gate -f "/tmp/gate-$MEMBER-values.yaml" "${gate_values[@]}" --wait --timeout 600s &
+            pids+=($!)
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+
+      - name: Run System Tester
+        env:
+          POLLING: ${{ inputs.polling || 'fast' }}
+        run: |
+          # Fast polling finishes the suite in minutes; the released schedules take most of an hour.
+          if [ "$POLLING" = "default" ]; then TIMEOUT=3600; else TIMEOUT=900; fi
+          envsubst '$RELEASE $IMAGE' < .github/system-test/system-tester-job.yaml > /tmp/system-tester-job.yaml
+          if [ "$POLLING" != "default" ]; then
+            # The settle delay only has to outlast a few polling cycles of the services.
+            yq -i '(select(.kind == "Job").spec.template.spec.containers[0].env) += [
+              {"name": "BPDM_POLLING_INTERVAL", "value": "1s"},
+              {"name": "BPDM_POLLING_OUTPUTSYNCINTERVAL", "value": "1s"},
+              {"name": "BPDM_POLLING_CONFIDENCESETTLEDELAY", "value": "5s"}
+            ]' /tmp/system-tester-job.yaml
+          fi
+          echo "polling: $POLLING, timeout ${TIMEOUT}s"
+          kubectl apply -f /tmp/system-tester-job.yaml
+
+          deadline=$((SECONDS + TIMEOUT))
+          until [ -n "$(kubectl get job bpdm-system-tester -o jsonpath='{.status.succeeded}{.status.failed}')" ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "System tester did not finish within ${TIMEOUT}s"
+              break
+            fi
+            sleep 15
+          done
+
+          kubectl logs job/bpdm-system-tester --tail=-1 || true
+          [ "$(kubectl get job bpdm-system-tester -o jsonpath='{.status.succeeded}')" = "1" ]
+
+      - name: Show Cluster State
+        if: failure()
+        run: |-
+          kubectl get pods -o wide
+          kubectl describe job bpdm-system-tester || true

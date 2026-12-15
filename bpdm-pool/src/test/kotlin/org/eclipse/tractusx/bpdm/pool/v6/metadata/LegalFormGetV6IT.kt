@@ -22,6 +22,7 @@ package org.eclipse.tractusx.bpdm.pool.v6.metadata
 import org.assertj.core.api.Assertions
 import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
 import org.eclipse.tractusx.bpdm.pool.v6.UnscheduledPoolTestBaseV6
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 
 class LegalFormGetV6IT: UnscheduledPoolTestBaseV6() {
@@ -31,6 +32,7 @@ class LegalFormGetV6IT: UnscheduledPoolTestBaseV6() {
      * WHEN participant requests legal forms
      * THEN participant gets legal forms
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `search legal forms`(){
         //WHEN

@@ -20,7 +20,6 @@
 package org.eclipse.tractusx.bpdm.gate.config
 
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerRole
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
 import org.eclipse.tractusx.bpdm.common.util.OpenApiSchemaExample
@@ -40,7 +39,7 @@ object BusinessPartnerInputRequestValues {
         type = BusinessStateType.ACTIVE
     )
 
-    private val geoCoordinate = GeoCoordinateDto(
+    private val geoCoordinate = GeoCoordinateV7Dto(
         longitude = 0.1,
         latitude = 0.1,
         altitude = 0.1

@@ -24,6 +24,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.relationtask.TaskRela
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationEntryV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskStepReservationV7Request
+import org.eclipse.tractusx.bpdm.test.system.config.PollingConfigProperties
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -32,12 +33,12 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
 class TaskReservationWatcher(
-    private val orchestrationApiClient: OrchestratorV7Client
+    private val orchestrationApiClient: OrchestratorV7Client,
+    private val polling: PollingConfigProperties
 ) {
 
     companion object {
         private val WAIT_TIMEOUT = Duration.ofMinutes(6)
-        private const val POLL_INTERVAL_SECONDS = 10L
         private const val RESERVATION_AMOUNT = 10
     }
 
@@ -54,7 +55,7 @@ class TaskReservationWatcher(
     }
 
     init {
-        scheduler.scheduleWithFixedDelay(::poll, 0, POLL_INTERVAL_SECONDS, TimeUnit.SECONDS)
+        scheduler.scheduleWithFixedDelay(::poll, 0, polling.interval.toMillis(), TimeUnit.MILLISECONDS)
     }
 
     fun waitForReservedTask(taskId: String): TaskStepReservationEntryV7Dto {

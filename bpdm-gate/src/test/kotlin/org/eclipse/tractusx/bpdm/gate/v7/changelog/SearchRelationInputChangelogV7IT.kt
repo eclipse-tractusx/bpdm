@@ -26,6 +26,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v7.model.changelog.ChangelogTypeV7
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.relation.RelationTypeV7
 import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
 import org.eclipse.tractusx.bpdm.test.testdata.gate.v7.withRelationType
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
@@ -104,6 +105,7 @@ class SearchRelationInputChangelogV7IT : UnscheduledGateTestBaseV7() {
      * WHEN input consumer searches for relation input changelogs after time X
      * THEN input consumer sees only the changelog entry created after time X
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @Test
     fun `find relation input changelogs by timestamp after`() {
         //GIVEN

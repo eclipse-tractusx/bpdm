@@ -17,32 +17,18 @@ under the License.
 SPDX-License-Identifier: Apache-2.0
 */}}
 
-# Coupled to the bundled Postgres dependency on purpose. This Secret is the single source of truth
-# for the BPDM database user and carries two kinds of data:
-#   * discrete username/password/database keys, which the postgres dependency consumes as its custom
-#     user (postgres.customUser.existingSecret + secretKeys), and
-#   * an application.yml entry, which the BPDM applications mount via their externalApplicationConfig.
-# The password is differentiated between two cases:
-#   * postgres.customUser.password set    -> that value is used directly, and
-#   * postgres.customUser.password unset  -> a password is generated once and then preserved across
-#     upgrades by looking up the already-deployed Secret (so it never lives in values and is stable).
-# Computing it in this single template guarantees the postgres user and the apps get the same value.
-# Enabling postgres generates this Secret; disabling postgres removes it. There is no separate toggle.
+# The BPDM database user in the bundled Postgres, configured by bpdmDatabase. The postgres dependency
+# creates the user from these keys (postgres.customUser.existingSecret + secretKeys), and the BPDM
+# services read their credentials from them (database.existingSecret), so both always agree.
+# An empty password is generated once and then kept across upgrades by looking up the deployed Secret.
+# postgres.customUser.name/database/password, used by earlier chart versions, still take precedence.
 {{- if (.Values.postgres | default dict).enabled }}
-{{- $customUser := (.Values.postgres | default dict).customUser | default dict }}
-{{- $postgresHost := include "bpdm.dependencyFullname" (list . .Values.postgres "postgres") }}
+{{- $config := .Values.bpdmDatabase | default dict }}
+{{- $legacy := (.Values.postgres | default dict).customUser | default dict }}
 {{- $secretName := include "bpdm.postgresConnectionConfig.name" . }}
-{{- $username := $customUser.name | default "bpdm" }}
-{{- $database := $customUser.database | default $username }}
-{{- $password := $customUser.password | default "" | toString }}
-{{- if not $password }}
-{{-   $existing := lookup "v1" "Secret" .Release.Namespace $secretName }}
-{{-   if and $existing (hasKey ($existing.data | default dict) "password") }}
-{{-     $password = index $existing.data "password" | b64dec }}
-{{-   else }}
-{{-     $password = randAlphaNum 32 }}
-{{-   end }}
-{{- end }}
+{{- $username := $legacy.name | default $config.username | default "bpdm" }}
+{{- $database := $legacy.database | default $config.database | default $username }}
+{{- $password := include "bpdm.resolveOrGenerateSecret" (list . $secretName "password" ($legacy.password | default $config.password | default "")) }}
 apiVersion: v1
 kind: Secret
 metadata:
@@ -51,17 +37,7 @@ metadata:
     {{- include "bpdm.labels" . | nindent 4 }}
 type: Opaque
 stringData:
-  # Discrete keys consumed by the postgres dependency (customUser.existingSecret + secretKeys).
   username: {{ $username | quote }}
   password: {{ $password | quote }}
   database: {{ $database | quote }}
-  # Spring config mounted by the BPDM applications via their externalApplicationConfig.
-  application.yml: |-
-    bpdm:
-      datasource:
-        host: {{ $postgresHost }}
-    spring:
-      datasource:
-        username: {{ $username | quote }}
-        password: {{ $password | quote }}
 {{- end }}
