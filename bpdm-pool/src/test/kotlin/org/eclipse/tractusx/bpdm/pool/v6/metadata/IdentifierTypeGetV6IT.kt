@@ -25,6 +25,7 @@ import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.IdentifierBusinessPa
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.IdentifierTypeDetailV6Dto
 import org.eclipse.tractusx.bpdm.pool.api.v6.model.metadata.IdentifierTypeV6Dto
 import org.eclipse.tractusx.bpdm.pool.v6.UnscheduledPoolTestBaseV6
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 
 class IdentifierTypeGetV6IT: UnscheduledPoolTestBaseV6() {
@@ -34,6 +35,7 @@ class IdentifierTypeGetV6IT: UnscheduledPoolTestBaseV6() {
      * WHEN participant searches for page of legal identifier types
      * THEN participant gets page of legal identifier types
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `find legal identifier types`(){
         //WHEN
@@ -48,6 +50,7 @@ class IdentifierTypeGetV6IT: UnscheduledPoolTestBaseV6() {
      * WHEN participant searches for page of address identifier types
      * THEN participant gets page of address identifier types
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `find address identifier types`(){
         //WHEN

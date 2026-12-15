@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.test.testdata.gate.v7
 
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.BusinessPartnerStateV7Dto
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.GeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.BusinessPartnerInputV7Request
 
 
@@ -28,3 +29,11 @@ fun BusinessPartnerInputV7Request.withoutAlternativeAddressScriptVariants() =
 
 fun BusinessPartnerInputV7Request.withLegalEntityStates(vararg states: BusinessPartnerStateV7Dto) =
     copy(legalEntity = legalEntity.copy(states = states.toList()))
+
+fun BusinessPartnerInputV7Request.withGeographicCoordinates(coordinate: GeoCoordinateV7Dto?) =
+    copy(
+        address = address.copy(
+            physicalPostalAddress = address.physicalPostalAddress.copy(geographicCoordinates = coordinate),
+            alternativePostalAddress = address.alternativePostalAddress?.copy(geographicCoordinates = coordinate)
+        )
+    )

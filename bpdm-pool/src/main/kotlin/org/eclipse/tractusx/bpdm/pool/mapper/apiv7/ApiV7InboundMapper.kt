@@ -32,7 +32,7 @@ import org.eclipse.tractusx.bpdm.pool.model.raw.address.LogisticAddressRaw
 import org.eclipse.tractusx.bpdm.pool.model.raw.address.PhysicalAddressScriptVariantRaw
 import org.eclipse.tractusx.bpdm.pool.model.raw.address.PhysicalPostalAddressRaw
 import org.eclipse.tractusx.bpdm.pool.model.raw.address.PostalAddressScriptVariantRaw
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
+import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.GeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.AddressIdentifierV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.AddressStateV7Dto
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.address.AlternativeAddressScriptVariantV7Dto
@@ -426,7 +426,7 @@ class ApiV7InboundMapper {
     private fun toIdentifierRequest(identifier: AddressIdentifierV7Dto): AddressIdentifierRaw =
         AddressIdentifierRaw(value = identifier.value, type = identifier.type)
 
-    private fun toGeoRequest(geo: GeoCoordinateDto): GeoCoordinateRaw =
+    private fun toGeoRequest(geo: GeoCoordinateV7Dto): GeoCoordinateRaw =
         GeoCoordinateRaw(longitude = geo.longitude, latitude = geo.latitude, altitude = geo.altitude)
 
     private fun toScriptVariant(variant: LogisticAddressScriptVariantV7Dto): AddressScriptVariantRaw =

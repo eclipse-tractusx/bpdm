@@ -288,8 +288,8 @@ A feature that needs validation on a real environment before it is merged can ge
 It is a normal app in the `bpdm` project and namespace whose `spec.yaml` takes the chart from the feature branch of the BPDM repository rather than from a released chart version, on its own hostname — a `bpdm-hq-relocation` app built from `feat/headquarter-relocation` is the shape of it.
 
 Pin the images to that branch as well, through each component's `image.tag`.
-The branch's Docker build publishes under the branch name with `/` replaced by `-`, so `feat/headquarter-relocation` produces `feat-headquarter-relocation`.
-Chart from the feature branch with images left at `latest-SNAPSHOT` validates nothing.
+Run the `Deploy - All Docker Images` workflow on the branch after each push; it publishes under the branch name with `/` replaced by `-`, so `feat/headquarter-relocation` produces `feat-headquarter-relocation`.
+Chart from the feature branch with images left at `main` validates nothing.
 
 These are temporary. When the feature is merged, remove the directory and the ArgoCD app.
 

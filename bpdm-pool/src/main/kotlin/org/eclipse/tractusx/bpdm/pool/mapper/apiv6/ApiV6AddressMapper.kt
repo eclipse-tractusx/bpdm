@@ -28,7 +28,7 @@ import org.eclipse.tractusx.bpdm.pool.model.parsed.error.AddressFieldError
 import org.eclipse.tractusx.bpdm.pool.model.parsed.error.AddressMetadataError
 import org.eclipse.tractusx.bpdm.pool.model.parsed.error.AddressScriptVariantError
 import org.eclipse.tractusx.bpdm.common.dto.BusinessStateDates
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
+import org.eclipse.tractusx.bpdm.pool.api.v6.model.address.GeoCoordinateV6Dto
 import org.eclipse.tractusx.bpdm.common.dto.TypeKeyNameVerboseDto
 import org.eclipse.tractusx.bpdm.common.exception.BpdmNotFoundException
 import org.eclipse.tractusx.bpdm.common.service.toDto
@@ -227,8 +227,8 @@ class ApiV6AddressMapper(
     private fun toDto(record: AdministrativeAreaRecord): RegionV6Dto =
         RegionV6Dto(record.countryCode, record.code, record.name)
 
-    private fun toDto(record: GeoCoordinateRecord): GeoCoordinateDto =
-        GeoCoordinateDto(record.longitude, record.latitude, record.altitude)
+    private fun toDto(record: GeoCoordinateRecord): GeoCoordinateV6Dto =
+        GeoCoordinateV6Dto(record.longitude, record.latitude, record.altitude)
 
     private fun toDto(record: StreetRecord): StreetV6Dto =
         StreetV6Dto(

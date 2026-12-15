@@ -25,6 +25,7 @@ import org.eclipse.tractusx.bpdm.gate.api.v6.model.changelog.ChangelogSearchV6Re
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.changelog.ChangelogTypeV6
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.changelog.PageChangeLogV6Dto
 import org.eclipse.tractusx.bpdm.gate.v6.UnscheduledGateV6TestBase
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
@@ -126,6 +127,7 @@ class SearchInputChangelogV6IT: UnscheduledGateV6TestBase() {
      * WHEN input consumer searches for changelogs after time X
      * THEN input consumer sees create changelog of that input
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @Test
     fun `find input changelogs by timestamp after`(){
         //GIVEN

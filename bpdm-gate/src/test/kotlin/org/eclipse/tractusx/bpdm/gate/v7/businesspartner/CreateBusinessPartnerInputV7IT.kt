@@ -24,8 +24,10 @@ import org.eclipse.tractusx.bpdm.common.dto.BusinessStateDates
 import org.eclipse.tractusx.bpdm.common.dto.PageDto
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.BusinessPartnerStateV7Dto
+import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.GeoCoordinateV7Dto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.BusinessPartnerInputV7Request
 import org.eclipse.tractusx.bpdm.gate.v7.UnscheduledGateTestBaseV7
+import org.eclipse.tractusx.bpdm.test.testdata.gate.v7.withGeographicCoordinates
 import org.eclipse.tractusx.bpdm.test.testdata.gate.v7.withLegalEntityStates
 import org.eclipse.tractusx.bpdm.test.testdata.gate.v7.withoutAlternativeAddressScriptVariants
 import org.junit.jupiter.api.Test
@@ -77,6 +79,37 @@ class CreateBusinessPartnerInputV7IT: UnscheduledGateTestBaseV7() {
         //THEN
         val openState = BusinessPartnerStateV7Dto(validFrom = null, validTo = null, type = BusinessStateType.ACTIVE)
         val expected = testData.businessPartner.input.response.fromRequest(request.withLegalEntityStates(openState))
+        assertRepo.assertBusinessPartnerInput(response, listOf(expected))
+    }
+
+    /**
+     * WHEN input manager creates a record whose geographic coordinates lack the latitude
+     * THEN that record returned with the latitude absent
+     */
+    @Test
+    fun `create business partner input with partial geographic coordinates`(){
+        //WHEN
+        val partialCoordinate = GeoCoordinateV7Dto(longitude = 7.619, latitude = null, altitude = 4478.0)
+        val request = testData.businessPartner.input.request.fromSeed(testName).withGeographicCoordinates(partialCoordinate)
+        val response = gateClient.businessParters.upsertBusinessPartnersInput(listOf(request)).body!!
+
+        //THEN
+        val expected = testData.businessPartner.input.response.fromRequest(request)
+        assertRepo.assertBusinessPartnerInput(response, listOf(expected))
+    }
+
+    /**
+     * WHEN input manager creates a record whose geographic coordinates have no values
+     * THEN that record returned without geographic coordinates
+     */
+    @Test
+    fun `create business partner input with empty geographic coordinates`(){
+        //WHEN
+        val request = testData.businessPartner.input.request.fromSeed(testName).withGeographicCoordinates(GeoCoordinateV7Dto())
+        val response = gateClient.businessParters.upsertBusinessPartnersInput(listOf(request)).body!!
+
+        //THEN
+        val expected = testData.businessPartner.input.response.fromRequest(request.withGeographicCoordinates(null))
         assertRepo.assertBusinessPartnerInput(response, listOf(expected))
     }
 

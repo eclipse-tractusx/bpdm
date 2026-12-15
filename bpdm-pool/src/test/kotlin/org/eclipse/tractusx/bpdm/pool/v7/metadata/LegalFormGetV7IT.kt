@@ -22,6 +22,7 @@ package org.eclipse.tractusx.bpdm.pool.v7.metadata
 import org.assertj.core.api.Assertions
 import org.eclipse.tractusx.bpdm.common.dto.PaginationRequest
 import org.eclipse.tractusx.bpdm.pool.v7.UnscheduledPoolTestBaseV7
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 
 class LegalFormGetV7IT : UnscheduledPoolTestBaseV7() {
@@ -31,6 +32,7 @@ class LegalFormGetV7IT : UnscheduledPoolTestBaseV7() {
      * WHEN participant requests legal forms
      * THEN participant gets legal forms
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `search legal forms`() {
         //WHEN
@@ -45,6 +47,7 @@ class LegalFormGetV7IT : UnscheduledPoolTestBaseV7() {
      * WHEN participant requests page of legal forms with size 1
      * THEN participant gets exactly one legal form and total count exceeds 1
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `search legal forms with pagination`() {
         //WHEN

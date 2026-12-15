@@ -24,6 +24,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.task.TaskModeV7
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.FinishedTaskEventsV6Response
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.ResultStateV6
 import org.eclipse.tractusx.bpdm.orchestrator.api.v6.model.task.TaskStepV6
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
@@ -78,6 +79,7 @@ class FinishedTaskEventV6IT: UnscheduledOrchestratorTestBaseV6() {
      * WHEN user searches for new events after time X
      * THEN user sees event for that finished task
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @Test
     fun `get task event after time`(){
         //GIVEN

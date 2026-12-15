@@ -32,6 +32,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      # All CodeQL actions must run the same version
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
 
     # Maintain dependencies for Docker
   - package-ecosystem: "docker"
