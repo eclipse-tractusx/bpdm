@@ -1,0 +1,129 @@
+#################################################################################
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+# See the NOTICE file(s) distributed with this work for additional
+# information regarding copyright ownership.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+# License for the specific language governing permissions and limitations
+# under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+#################################################################################
+
+# The manifest of the BPDM E2E test project: what is tested, what a run needs,
+# and which tests belong to it. One file per test lives in tests/.
+
+kind: tck
+syntax: v1-alpha
+
+# The tests call the Gate's operations by operationId with labs/http steps,
+# which TestLab marks as experimental.
+extensions: [labs]
+
+id: bpdm-e2e
+
+metadata:
+  name: "Business Partner Data Management (BPDM) — E2E test"
+  version: "v0.1.0"
+  description: >
+    Proves the BPDM Gate does its job for a sharing member: a business
+    partner a member uploads to the Gate can be read back, its sharing state
+    is known, a change reaches the output under the same BPN, every Gate read
+    answers as its OpenAPI says, and the Gate refuses a caller without a token.
+  authors:
+    - name: Eclipse Tractus-X contributors
+      company: Eclipse Tractus-X
+  copyright_holders:
+    - "2026 Contributors to the Eclipse Foundation"
+  license: Apache-2.0
+  standards: []
+  tags:
+    - e2e
+    - bpdm
+
+dataspace:
+  ecosystem: Catena-X
+  version: saturn
+
+# The tests call the Gate's API directly with a token from its identity
+# provider. No connector or other toolbox system is needed.
+infrastructure:
+  engine: {}
+  sut: {}
+
+env:
+  variables:
+    - id: gate_url
+      uses: variable/type/string
+      name: Gate API base URL
+      description: >
+        Base URL of the BPDM Gate API, without the version,
+        e.g. https://bpdm-gate.example.org
+      with:
+        source: input
+        scope: sut
+      returns:
+        value:
+          type: string
+
+    - id: token_url
+      uses: variable/type/string
+      name: Token endpoint of the identity provider
+      description: >
+        Token endpoint of the identity provider the Gate trusts, e.g.
+        https://centralidp.example.org/auth/realms/CX-Central/protocol/openid-connect/token
+      with:
+        source: input
+        scope: sut
+      returns:
+        value:
+          type: string
+
+    - id: client_id
+      uses: variable/type/string
+      name: Client id of the technical user
+      description: >
+        The technical user the test calls the Gate as.
+      with:
+        source: input
+        scope: sut
+      returns:
+        value:
+          type: string
+
+    - id: client_secret
+      uses: variable/type/string
+      name: Client secret of the technical user
+      description: >
+        Its secret. Supplied when the TCK runs, never written into a file.
+      # Shown as *** in every record of the run.
+      secret: true
+      with:
+        source: input
+        scope: sut
+      returns:
+        value:
+          type: string
+
+  apis:
+    - id: gate
+      source: gate.json
+
+tests:
+  - id: upload_and_read_back.yaml
+    name: A business partner uploaded to the Gate can be read back
+  - id: no_token_is_refused.yaml
+    name: The Gate refuses a caller without a token
+  - id: gate_reads_match_the_api.yaml
+    name: Every read operation of the Gate answers as its OpenAPI says
+  - id: changed_partner_reaches_output.yaml
+    name: A change to an uploaded partner reaches the output
+  - id: golden_record_has_a_bpn.yaml
+    name: The uploaded partner comes back from the Pool with a BPN
