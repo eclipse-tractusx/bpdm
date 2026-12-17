@@ -89,11 +89,31 @@ Disadvantages:
 Licenses of all maven dependencies need to be approved by eclipse.
 The Eclipse Dash License Tool can be used to check the license approval status of dependencies and to request reviews by the intellectual property team.
 
-Generate summary of dependencies and their approval status:
+The [DEPENDENCIES](../../DEPENDENCIES) file in the repository root lists all Maven dependencies with their approval status.
+Regenerate it from the repository root whenever you change a dependency or the project version, and commit the result:
 
 ```bash
-mvn org.eclipse.dash:license-tool-plugin:license-check -Ddash.summary=DEPENDENCIES
+# Download the Dash License Tool (once)
+curl -fL -o ~/dash.jar "https://repo.eclipse.org/service/rest/v1/search/assets/download?repository=dash-maven2-releases&maven.groupId=org.eclipse.dash&maven.artifactId=org.eclipse.dash.licenses&maven.baseVersion=1.1.0&maven.extension=jar"
+
+# List the dependencies of all modules
+rm -f target/maven-dependencies.txt
+mvn -B compile dependency:list -DoutputFile="$PWD/target/maven-dependencies.txt" -DappendOutput=true
+
+# Generate the DEPENDENCIES file
+java -jar ~/dash.jar target/maven-dependencies.txt -summary DEPENDENCIES
 ```
+
+Dash exits with a non-zero code if dependencies are `restricted` or `rejected`, the file is still written.
+If the file is empty afterwards, a license service was unavailable and you need to run the last command again.
+The same applies if many previously approved dependencies turn into `unknown, restricted, none`: ClearlyDefined was probably unavailable, so do not commit that result.
+
+The [dependency check workflow](../../.github/workflows/check-dependencies.yaml) generates the file the same way on every pull request that changes a `pom.xml` or the `DEPENDENCIES` file:
+
+- It fails if the committed file differs from the generated one. The log then shows the difference.
+  As the approval status comes from the Eclipse Foundation, the file can also become outdated without a dependency change.
+- It fails if a dependency is `rejected`. Such a dependency must not be merged.
+- It only warns if a dependency is `restricted`. Request an IP Team review for it, then regenerate the file, and again once the review is completed. Both steps change its entry.
 
 Automatically create IP Team review requests:
 
