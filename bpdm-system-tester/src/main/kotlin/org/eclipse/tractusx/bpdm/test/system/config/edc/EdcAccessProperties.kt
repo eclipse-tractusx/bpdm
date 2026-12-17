@@ -21,14 +21,20 @@ package org.eclipse.tractusx.bpdm.test.system.config.edc
 
 import org.eclipse.tractusx.bpdm.common.util.BpdmClientProperties
 
-/** The consumer connector a client negotiates through, and the provider it negotiates with. */
+/**
+ * The consumer connector a client negotiates through, and the provider it negotiates with.
+ *
+ * [reuseAgreements] decides whether a run takes over the agreements earlier runs left on the connector or
+ * starts with new ones.
+ */
 data class EdcConsumerProperties(
     val managementApiUrl: String = "",
     val apiKey: String = "",
     val providerDataspaceApiUrl: String = "",
     val providerDid: String = "",
     val consumerBpnl: String = "",
-    val protocol: String = "dataspace-protocol-http:2025-1"
+    val protocol: String = "dataspace-protocol-http:2025-1",
+    val reuseAgreements: Boolean = true
 )
 
 /**

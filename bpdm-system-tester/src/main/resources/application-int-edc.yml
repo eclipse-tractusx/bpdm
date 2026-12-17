@@ -36,6 +36,9 @@
 #   ...
 #
 # The base-urls come from the profile underneath. The member connectors serve both deployments.
+#
+# A run reuses the agreements earlier runs left on the member connectors. After changing an asset on the
+# provider, set BPDM_INT_EDC_REUSE_AGREEMENTS=false for one run to negotiate new ones.
 
 bpdm:
   client:
@@ -52,6 +55,7 @@ bpdm:
           provider-dataspace-api-url: ${BPDM_INT_EDC_PROVIDER_DATASPACE_API:https://bpdm-edc.test.tractus-x.com/api/v1/dsp/2025-1}
           provider-did: ${BPDM_INT_EDC_PROVIDER_DID:did:web:ssi-dim-wallet-stub.test.tractus-x.com:BPNL00000003CRHK}
           consumer-bpnl: ${BPDM_INT_EDC_CONSUMER_BPNL:BPNL00000000071A}
+          reuse-agreements: ${BPDM_INT_EDC_REUSE_AGREEMENTS:true}
         asset: &gate-input-full
           type: https://w3id.org/catenax/taxonomy#BPDMGate
           subject: https://w3id.org/catenax/taxonomy#FullAccessGateInputForSharingMember
@@ -77,6 +81,7 @@ bpdm:
           provider-dataspace-api-url: ${BPDM_INT_EDC_PROVIDER_DATASPACE_API:https://bpdm-edc.test.tractus-x.com/api/v1/dsp/2025-1}
           provider-did: ${BPDM_INT_EDC_PROVIDER_DID:did:web:ssi-dim-wallet-stub.test.tractus-x.com:BPNL00000003CRHK}
           consumer-bpnl: ${BPDM_INT_EDC_2_CONSUMER_BPNL:BPNL00000000080L}
+          reuse-agreements: ${BPDM_INT_EDC_REUSE_AGREEMENTS:true}
         asset: *gate-input-full
     gate-2-output:
       edc:
@@ -92,6 +97,7 @@ bpdm:
           provider-dataspace-api-url: ${BPDM_INT_EDC_PROVIDER_DATASPACE_API:https://bpdm-edc.test.tractus-x.com/api/v1/dsp/2025-1}
           provider-did: ${BPDM_INT_EDC_PROVIDER_DID:did:web:ssi-dim-wallet-stub.test.tractus-x.com:BPNL00000003CRHK}
           consumer-bpnl: ${BPDM_INT_EDC_3_CONSUMER_BPNL:BPNL0000000009Z7}
+          reuse-agreements: ${BPDM_INT_EDC_REUSE_AGREEMENTS:true}
         asset: *gate-input-full
     gate-3-output:
       edc:

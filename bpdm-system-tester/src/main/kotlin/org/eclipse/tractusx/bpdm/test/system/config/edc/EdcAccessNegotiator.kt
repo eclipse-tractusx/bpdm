@@ -28,11 +28,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 data class EdcAccess(
     val agreementId: String,
     val transferProcessId: String,
-    val dataAddress: EdcDataAddress
+    val dataAddress: EdcDataAddress,
+    val isReused: Boolean
 )
 
 /**
- * Holds the access to one data offer for the whole run: negotiates it once and keeps its token fresh.
+ * Holds the access to one data offer for the whole run: obtains it once and keeps its token fresh.
  *
  * Negotiating in the constructor makes one agreement per asset a property of the singleton lifecycle. A failed
  * negotiation is captured rather than thrown, so a run reports every offer it could not reach instead of dying
@@ -41,7 +42,8 @@ data class EdcAccess(
 class EdcAccessNegotiator(
     private val assetName: String,
     private val management: EdcManagementClient,
-    private val asset: EdcAssetProperties
+    private val asset: EdcAssetProperties,
+    private val reuseAgreements: Boolean
 ) {
 
     companion object {
@@ -65,7 +67,7 @@ class EdcAccessNegotiator(
         access.fold(
             onSuccess = {
                 logger.info {
-                    "Negotiated access to the '$assetName' data offer: agreement ${it.agreementId}," +
+                    "${if (it.isReused) "Reusing" else "Negotiated"} access to the '$assetName' data offer: agreement ${it.agreementId}," +
                             " transfer ${it.transferProcessId}, data plane at ${it.dataAddress.endpoint}"
                 }
             },
@@ -136,14 +138,16 @@ class EdcAccessNegotiator(
                         " - check that the offer was created for this consumer"
             )
 
-        management.findTransferProcessesOfAsset(offer.assetId).firstOrNull()?.let { existing ->
-            return EdcAccess(existing.agreementId, existing.id, management.getDataAddress(existing.id))
+        if (reuseAgreements) {
+            management.findTransferProcessesOfAsset(offer.assetId).firstOrNull()?.let { existing ->
+                return EdcAccess(existing.agreementId, existing.id, management.getDataAddress(existing.id), isReused = true)
+            }
         }
 
         val agreementId = negotiateAgreement(offer)
         val transferProcessId = startAndAwaitTransfer(agreementId)
 
-        return EdcAccess(agreementId, transferProcessId, management.getDataAddress(transferProcessId))
+        return EdcAccess(agreementId, transferProcessId, management.getDataAddress(transferProcessId), isReused = false)
     }
 
     private fun negotiateAgreement(offer: EdcOffer): String {
