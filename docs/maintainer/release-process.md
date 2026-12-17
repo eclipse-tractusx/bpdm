@@ -131,7 +131,7 @@ A release candidate is a pull request that only changes version fields.
 
 1. Branch off `main`.
 2. Open the PR with the [snapshot / release candidate switch template](../../.github/PULL_REQUEST_TEMPLATE/snapshot-release-candidate-switch.md), selecting the **Create release candidate** scenario and setting the target version to `X.Y.0-rcN`.
-3. Work the checklist in the template: `pom.xml` revision, `appVersion` and `version` in all five charts, the umbrella chart's dependency versions, regenerated chart READMEs, and the `info.version` of the OpenAPI documents.
+3. Work the checklist in the template: `pom.xml` revision, the regenerated `DEPENDENCIES` file, `appVersion` and `version` in all five charts, the umbrella chart's dependency versions, regenerated chart READMEs, and the `info.version` of the OpenAPI documents.
 4. Get the PR reviewed and merged.
 5. [Tag the release candidate](#tag-the-release): `vX.Y.0-rcN` first, then `bpdm-X.Y.Z-rcN`. The application tag publishes the `X.Y.0-rcN` images, the chart tag releases the candidate chart and creates its GitHub release entry.
 
@@ -240,7 +240,7 @@ Immediately after the release, open the development line for the next version.
 Open a pull request with the [release to snapshot switch template](../../.github/PULL_REQUEST_TEMPLATE/release-to-snapshot-switch.md) and work its checklist. It covers:
 
 1. Creating the `release/X.Y.x` branch from the released commit and registering its three API specs in `.tractusx`.
-2. Bumping `pom.xml` and all chart versions to the next development version.
+2. Bumping `pom.xml` and all chart versions to the next development version and regenerating the `DEPENDENCIES` file.
 3. Opening the new `unreleased` sections in both changelogs and a new section in the migration guide.
 
 ### Release branches are kept
