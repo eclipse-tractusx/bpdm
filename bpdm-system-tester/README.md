@@ -141,6 +141,13 @@ SPRING_PROFILES_ACTIVE=int,int-edc BPDM_INT_EDC_API_KEY=... BPDM_INT_EDC_2_API_K
   java -jar bpdm-system-tester/target/bpdm-system-tester.jar --tags @EdcAccess
 ```
 
+A run reuses the agreements earlier runs left on the member connectors, so it can keep calling with the data
+address an asset had when its transfer started. After changing an asset on the provider, set
+`BPDM_INT_EDC_REUSE_AGREEMENTS=false` for one run: it negotiates every offer anew and uses those agreements
+throughout, and later runs reuse them, being the newest. The startup log states for each offer whether its
+access was negotiated or reused. A replaced offer still has to be removed from the provider, because the run
+takes the first offer the catalog returns.
+
 Any single client can be put back on the direct route from anywhere, for example
 `BPDM_CLIENT_POOL_EDC_ENABLED=false`, which is what lets an EDC run be compared against a direct one. Do not
 set `security-enabled` for an EDC client: a client on the EDC route derives it as false, because the data plane
