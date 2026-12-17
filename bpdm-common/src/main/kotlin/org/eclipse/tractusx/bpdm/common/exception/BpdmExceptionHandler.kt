@@ -23,12 +23,15 @@ import mu.KotlinLogging
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.context.request.ServletWebRequest
 import org.springframework.web.context.request.WebRequest
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
+import java.net.URI
 import kotlin.reflect.full.findAnnotations
 
 
@@ -45,6 +48,25 @@ open class BpdmExceptionHandler: ResponseEntityExceptionHandler() {
         logException(ex)
         val body = createProblemDetail(ex, status, ex.toString(), null as String?, null as Array<out Any>?, request)
         return handleExceptionInternal(ex, body, headers, status, request)
+    }
+
+    /**
+     * Sets the problem detail's instance to the request path when the body leaves it empty, which Spring Framework 7.1 no longer does.
+     */
+    override fun handleExceptionInternal(
+        ex: Exception,
+        body: Any?,
+        headers: HttpHeaders,
+        statusCode: HttpStatusCode,
+        request: WebRequest
+    ): ResponseEntity<Any>? {
+        val response = super.handleExceptionInternal(ex, body, headers, statusCode, request)
+        val problemDetail = response?.body as? ProblemDetail
+        val requestUri = (request as? ServletWebRequest)?.request?.requestURI
+        if (problemDetail != null && problemDetail.instance == null && requestUri != null) {
+            problemDetail.instance = URI.create(requestUri)
+        }
+        return response
     }
 
     @ExceptionHandler(value = [BpdmMultipleNotFoundException::class])

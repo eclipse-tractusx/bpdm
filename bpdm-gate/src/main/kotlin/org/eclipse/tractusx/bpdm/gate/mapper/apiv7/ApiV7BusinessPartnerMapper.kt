@@ -15,7 +15,6 @@ package org.eclipse.tractusx.bpdm.gate.mapper.apiv7
 
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerType
 import org.eclipse.tractusx.bpdm.common.dto.BusinessStateDates
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.*
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.input.*
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.output.*
@@ -257,7 +256,7 @@ class ApiV7BusinessPartnerMapper {
         )
 
     private fun toDto(coordinate: GeoCoordinateRaw) =
-        GeoCoordinateDto(longitude = coordinate.longitude, latitude = coordinate.latitude, altitude = coordinate.altitude)
+        GeoCoordinateV7Dto(longitude = coordinate.longitude, latitude = coordinate.latitude, altitude = coordinate.altitude)
 
     /**
      * Returns the API form of a script variant.

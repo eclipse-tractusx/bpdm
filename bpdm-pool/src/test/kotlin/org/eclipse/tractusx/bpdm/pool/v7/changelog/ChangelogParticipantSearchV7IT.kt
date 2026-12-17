@@ -29,6 +29,7 @@ import org.eclipse.tractusx.bpdm.pool.api.v7.model.changelog.ChangelogTypeV7
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity.LegalEntityWithLegalAddressVerboseV7Dto
 import org.eclipse.tractusx.bpdm.pool.v7.UnscheduledPoolTestBaseV7
 import org.eclipse.tractusx.bpdm.test.testdata.pool.v7.withParticipantData
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
@@ -83,6 +84,7 @@ class ChangelogParticipantSearchV7IT : UnscheduledPoolTestBaseV7() {
      * WHEN participant searches for participant changelog entries after time X
      * THEN participant only sees participant entries after time X
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @Test
     fun `filter participant changelog entries after timestamp`() {
         //GIVEN

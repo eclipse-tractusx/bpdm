@@ -75,7 +75,7 @@ class EdcClientConfig {
         return EdcAccessNegotiators(edcClients.associate { client ->
             val negotiator = negotiators.getOrPut(client.edc) {
                 val management = managementClients.getOrPut(client.edc.consumer) { managementClientOf(client.edc.consumer) }
-                EdcAccessNegotiator(client.edc.asset.subject, management, client.edc.asset)
+                EdcAccessNegotiator(client.edc.asset.subject, management, client.edc.asset, client.edc.consumer.reuseAgreements)
             }
             client.getId() to negotiator
         })

@@ -26,6 +26,7 @@ import org.eclipse.tractusx.bpdm.orchestrator.v7.UnscheduledOrchestratorTestBase
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordV7Dto
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordQueryV7Request
 import org.eclipse.tractusx.bpdm.orchestrator.api.v7.model.sharingmember.SharingMemberRecordUpdateV7Request
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
@@ -103,6 +104,7 @@ class SharingMemberRecordSearchV7IT: UnscheduledOrchestratorTestBaseV7() {
      * WHEN user searches for only records updated after time X
      * THEN user sees is only records updated after time X
      */
+    @WireNotRecorded("The test filters by a time it takes itself, which lies in the past when replayed")
     @Test
     fun `search sharing member records updated after time X`(){
         //GIVEN

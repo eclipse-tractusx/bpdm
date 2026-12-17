@@ -20,6 +20,7 @@
 package org.eclipse.tractusx.bpdm.gate.v6.businesspartner
 
 import org.assertj.core.api.Assertions
+import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.GeoCoordinateV6Dto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.input.BusinessPartnerInputV6Dto
 import org.eclipse.tractusx.bpdm.gate.api.v6.model.businesspartner.input.BusinessPartnerInputV6Request
 import org.eclipse.tractusx.bpdm.gate.v6.UnscheduledGateV6TestBase
@@ -91,6 +92,29 @@ class CreateBusinessPartnerInputV6IT: UnscheduledGateV6TestBase() {
 
         //THEN
         val expected =  expectedResultFactory.buildBusinessPartnerInputCreateResult(request)
+        assertRepo.assertBusinessPartnerInput(response, listOf(expected))
+    }
+
+    /**
+     * WHEN input manager creates a record whose geographic coordinates lack the latitude
+     * THEN that record returned with the latitude absent
+     */
+    @Test
+    fun `create business partner input with partial geographic coordinates`(){
+        //WHEN
+        val partialCoordinate = GeoCoordinateV6Dto(longitude = 7.619, latitude = null, altitude = 4478.0)
+        val request = with(requestFactory.createFullValid(testName)) {
+            copy(
+                address = address.copy(
+                    physicalPostalAddress = address.physicalPostalAddress.copy(geographicCoordinates = partialCoordinate),
+                    alternativePostalAddress = address.alternativePostalAddress?.copy(geographicCoordinates = partialCoordinate)
+                )
+            )
+        }
+        val response = gateClient.businessPartners.upsertBusinessPartnersInput(listOf(request)).body!!
+
+        //THEN
+        val expected = expectedResultFactory.buildBusinessPartnerInputCreateResult(request)
         assertRepo.assertBusinessPartnerInput(response, listOf(expected))
     }
 

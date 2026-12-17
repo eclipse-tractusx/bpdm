@@ -20,6 +20,8 @@
 package org.eclipse.tractusx.bpdm.pool.v7
 
 import org.eclipse.tractusx.bpdm.pool.UnscheduledTestEnvironment
+import org.eclipse.tractusx.bpdm.test.wire.WireRecorded
 
 @UnscheduledTestEnvironment
+@WireRecorded
 abstract class UnscheduledPoolTestBaseV7: PoolTestBaseV7()

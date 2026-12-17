@@ -32,6 +32,7 @@ import org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity.LegalEntityStateV
 import org.eclipse.tractusx.bpdm.pool.api.v7.model.legalentity.LegalEntityStateVerboseV7Dto
 import org.eclipse.tractusx.bpdm.pool.v7.UnscheduledPoolTestBaseV7
 import org.eclipse.tractusx.bpdm.test.testdata.pool.v7.*
+import org.eclipse.tractusx.bpdm.test.wire.WireNotRecorded
 import org.junit.jupiter.api.Test
 
 class LegalEntityCreationV7IT: UnscheduledPoolTestBaseV7() {
@@ -338,6 +339,7 @@ class LegalEntityCreationV7IT: UnscheduledPoolTestBaseV7() {
      * WHEN operator tries to create a new legal entity with a script variant whose legal name is blank
      * THEN operator sees ScriptVariantLegalNameMissing error entry in response
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `create legal entity with script variant with blank legal name`(){
         //WHEN
@@ -355,6 +357,7 @@ class LegalEntityCreationV7IT: UnscheduledPoolTestBaseV7() {
      * WHEN operator tries to create a new legal entity with a script variant whose legal address city is blank
      * THEN operator sees LegalAddressScriptVariantCityMissing error entry in response
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `create legal entity with script variant with blank legal address city`(){
         //WHEN
@@ -372,6 +375,7 @@ class LegalEntityCreationV7IT: UnscheduledPoolTestBaseV7() {
      * WHEN operator tries to create a new legal entity with two script variants of the same script code
      * THEN operator sees the duplicate reported for both the legal entity and its legal address
      */
+    @WireNotRecorded("The test reads metadata that earlier tests leave behind, which differs in a replay")
     @Test
     fun `create legal entity with duplicate script codes`(){
         //WHEN

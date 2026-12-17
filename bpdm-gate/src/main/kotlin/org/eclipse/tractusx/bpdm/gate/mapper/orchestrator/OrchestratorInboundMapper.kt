@@ -239,11 +239,9 @@ class OrchestratorInboundMapper {
             )
         }
 
-    private fun toGeoCoordinate(coordinate: OrchestratorGeoCoordinate): GeoCoordinateRaw? {
-        val latitude = coordinate.latitude ?: return null
-        val longitude = coordinate.longitude ?: return null
-        return GeoCoordinateRaw(longitude = longitude, latitude = latitude, altitude = coordinate.altitude)
-    }
+    private fun toGeoCoordinate(coordinate: OrchestratorGeoCoordinate): GeoCoordinateRaw? =
+        coordinate.takeIf { it != OrchestratorGeoCoordinate.empty }
+            ?.let { GeoCoordinateRaw(longitude = it.longitude, latitude = it.latitude, altitude = it.altitude) }
 
     private fun toScriptVariants(addressType: AddressType, businessPartner: BusinessPartnerV7Dto): List<BusinessPartnerValuesRaw.ScriptVariant> {
         val legalEntityVariantsByCode = businessPartner.legalEntity.scriptVariants.associateBy { it.scriptCode }

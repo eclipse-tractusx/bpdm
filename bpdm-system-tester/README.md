@@ -141,6 +141,13 @@ SPRING_PROFILES_ACTIVE=int,int-edc BPDM_INT_EDC_API_KEY=... BPDM_INT_EDC_2_API_K
   java -jar bpdm-system-tester/target/bpdm-system-tester.jar --tags @EdcAccess
 ```
 
+A run reuses the agreements earlier runs left on the member connectors, so it can keep calling with the data
+address an asset had when its transfer started. After changing an asset on the provider, set
+`BPDM_INT_EDC_REUSE_AGREEMENTS=false` for one run: it negotiates every offer anew and uses those agreements
+throughout, and later runs reuse them, being the newest. The startup log states for each offer whether its
+access was negotiated or reused. A replaced offer still has to be removed from the provider, because the run
+takes the first offer the catalog returns.
+
 Any single client can be put back on the direct route from anywhere, for example
 `BPDM_CLIENT_POOL_EDC_ENABLED=false`, which is what lets an EDC run be compared against a direct one. Do not
 set `security-enabled` for an EDC client: a client on the EDC route derives it as false, because the data plane
@@ -166,9 +173,17 @@ The plugin is off by default, because the CI helm-test pod runs on a read-only f
 so a run against a deployed environment has to ask for it. The upload is described in
 [upload the test execution](../docs/maintainer/e2e-testing.md#3-upload-the-test-execution).
 
-To run only the fast round-trip smoke scenarios (as CI does on a pull request; its nightly run takes the whole suite), filter by tag:
+To run only the fast round-trip smoke scenarios, filter by tag:
 ```bash
 java -jar bpdm-system-tester/target/bpdm-system-tester.jar --tags @Smoke
+```
+
+The tester checks on the golden record process every 10 seconds and gives a golden record 35 seconds to settle its
+confidence criteria after its sharing state reports Success. Against an environment whose services poll faster, lower
+these too — CI runs the whole suite on every pull request this way, with Gate and Pool polling every second:
+```bash
+BPDM_POLLING_INTERVAL=1s BPDM_POLLING_OUTPUTSYNCINTERVAL=1s BPDM_POLLING_CONFIDENCESETTLEDELAY=5s \
+  java -jar bpdm-system-tester/target/bpdm-system-tester.jar
 ```
 One scenario shares a business partner in a country the Pool does not support and expects the golden record process
 to reject it. It uses `ZZ`, which the seeded country catalogue does not list. An environment whose operator added

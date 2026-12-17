@@ -20,8 +20,7 @@ import org.eclipse.tractusx.bpdm.gate.model.raw.businesspartner.GeoCoordinateRaw
 import org.springframework.stereotype.Service
 
 /**
- * Enforces that the coordinate cells of a CSV row are numbers and state at least a longitude and a latitude once any
- * of them is filled.
+ * Enforces that the filled coordinate cells of a CSV row are numbers.
  */
 @Service
 class CsvCoordinatesParser(
@@ -30,21 +29,13 @@ class CsvCoordinatesParser(
 
     /**
      * Returns the coordinates the cells hold, absent if all three are empty, or fails with every cell that is not a
-     * number or is missing although required.
+     * number.
      */
     fun parse(longitude: CsvCell, latitude: CsvCell, altitude: CsvCell): ParseResult<GeoCoordinateRaw?, BusinessPartnerCsvRowError> {
         if (longitude.value == null && latitude.value == null && altitude.value == null) return ParseResult.Success(null)
 
-        return zipParseResults(parseRequired(longitude), parseRequired(latitude), numberParser.parse(altitude)) { parsedLongitude, parsedLatitude, parsedAltitude ->
+        return zipParseResults(numberParser.parse(longitude), numberParser.parse(latitude), numberParser.parse(altitude)) { parsedLongitude, parsedLatitude, parsedAltitude ->
             GeoCoordinateRaw(parsedLongitude, parsedLatitude, parsedAltitude)
         }
     }
-
-    private fun parseRequired(cell: CsvCell): ParseResult<Double, BusinessPartnerCsvRowError> =
-        when (val result = numberParser.parse(cell)) {
-            is ParseResult.Failure -> result
-            is ParseResult.Success -> result.parsed
-                ?.let { ParseResult.Success(it) }
-                ?: ParseResult.ofSingleFailure(BusinessPartnerCsvRowError.InvalidNumber(cell.column))
-        }
 }

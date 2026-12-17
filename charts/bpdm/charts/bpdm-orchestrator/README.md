@@ -31,12 +31,26 @@ A Helm chart for deploying the BPDM Orchestrator service
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchExpressions[0].operator | string | `"DoesNotExist"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `100` |  |
-| applicationConfig | string | `nil` |  |
-| applicationSecrets | string | `nil` |  |
+| applicationConfig | string | `nil` | Spring Boot properties |
+| applicationSecrets | string | `nil` | Spring Boot properties stored in a Secret |
+| auth.enabled | bool | `true` | `false` activates the `no-auth` profile |
+| auth.realm | string | `""` | Realm (app default `BPDM`) |
+| auth.resourceClientId | string | `""` | Client whose token roles grant permissions here (app default `BPDM_ORCHESTRATOR`) |
+| auth.serverUrl | string | `""` | Identity provider base URL, e.g. `https://idp.example.com/auth`; also issues the client tokens |
 | autoscaling.enabled | bool | `false` |  |
 | configMountSecurity.readOnly | bool | `true` |  |
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
-| externalApplicationConfig | list | `[]` |  |
+| contextPath | string | `""` | Servlet context path, e.g. `/pool`; probe paths are prefixed with it |
+| database.existingSecret | string | `""` | Existing Secret with the database password |
+| database.existingSecretDatabaseKey | string | `""` | Database name key in `existingSecret`; `name` applies when the Secret lacks it |
+| database.existingSecretPasswordKey | string | `"password"` | Password key in `existingSecret` |
+| database.existingSecretUsernameKey | string | `""` | Username key in `existingSecret`; `username` applies when the Secret lacks it |
+| database.host | string | `""` | PostgreSQL host (app default `localhost`) |
+| database.maxPoolSize | int | `nil` | Maximum connection pool size (app default `10`) |
+| database.name | string | `""` | Database name (app default `bpdm`) |
+| database.port | int | `nil` | PostgreSQL port (app default `5432`) |
+| database.username | string | `""` | Database user (app default `bpdm`) |
+| externalApplicationConfig | list | `[]` | Existing Secrets, each with an `application.yml` key, loaded as Spring config |
 | fullnameOverride | string | `nil` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |
@@ -47,14 +61,15 @@ A Helm chart for deploying the BPDM Orchestrator service
 | ingress.enabled | bool | `false` |  |
 | ingress.hosts | list | `[]` |  |
 | ingress.tls | list | `[]` |  |
+| javaToolOptions | string | `"-XX:MaxRAMPercentage=65"` | JVM flags passed as `JAVA_TOOL_OPTIONS`; the JVM logs them at startup, so never put secrets here |
 | livenessProbe.failureThreshold | int | `5` |  |
 | livenessProbe.httpGet.path | string | `"/actuator/health/liveness"` |  |
 | livenessProbe.httpGet.port | int | `8085` |  |
 | livenessProbe.httpGet.scheme | string | `"HTTP"` |  |
 | livenessProbe.initialDelaySeconds | int | `5` |  |
-| livenessProbe.periodSeconds | int | `5` |  |
+| livenessProbe.periodSeconds | int | `10` |  |
 | livenessProbe.successThreshold | int | `1` |  |
-| livenessProbe.timeoutSeconds | int | `1` |  |
+| livenessProbe.timeoutSeconds | int | `3` |  |
 | nameOverride | string | `nil` |  |
 | nodeSelector | object | `{}` |  |
 | podAnnotations | object | `{}` |  |
@@ -63,14 +78,14 @@ A Helm chart for deploying the BPDM Orchestrator service
 | readinessProbe.httpGet.port | int | `8085` |  |
 | readinessProbe.httpGet.scheme | string | `"HTTP"` |  |
 | readinessProbe.initialDelaySeconds | int | `5` |  |
-| readinessProbe.periodSeconds | int | `5` |  |
+| readinessProbe.periodSeconds | int | `10` |  |
 | readinessProbe.successThreshold | int | `1` |  |
-| readinessProbe.timeoutSeconds | int | `1` |  |
+| readinessProbe.timeoutSeconds | int | `3` |  |
 | replicaCount | int | `1` |  |
 | resources.limits.cpu | int | `1` |  |
-| resources.limits.memory | string | `"1Gi"` |  |
-| resources.requests.cpu | string | `"100m"` |  |
-| resources.requests.memory | string | `"1Gi"` |  |
+| resources.limits.memory | string | `"600Mi"` |  |
+| resources.requests.cpu | string | `"50m"` |  |
+| resources.requests.memory | string | `"600Mi"` |  |
 | securityContext.allowPrivilegeEscalation | bool | `false` |  |
 | securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | securityContext.readOnlyRootFilesystem | bool | `true` |  |
@@ -83,14 +98,14 @@ A Helm chart for deploying the BPDM Orchestrator service
 | service.type | string | `"ClusterIP"` |  |
 | springProfiles | list | `[]` |  |
 | startupDelaySeconds | int | `90` |  |
-| startupProbe.failureThreshold | int | `40` |  |
+| startupProbe.failureThreshold | int | `44` |  |
 | startupProbe.httpGet.path | string | `"/actuator/health/readiness"` |  |
 | startupProbe.httpGet.port | int | `8085` |  |
 | startupProbe.httpGet.scheme | string | `"HTTP"` |  |
-| startupProbe.initialDelaySeconds | int | `30` |  |
+| startupProbe.initialDelaySeconds | int | `10` |  |
 | startupProbe.periodSeconds | int | `5` |  |
 | startupProbe.successThreshold | int | `1` |  |
-| startupProbe.timeoutSeconds | int | `1` |  |
+| startupProbe.timeoutSeconds | int | `3` |  |
 | tolerations | list | `[]` |  |
 
 ----------------------------------------------

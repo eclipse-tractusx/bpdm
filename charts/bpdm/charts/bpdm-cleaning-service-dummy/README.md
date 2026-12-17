@@ -31,26 +31,34 @@ A Helm chart for deploying the BPDM cleaning service
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.labelSelector.matchExpressions[0].operator | string | `"DoesNotExist"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm.topologyKey | string | `"kubernetes.io/hostname"` |  |
 | affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight | int | `100` |  |
-| applicationConfig | string | `nil` |  |
-| applicationSecrets | string | `nil` |  |
+| applicationConfig | string | `nil` | Spring Boot properties |
+| applicationSecrets | string | `nil` | Spring Boot properties stored in a Secret |
+| auth.enabled | bool | `true` | `false` activates the `no-auth` profile |
+| auth.realm | string | `""` | Realm (app default `BPDM`) |
+| auth.serverUrl | string | `""` | Identity provider base URL, e.g. `https://idp.example.com/auth`; also issues the client tokens |
 | autoscaling.enabled | bool | `false` |  |
+| clients.orchestrator.clientId | string | `""` | OAuth2 client for Orchestrator tokens (app default `BPDM_CLEANING_SERVICE_DUMMY`) |
+| clients.orchestrator.existingSecret | string | `""` | Existing Secret with the client secret |
+| clients.orchestrator.existingSecretKey | string | `"client-secret"` | Client secret key in `existingSecret` |
+| clients.orchestrator.url | string | `""` | Orchestrator API base URL (app default `http://localhost:8085/`) |
 | configMountSecurity.readOnly | bool | `true` |  |
 | configMountSecurity.recursiveReadOnly | string | `"Enabled"` |  |
-| externalApplicationConfig | list | `[]` |  |
+| externalApplicationConfig | list | `[]` | Existing Secrets, each with an `application.yml` key, loaded as Spring config |
 | fullnameOverride | string | `nil` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |
 | image.repository | string | `"tractusx/bpdm-cleaning-service-dummy"` |  |
 | image.tag | string | `""` |  |
 | imagePullSecrets | list | `[]` |  |
+| javaToolOptions | string | `"-XX:MaxRAMPercentage=65"` | JVM flags passed as `JAVA_TOOL_OPTIONS`; the JVM logs them at startup, so never put secrets here |
 | livenessProbe.failureThreshold | int | `5` |  |
 | livenessProbe.httpGet.path | string | `"/actuator/health/liveness"` |  |
 | livenessProbe.httpGet.port | int | `8084` |  |
 | livenessProbe.httpGet.scheme | string | `"HTTP"` |  |
 | livenessProbe.initialDelaySeconds | int | `5` |  |
-| livenessProbe.periodSeconds | int | `5` |  |
+| livenessProbe.periodSeconds | int | `10` |  |
 | livenessProbe.successThreshold | int | `1` |  |
-| livenessProbe.timeoutSeconds | int | `1` |  |
+| livenessProbe.timeoutSeconds | int | `3` |  |
 | nameOverride | string | `nil` |  |
 | nodeSelector | object | `{}` |  |
 | podAnnotations | object | `{}` |  |
@@ -59,14 +67,14 @@ A Helm chart for deploying the BPDM cleaning service
 | readinessProbe.httpGet.port | int | `8084` |  |
 | readinessProbe.httpGet.scheme | string | `"HTTP"` |  |
 | readinessProbe.initialDelaySeconds | int | `5` |  |
-| readinessProbe.periodSeconds | int | `5` |  |
+| readinessProbe.periodSeconds | int | `10` |  |
 | readinessProbe.successThreshold | int | `1` |  |
-| readinessProbe.timeoutSeconds | int | `1` |  |
+| readinessProbe.timeoutSeconds | int | `3` |  |
 | replicaCount | int | `1` |  |
 | resources.limits.cpu | int | `1` |  |
-| resources.limits.memory | string | `"1Gi"` |  |
-| resources.requests.cpu | string | `"100m"` |  |
-| resources.requests.memory | string | `"1Gi"` |  |
+| resources.limits.memory | string | `"400Mi"` |  |
+| resources.requests.cpu | string | `"50m"` |  |
+| resources.requests.memory | string | `"400Mi"` |  |
 | securityContext.allowPrivilegeEscalation | bool | `false` |  |
 | securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | securityContext.readOnlyRootFilesystem | bool | `true` |  |
@@ -79,14 +87,14 @@ A Helm chart for deploying the BPDM cleaning service
 | service.type | string | `"ClusterIP"` |  |
 | springProfiles | list | `[]` |  |
 | startupDelaySeconds | int | `90` |  |
-| startupProbe.failureThreshold | int | `40` |  |
+| startupProbe.failureThreshold | int | `44` |  |
 | startupProbe.httpGet.path | string | `"/actuator/health/readiness"` |  |
 | startupProbe.httpGet.port | int | `8084` |  |
 | startupProbe.httpGet.scheme | string | `"HTTP"` |  |
-| startupProbe.initialDelaySeconds | int | `30` |  |
+| startupProbe.initialDelaySeconds | int | `10` |  |
 | startupProbe.periodSeconds | int | `5` |  |
 | startupProbe.successThreshold | int | `1` |  |
-| startupProbe.timeoutSeconds | int | `1` |  |
+| startupProbe.timeoutSeconds | int | `3` |  |
 | tolerations | list | `[]` |  |
 
 ----------------------------------------------

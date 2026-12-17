@@ -21,7 +21,6 @@ package org.eclipse.tractusx.bpdm.test.testdata.gate.v7
 
 import org.eclipse.tractusx.bpdm.common.dto.AddressType
 import org.eclipse.tractusx.bpdm.common.dto.BusinessPartnerRole
-import org.eclipse.tractusx.bpdm.common.dto.GeoCoordinateDto
 import org.eclipse.tractusx.bpdm.common.model.BusinessStateType
 import org.eclipse.tractusx.bpdm.common.model.DeliveryServiceType
 import org.eclipse.tractusx.bpdm.gate.api.v7.model.businesspartner.*
@@ -103,7 +102,7 @@ class BusinessPartnerInputRequestV7Factory(
 
         private fun createPhysicalAddress(): PhysicalPostalAddressV7Dto =
             PhysicalPostalAddressV7Dto(
-                geographicCoordinates = GeoCoordinateDto(
+                geographicCoordinates = GeoCoordinateV7Dto(
                     longitude = random.nextDouble(-180.0, 180.0),
                     latitude = random.nextDouble(-90.0, 90.0),
                     altitude = random.nextDouble(0.0, 5000.0)
@@ -136,7 +135,7 @@ class BusinessPartnerInputRequestV7Factory(
 
         private fun createAlternativeAddress(): AlternativePostalAddressV7Dto =
             AlternativePostalAddressV7Dto(
-                geographicCoordinates = GeoCoordinateDto(
+                geographicCoordinates = GeoCoordinateV7Dto(
                     longitude = random.nextDouble(-180.0, 180.0),
                     latitude = random.nextDouble(-90.0, 90.0),
                     altitude = random.nextDouble(0.0, 5000.0)
