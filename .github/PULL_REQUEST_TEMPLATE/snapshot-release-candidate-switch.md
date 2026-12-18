@@ -25,6 +25,7 @@ Tick the direction this PR takes and fill in the target version:
 ## Checklist
 
 - [ ] **pom.xml** — set the `<revision>` property to `<TARGET_VERSION>`, i.e. `<revision><TARGET_VERSION></revision>` (`pom.xml`, the `<revision>` property)
+- [ ] **DEPENDENCIES** — regenerate the file, since it lists the BPDM modules with their version (see [License Check](https://github.com/eclipse-tractusx/bpdm/blob/main/docs/developer/README.md#license-check))
 - [ ] **Helm charts — application versions** — set `appVersion` to `"<TARGET_VERSION>"` in every chart:
   - [ ] `charts/bpdm/Chart.yaml`
   - [ ] `charts/bpdm/charts/bpdm-pool/Chart.yaml`

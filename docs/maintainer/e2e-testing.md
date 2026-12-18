@@ -312,6 +312,9 @@ SPRING_PROFILES_ACTIVE=int,int-edc BPDM_INT_EDC_API_KEY=... BPDM_INT_EDC_2_API_K
   java -jar bpdm-system-tester/target/bpdm-system-tester.jar --tags @EdcAccess
 ```
 
+A run reuses the agreements earlier runs left on the member connectors.
+After changing an asset on the provider, set `BPDM_INT_EDC_REUSE_AGREEMENTS=false` for one run to negotiate every offer anew; later runs reuse the new agreements.
+
 Any client can be put back on the direct route from anywhere to compare the two, for example `BPDM_CLIENT_POOL_EDC_ENABLED=false`.
 `bpdm-system-tester/src/main/resources/application-int-edc.yml` names the connector and the offer of every client.
 
