@@ -31,6 +31,6 @@ sealed interface GoldenRecordTaskResolutionError {
     }
 
     data class ResultIncomplete(override val sharingState: SharingStateDb, val missingValues: List<String>) : GoldenRecordTaskResolutionError {
-        override val message = "Task result lacks mandatory values: ${missingValues.joinToString()}".take(255)
+        override val message = "Task result lacks mandatory values: ${missingValues.joinToString()}"
     }
 }

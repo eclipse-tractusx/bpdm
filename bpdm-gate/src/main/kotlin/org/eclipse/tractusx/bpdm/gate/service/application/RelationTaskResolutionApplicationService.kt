@@ -82,7 +82,7 @@ class RelationTaskResolutionApplicationService(
         return RelationTaskResolutionParsed.Failed(
             relation = firstError.relation,
             errorCode = toErrorCode(firstError),
-            errorMessage = errors.joinToString { it.message }.take(250)
+            errorMessage = errors.joinToString { it.message }
         )
     }
 

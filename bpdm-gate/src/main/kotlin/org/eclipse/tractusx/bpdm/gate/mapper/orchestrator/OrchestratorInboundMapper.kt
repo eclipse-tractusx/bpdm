@@ -93,7 +93,7 @@ class OrchestratorInboundMapper {
         return GoldenRecordTaskResultRaw.Failed(
             taskId = task.taskId,
             errorCode = toErrorCode(errors.firstOrNull()?.type),
-            errorMessage = errors.joinToString(" // ") { it.description }.take(255).ifEmpty { null }
+            errorMessage = errors.joinToString(" // ") { it.description }.ifEmpty { null }
         )
     }
 
@@ -350,7 +350,7 @@ class OrchestratorInboundMapper {
         return RelationTaskResultRaw.Failed(
             taskId = task.taskId,
             errorCode = toErrorCode(errors.firstOrNull()?.type),
-            errorMessage = errors.joinToString { it.description }.take(250)
+            errorMessage = errors.joinToString { it.description }
         )
     }
 

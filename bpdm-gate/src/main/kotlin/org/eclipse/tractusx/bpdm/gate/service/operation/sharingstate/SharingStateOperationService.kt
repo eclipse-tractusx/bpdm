@@ -155,7 +155,7 @@ class SharingStateOperationService(
     fun fail(sharingState: SharingStateDb, errorCode: BusinessPartnerSharingErrorCode, errorMessage: String?) {
         sharingState.sharingStateType = SharingStateType.Error
         sharingState.sharingErrorCode = errorCode
-        sharingState.sharingErrorMessage = errorMessage
+        sharingState.sharingErrorMessage = errorMessage?.truncateSharingErrorMessage()
         sharingState.sharingProcessStarted = sharingState.sharingProcessStarted ?: LocalDateTime.now()
         sharingState.updatedAt = DbTimestamp.now()
         sharingStateRepository.save(sharingState)
