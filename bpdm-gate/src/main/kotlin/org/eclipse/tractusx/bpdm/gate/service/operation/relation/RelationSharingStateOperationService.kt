@@ -26,6 +26,7 @@ import org.eclipse.tractusx.bpdm.gate.model.raw.relation.RelationSharingStateErr
 import org.eclipse.tractusx.bpdm.gate.model.raw.relation.RelationSharingStateType
 import org.eclipse.tractusx.bpdm.gate.model.raw.task.TaskReferenceRaw
 import org.eclipse.tractusx.bpdm.gate.repository.RelationRepository
+import org.eclipse.tractusx.bpdm.gate.service.operation.sharingstate.truncateSharingErrorMessage
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -91,10 +92,7 @@ class RelationSharingStateOperationService(
                     relationRepository.save(relation)
                     logger.debug { "Deferred the golden record task of relation ${relation.externalId}: its endpoints are not yet shared" }
                 }
-                is RelationTaskPreparationParsed.Failed -> {
-                    markError(relation, preparation.errorCode, preparation.errorMessage)
-                    logger.debug { "Failed to prepare a golden record task for relation ${relation.externalId}: ${preparation.errorMessage}" }
-                }
+                is RelationTaskPreparationParsed.Failed -> fail(relation, preparation.errorCode, preparation.errorMessage)
             }
         }
     }
@@ -159,15 +157,10 @@ class RelationSharingStateOperationService(
      */
     @Transactional
     fun fail(relation: RelationDb, errorCode: RelationSharingStateErrorCode, errorMessage: String) {
-        markError(relation, errorCode, errorMessage)
-        logger.debug { "Resolved golden record task ${relation.sharingState?.taskId} of relation ${relation.externalId} as error $errorCode" }
-    }
-
-    private fun markError(relation: RelationDb, errorCode: RelationSharingStateErrorCode, errorMessage: String) {
         relation.sharingState = RelationSharingStateDb(
             sharingStateType = RelationSharingStateType.Error,
             sharingErrorCode = errorCode,
-            sharingErrorMessage = errorMessage,
+            sharingErrorMessage = errorMessage.truncateSharingErrorMessage(),
             recordId = relation.sharingState?.recordId,
             taskId = relation.sharingState?.taskId,
             updatedAt = DbTimestamp.now(),
@@ -176,6 +169,7 @@ class RelationSharingStateOperationService(
         relation.updatedAt = DbTimestamp.now()
         relationRepository.save(relation)
         logChange(relation)
+        logger.debug { "Marked relation ${relation.externalId} (task ${relation.sharingState?.taskId}) as failed with $errorCode" }
     }
 
     private fun logChange(relation: RelationDb) {
